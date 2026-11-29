@@ -125,6 +125,10 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--bar);outline-of
 /* 順位：都道府県（左半分）と勤務（右半分）を1行に並べる（2026-11-18 本人） */
 .rk-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}
 .rk-row select{font-size:15px;padding:6px 8px}
+.rk-row .area-chk,#cp-areawrap .area-chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;white-space:nowrap;min-width:0}
+.area-chk input{width:17px;height:17px;margin:0;accent-color:var(--accent);flex:0 0 auto}
+.area-chk span{overflow:hidden;text-overflow:ellipsis}
+.rk-row #rk-shifts{grid-column:1/-1}
 .rk-row .sw{margin:0;gap:4px;flex-wrap:nowrap}
 .rk-row .sw button{flex:1 1 0;min-width:0;padding:5px 0;font-size:13px;text-align:center}
 /* 順位：勤務はチェックの形、数字はタブの形にして見分けやすく（2026-11-18 本人がA案に決めた） */
@@ -436,6 +440,11 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
       </div>
       <label class="f" for="su-pref" style="margin-top:8px">営業する都道府県</label>
       <select id="su-pref"></select>
+      <div id="su-areawrap" hidden>
+      <label class="f" for="su-area" style="margin-top:8px" id="su-area-l">営業区域</label>
+      <select id="su-area"></select>
+      <p class="t" style="margin:4px 0 0" id="su-area-note"></p>
+      </div>
       <div id="su-contract-wrap">
       <label class="f">雇用形態</label>
       <div class="chkrow">
@@ -611,7 +620,7 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
   <section id="v-rank" class="stack" hidden>
     <div>
       <div class="seg" id="rk-mode" role="group" aria-label="日別・月間" style="margin:0 0 10px"><button type="button" data-mode="daily" aria-selected="true">日別</button><button type="button" data-mode="month" aria-selected="false">月間</button></div>
-      <div class="rk-row"><select id="rk-pref" aria-label="都道府県で分ける"></select>
+      <div class="rk-row"><select id="rk-pref" aria-label="都道府県で分ける"></select><label class="area-chk" id="rk-areawrap" hidden><input type="checkbox" id="rk-area"><span id="rk-area-l"></span></label>
       <div class="sw" id="rk-shifts" role="group" aria-label="勤務で分ける"><button type="button" data-shift="昼勤" aria-pressed="true">昼勤</button><button type="button" data-shift="夜勤" aria-pressed="false">夜勤</button><button type="button" data-shift="隔日勤務" aria-pressed="false">隔勤</button></div></div>
       <div class="sw" id="rk-metrics" role="group" aria-label="並べる数字"><button type="button" data-metric="sales" aria-pressed="false">売上</button><button type="button" data-metric="hour" aria-pressed="true">時間平均単価</button><button type="button" data-metric="rides" data-daily="1" aria-pressed="false">営業回数</button><button type="button" data-metric="long" data-daily="1" aria-pressed="false">ロング</button></div>
       <div class="mnav" id="rk-day" style="margin:0"><button type="button" id="rk-prev">‹ 前の日</button><span class="num" id="rk-date"></span><button type="button" id="rk-next">次の日 ›</button></div>
@@ -628,6 +637,7 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
   <section id="v-compare" class="stack" hidden>
     <!-- 日別・月間の切り替えは比較の画面の一番上。その下に売上の分布（2026-11-25 本人） -->
     <div class="seg" id="cp-mode" role="group" aria-label="日別・月間" style="margin:0 0 10px"><button type="button" data-mode="daily" aria-selected="true">日別</button><button type="button" data-mode="month" aria-selected="false">月間</button></div>
+    <div id="cp-areawrap" style="margin:-2px 0 10px" hidden><label class="area-chk"><input type="checkbox" id="cp-area"><span id="cp-area-l"></span></label></div><!-- 営業区域に絞る：分布と平均の両方に効く（2026-11-29 本人） -->
     <div class="card" id="dz-card" hidden>
       <h2 style="font-size:14px" id="dz-h">この日の売上の分布</h2>
       <div class="mnav" style="margin:0 0 6px"><button type="button" id="dz-prev">‹ 前の日</button><span class="num" id="dz-label"></span><button type="button" id="dz-next">次の日 ›</button></div>
@@ -1086,6 +1096,56 @@ var Calc=(function(){
     // 月間の平均：売上は嘱託を外す（嘱託は月の出勤できる日数が限られるため）。時間平均単価には入れる。人数は、その平均に入れた人数
     return {count:Object.keys(who).length,rows:rows,avg:valueN(avgOneMonth(o.avgEntries||entries,o,o.start,o.end))};
   }
+  // タクシーの営業区域（交通圏）。都道府県ごと。裏（コード.gs）の AREAS と同じ（2026-11-29 本人）
+  var AREAS={
+  '北海道': ['札幌交通圏', '小樽市', '千歳圏（千歳市・恵庭市）', '岩内余市圏', '倶知安圏', '岩見沢圏', '夕張圏', '美唄圏', '芦別圏', '滝川圏', '当別圏', '函館交通圏', '松前圏', '檜山圏', '森圏', '八雲圏', '奥尻島', '室蘭市', '登別市', '苫小牧交通圏', '伊達圏', '洞爺湖圏', '勇払圏', '門別圏', '静内圏', '帯広交通圏', '広尾圏', '足寄圏', '清水圏', '釧路交通圏', '根室市', '厚岸川上圏', '阿寒白糠圏', '中標津圏', '北見交通圏', '常呂圏', '網走市', '美幌圏', '斜里圏', '紋別市', '西紋別圏', '遠軽圏', '旭川交通圏', '上川圏', '名寄圏', '士別圏', '稚内圏', '深川圏', '富良野圏', '留萌圏', '羽幌圏', '枝幸圏', '礼文島', '利尻島'],
+  '青森県': ['青森交通圏', '八戸交通圏', '弘前交通圏', '五所川原交通圏', '十和田交通圏', 'むつ交通圏', '黒石市', '三沢市', '東津軽郡', '西津軽郡', '南津軽郡', '上北郡', '下北郡', '三戸郡'],
+  '岩手県': ['盛岡交通圏', '宮古交通圏', '大船渡交通圏', '花巻交通圏', '久慈交通圏', '遠野交通圏', '一関交通圏', '釜石交通圏', '二戸交通圏', '水沢市（奥州市の一部）', '北上市', '陸前高田市', '江刺市', '岩手郡', '紫波郡', '和賀郡', '胆沢郡', '東磐井郡', '下閉伊郡'],
+  '宮城県': ['仙台市', '塩竃交通圏', '気仙沼交通圏', '石巻市', '古川市', '白石市', '名取市', '角田市', '多賀城市', '岩沼市', '刈田郡', '柴田郡', '伊具郡', '宮城郡', '亘理郡', '黒川郡', '加美郡', '志田郡', '玉造郡', '遠田郡', '栗原郡', '登米郡', '桃生郡', '牡鹿郡', '本吉郡'],
+  '秋田県': ['秋田交通圏', '能代市', '横手市', '大館市', '本荘市', '男鹿市', '湯沢市', '大曲市', '鹿角市', '鹿角郡', '北秋田郡', '山本郡', '南秋田郡', '由利郡', '仙北郡', '平鹿郡', '雄勝郡'],
+  '山形県': ['山形交通圏', '米沢市', '鶴岡市', '酒田市', '新庄市', '寒河江市', '村山市', '長井市', '東根市', '尾花沢市', '南陽市', '北村山郡', '最上郡', '東置賜郡', '東田川郡', '西田川郡', '飽海郡', '西村山郡Ａ', '西村山郡Ｂ', '東村山郡Ａ', '西置賜郡Ａ', '西置賜郡Ｂ'],
+  '福島県': ['福島交通圏', '郡山交通圏', '会津交通圏', '白河交通圏', '原町交通圏', '喜多方交通圏', '相馬交通圏', '二本松交通圏', 'いわき市', '須賀川市', '伊達郡', '岩瀬郡', '南会津郡', '耶麻郡', '耶麻・河沼郡', '大沼郡', '西白河郡', '東白川郡', '石川郡', '田村郡', '双葉郡'],
+  '茨城県': ['県北交通圏', '水戸県央交通圏', '鹿行交通圏', '県南交通圏', '県西交通圏'],
+  '栃木県': ['宇都宮交通圏', '県南交通圏', '塩那交通圏', '芳賀・真岡交通圏', '日光交通圏'],
+  '群馬県': ['中・西毛交通圏', '東毛交通圏', '沼田・利根交通圏', '渋川・吾妻交通圏'],
+  '埼玉県': ['県南中央交通圏', '県南東部交通圏', '県南西部交通圏', '県北交通圏', '秩父交通圏'],
+  '千葉県': ['京葉交通圏', '東葛交通圏', '千葉交通圏', '北総交通圏', '東総交通圏', '山武・東金交通圏', '市原交通圏', '外房交通圏', '南房交通圏'],
+  '東京都': ['特別区・武三交通圏', '北多摩交通圏', '南多摩交通圏', '西多摩交通圏', '大島', '新島', '神津島', '三宅島', '八丈島', '父島'],
+  '神奈川県': ['京浜交通圏', '県央交通圏', '湘南交通圏', '小田原交通圏'],
+  '新潟県': ['新潟交通圏', '長岡交通圏', '上越交通圏', '三条市Ａ', '柏崎市Ａ', '新発田市Ａ', '新潟市Ｂ', '小千谷市', '加茂市', '十日町市Ａ', '見附市', '妙高市Ａ', '新潟市Ｃ', '上越市Ｂ・十日町市Ｂ', '新発田市Ｂ・胎内市', '村上市Ａ', '燕市Ａ', '長岡市Ｆ', '糸魚川市', '五泉市', '佐渡市', '東蒲原郡', '魚沼市・長岡市Ｇ', '南魚沼市・南魚沼郡', '村上市Ｂ・岩船郡Ａ', '村上市Ｃ・岩船郡Ｂ', '阿賀野市・新発田市Ｃ', '新潟市Ｆ・燕市Ｂ・西蒲原郡', '南蒲原郡', '長岡市Ｃ・三条市Ｂ', '長岡市Ｄ・三島郡', '柏崎市Ｂ・刈羽郡', '長岡市Ｅ', '柏崎市Ｃ', '十日町市Ｄ・中魚沼郡', '上越市Ｃ', '上越市Ｆ・妙高市Ｂ'],
+  '富山県': ['富山交通圏', '高岡・氷見交通圏', 'にいかわ交通圏', '砺波市Ａ', '小矢部市', '中新川郡', '砺波市Ｂ・南砺市', '高岡市Ｂ'],
+  '石川県': ['金沢交通圏', '南加賀交通圏', '七尾市Ａ', '羽咋市', '輪島市Ａ', '珠洲市', '輪島市Ｂ・鳳珠郡Ｂ', '羽咋郡Ａ', '七尾市Ｂ・鹿島郡', '鳳珠郡Ａ', '羽咋郡Ｂ', '白山市Ｂ'],
+  '福井県': ['福井交通圏', '武生交通圏', '敦賀交通圏', '勝山市', '大野市', '小浜市', '大野市（旧和泉村）', '大飯郡', '三方上中郡・大飯郡（旧名田庄村）'],
+  '山梨県': ['甲府交通圏', '東八・東山交通圏', '峡西交通圏', '峡北交通圏', '峡南交通圏', '東部・富士北麓交通圏'],
+  '長野県': ['長野交通圏', '松本交通圏', '諏訪交通圏', '佐久交通圏', '上田市Ａ', '飯田市Ａ', '北信濃交通圏', '伊那市Ａ', '駒ヶ根市', '奥信濃交通圏', '北アルプスあづみの交通圏', '佐久市Ｂ・南佐久郡', '上田市Ｂ・東御市Ａ・小県', '飯田市Ｂ・下伊那郡', '塩尻市Ｂ・木曽郡', '佐久市Ｃ・北佐久郡Ｂ・東御市Ｂ', '伊那市Ｂ・上伊那郡Ａ', '上伊那郡Ｂ', '上伊那郡Ｃ', '松本市Ｂ', '松本市Ｃ', '長野市Ｃ・上水内郡Ｂ', '諏訪郡Ａ'],
+  '岐阜県': ['岐阜交通圏', '大垣交通圏', '東濃西部交通圏', '東濃東部交通圏', '美濃・可児交通圏', '高山交通圏', '郡上市', '関市（旧武儀町・上之保村）', '関市（旧板取村・洞戸村・武芸川町）', '加茂郡', '下呂市'],
+  '静岡県': ['静清交通圏', '浜松交通圏', '沼津・三島交通圏', '御殿場交通圏', '富士・富士宮交通圏', '伊豆交通圏', '藤枝・焼津交通圏', '磐田・掛川交通圏', '浜松市（旧水窪町・佐久間町・龍山村）・磐田市（旧豊岡村）'],
+  '愛知県': ['名古屋交通圏', '知多交通圏', '尾張北部交通圏', '尾張西部交通圏', '西三河北部交通圏', '西三河南部交通圏', '東三河南部交通圏', '新城市（旧鳳来町・作手村）', '北設楽郡'],
+  '三重県': ['北勢交通圏', '津交通圏', '伊勢・志摩交通圏', '松阪交通圏', '伊賀交通圏', '熊野市（旧紀和町を除く）', '尾鷲市', '北牟婁郡', '熊野市（旧紀和町）・南牟婁郡'],
+  '滋賀県': ['大津市域交通圏', '湖南交通圏', '中部交通圏', '湖東交通圏', '湖西交通圏', '湖北交通圏', '甲賀交通圏'],
+  '京都府': ['京都市域交通圏', '中部交通圏', '中丹交通圏', '丹後交通圏'],
+  '大阪府': ['大阪市域交通圏', '北摂交通圏', '河北交通圏', '河南交通圏', '河南Ｂ交通圏', '泉州交通圏', '豊能郡'],
+  '兵庫県': ['神戸市域交通圏', '姫路・西播磨交通圏', '東播磨交通圏', '丹波交通圏', '但馬交通圏', '淡路島交通圏'],
+  '奈良県': ['奈良市域交通圏', '生駒交通圏', '西大和交通圏', '山の辺交通圏', '中部交通圏', '金剛交通圏', '大台交通圏'],
+  '和歌山県': ['和歌山市域交通圏', '橋本交通圏', '中紀交通圏', '紀南交通圏'],
+  '鳥取県': ['鳥取交通圏', '倉吉交通圏', '米子交通圏', '境港市', '八頭郡', '西伯郡', '日野郡'],
+  '島根県': ['松江市', '浜田市', '出雲市', '益田市', '大田市', '安来市', '江津市', '雲南交通圏', '仁多郡', '邑智郡', '鹿足郡', '隠岐郡'],
+  '岡山県': ['岡山市', '倉敷交通圏', '津山市', '玉野市', '笠岡市', '総社市', '井原交通圏', '高梁市', '新見市', '備前市', '美作交通圏', '赤磐交通圏', '瀬戸内市', '和気郡', '浅口交通圏', '加賀郡・岡山市建部', '真庭交通圏', '苫田郡', '勝田郡', '久米郡'],
+  '広島県': ['広島交通圏', '佐伯交通圏', '福山交通圏', '呉市Ａ', '呉市Ｂ', '竹原市', '三原市', '尾道市', '府中市', '三次市', '庄原市', '大竹市', '東広島市', '江田島市', '安芸高田市', '山県郡', '豊田郡', '世羅郡', '神石郡', '宮島'],
+  '山口県': ['山口市', '周南市', '下関市', '宇部市', '防府市', '下松市', '岩国交通圏', '萩交通圏', '山陽小野田市', '光市', '長門市', '柳井交通圏', '美祢市', '大島郡'],
+  '徳島県': ['徳島交通圏', '阿南交通圏', '鳴門交通圏', '西部交通圏', '海部交通圏', '三好交通圏', '小松島市', '吉野川市（旧鴨島町）', '吉野川市（旧川島町）'],
+  '香川県': ['高松交通圏', '中讃交通圏', '西讃交通圏', '東讃交通圏', '小豆島交通圏', '綾歌郡綾川町（旧綾南）', '木田郡三木町', '香川郡直島町'],
+  '愛媛県': ['松山交通圏', '東予交通圏', '今治交通圏', '宇和島交通圏', '宇摩交通圏', '大洲交通圏', '八幡浜交通圏', '伊予交通圏', '上浮穴交通圏', '越智郡島嶼部交通圏', '松山市（旧中島町）', '越智郡上島町（旧生名村）'],
+  '高知県': ['高知交通圏', '安芸交通圏', '南国交通圏', '土佐交通圏', '幡多交通圏', '高幡交通圏', '嶺北交通圏'],
+  '福岡県': ['福岡交通圏', '北九州交通圏', '久留米市', '大牟田市', '宗像交通圏', '筑豊交通圏', 'うきは市', '小郡市', '筑後市', '柳川市', '大川市', '八女市', '朝倉郡', '嘉麻市', '嘉穂郡', '朝倉市', '三井郡', '三潴郡', '八女郡', 'みやま市', '田川交通圏', '京築交通圏'],
+  '佐賀県': ['佐賀市', '唐津市', '伊万里市', '鳥栖市', '武雄市', '鹿島市', '多久市', '嬉野市', '神埼市', '神埼郡', '三養基郡', '小城市', '東松浦郡', '西松浦郡', '杵島郡', '藤津郡'],
+  '長崎県': ['長崎交通圏', '佐世保市', '島原交通圏', '諫早市', '大村市', '松浦市', '西海市', '平戸市', '五島市', '壱岐市', '対馬市', '東彼杵郡', '北松浦郡', '南松浦郡'],
+  '熊本県': ['熊本交通圏', '阿蘇交通圏', '天草交通圏', '八代交通圏', '荒尾市', '玉名市', '山鹿市', '菊池市', '宇土市', '水俣市', '宇城市', '人吉市', '下益城郡', '玉名郡', '菊池郡', '上益城郡', '葦北郡', '球磨郡'],
+  '大分県': ['大分市', '別府市', '中津市', '宇佐市', '豊後高田市', '豊後大野市', '杵築市', '日田市', '臼杵市', '津久見市', '佐伯市', '竹田市', '由布市', '国東市', '速見郡', '玖珠郡'],
+  '宮崎県': ['宮崎交通圏', '延岡市', '日向市', '西都市', '小林交通圏', '日南市', '都城交通圏', '串間市', '児湯郡', '東臼杵郡', '西臼杵郡'],
+  '鹿児島県': ['鹿児島市', '川薩交通圏', '鹿児島空港交通圏', '鹿屋交通圏', '阿久根市', '出水市', '伊佐市', '枕崎市', '指宿市', '垂水市', '西之表市', '南さつま市', 'いちき串木野市', '大島交通圏', '南九州市', '日置市', '出水郡', '曽於交通圏', '肝属郡', '熊毛郡', '大島郡'],
+  '沖縄県': ['沖縄本島', '宮古島', '石垣島', '伊江島', '久米島', '西表島', '与那国島', '渡嘉敷島', '伊平屋島', '座間味島', '阿嘉島', '国頭村', '伊是名村', '南大東島', '北大東島', '竹富島', '小浜島', '黒島']
+};
   var PREFS=['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
 
   // ===== 比較（自分と平均の折れ線） =====
@@ -1292,7 +1352,7 @@ var Calc=(function(){
     (rows||[]).forEach(function(x){if(!isRide(x))return;var k=t[x.app]?x.app:'none';t[k].n++;t[k].yen+=Number(x.fare)||0});
     return t;
   }
-  return {isRide:isRide,haishaDay:haishaDay,matchTaps:matchTaps,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
+  return {AREAS:AREAS,isRide:isRide,haishaDay:haishaDay,matchTaps:matchTaps,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -1718,6 +1778,9 @@ var Calc=(function(){
     if(!S.me)return;
     var rk=S.rank,daily=rk.mode==='daily';
     if($('rk-pref').value!==rk.pref)$('rk-pref').value=rk.pref||'';
+    // 自分の営業区域に絞る：自分の都道府県を見ている時だけ出す（2026-11-29 本人）
+    var canArea=!!(S.me.area&&rk.pref===S.me.pref);
+    $('rk-areawrap').hidden=!canArea;$('rk-area').checked=canArea&&!!rk.area;$('rk-area-l').textContent=(S.me.area||'')+'に絞る';
     [].forEach.call(document.querySelectorAll('#v-rank [data-mode]'),function(b){b.setAttribute('aria-selected',String(b.dataset.mode===rk.mode))});
     [].forEach.call(document.querySelectorAll('#v-rank [data-shift]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.shift===rk.shift))});
     [].forEach.call(document.querySelectorAll('#v-rank [data-metric]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.metric===rk.metric));b.hidden=!!b.dataset.daily&&!daily});
@@ -1725,7 +1788,7 @@ var Calc=(function(){
     var head=$('rk-head'),list=$('rk-list'),note=$('rk-note');
     note.textContent=daily&&rk.metric==='long'?'運賃は日報の1回ごとの「合計金額」です。1人1回まで（その人の一番高い1回）。日報を送った人が10人より少ない日は、その人数まで並びます。':'';
     if(rk.loading||!rk.data){$('rk-avg').hidden=true;$('rk-crowd').hidden=true;head.textContent=rk.loading?'読み込んでいます':(rk.err||'');list.replaceChildren();return}
-    var d=rk.data,html='',pl=d.pref||'全国';
+    var d=rk.data,html='',pl=d.area||d.pref||'全国'; // 営業区域に絞った時は、区域の名前（2026-11-29 本人）
     if(daily){
       $('rk-date').textContent=dlabel(d.date);
       var stEl=$('rk-state');stEl.hidden=!d.closeAt;stEl.textContent=d.closeAt?(d.final?'確定':'速報・'+d.closeAt+'に確定'):'';stEl.style.color=d.closeAt&&!d.final?'var(--bad)':'';/* 速報は赤字（2026-11-20 本人） */
@@ -1763,9 +1826,9 @@ var Calc=(function(){
   }
   function loadRank(){
     var rk=S.rank;rk.loading=true;rk.err='';renderRank();
-    var want={mode:rk.mode,pref:rk.pref,shift:rk.shift,metric:rk.metric,date:rk.date||''};
+    var want={mode:rk.mode,pref:rk.pref,shift:rk.shift,metric:rk.metric,date:rk.date||'',area:!!(rk.area&&S.me.area&&rk.pref===S.me.pref)};
     api('ranking',want).then(function(j){
-      if(rk.mode!==want.mode||rk.pref!==want.pref||rk.shift!==want.shift||rk.metric!==want.metric||(rk.date||'')!==want.date)return;
+      if(rk.mode!==want.mode||rk.pref!==want.pref||rk.shift!==want.shift||rk.metric!==want.metric||(rk.date||'')!==want.date||!!(rk.area&&S.me.area&&rk.pref===S.me.pref)!==want.area)return;
       rk.loading=false;rk.data=j.ranking;if(j.ranking.date)rk.date=j.ranking.date;renderRank();
     },function(e){rk.loading=false;rk.data=null;rk.err=e.message;renderRank()});
   }
@@ -1777,6 +1840,7 @@ var Calc=(function(){
   function setupRank(){
     fillPrefs($('rk-pref'),true);
     $('rk-pref').addEventListener('change',function(){S.rank.pref=this.value;S.rank.date=null;loadRank()});
+    $('rk-area').addEventListener('change',function(){S.rank.area=this.checked;S.rank.date=null;loadRank()});
     [].forEach.call(document.querySelectorAll('#v-rank [data-mode]'),function(b){b.addEventListener('click',function(){
       S.rank.mode=b.dataset.mode;
       if(S.rank.mode==='month'&&(S.rank.metric==='rides'||S.rank.metric==='long'))S.rank.metric='hour';
@@ -1869,7 +1933,9 @@ var Calc=(function(){
   function renderCompare(){
     if(!S.me||!S.me.configured)return;
     var c=S.cmp,daily=c.mode==='daily';
-    $('cp-who').textContent=(c.pref||'')+'・'+shiftLabel(c.shift)+'の平均と比べています';
+    var cArea=!!(c.area&&S.me.area);
+    $('cp-who').textContent=(cArea?S.me.area:(c.pref||''))+'・'+shiftLabel(c.shift)+'の平均と比べています';
+    $('cp-areawrap').hidden=!S.me.area;$('cp-area').checked=cArea;$('cp-area-l').textContent=(S.me.area||'')+'に絞る';
     [].forEach.call(document.querySelectorAll('#cp-mode [data-mode]'),function(b){b.setAttribute('aria-selected',String(b.dataset.mode===c.mode))});
     [].forEach.call(document.querySelectorAll('#cp-metrics [data-metric]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.metric===c.metric))});
     $('cp-term').hidden=!daily;
@@ -1927,17 +1993,18 @@ var Calc=(function(){
   }
   function loadCompare(){
     var c=S.cmp;c.pref=S.me.pref||'大阪府';c.shift=S.me.shift||'昼勤';c.loading=true;c.err='';renderCompare();
-    var want={mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:''};
+    var want={mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:'',area:!!(c.area&&S.me.area)};
     var key=JSON.stringify(want);
     if(c.mode==='daily')loadDist(false);else loadMonthDist(false);
     api('compare',want).then(function(j){
-      if(JSON.stringify({mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:''})!==key)return;
+      if(JSON.stringify({mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:'',area:!!(c.area&&S.me.area)})!==key)return;
       c.loading=false;c.data=j.compare;renderCompare();
     },function(e){c.loading=false;c.data=null;c.err=e.message;renderCompare()});
   }
   function setupCompare(){
     [].forEach.call(document.querySelectorAll('#cp-mode [data-mode]'),function(b){b.addEventListener('click',function(){S.cmp.mode=b.dataset.mode;loadCompare()})});
     [].forEach.call(document.querySelectorAll('#cp-metrics [data-metric]'),function(b){b.addEventListener('click',function(){S.cmp.metric=b.dataset.metric;loadCompare()})});
+    $('cp-area').addEventListener('change',function(){S.cmp.area=this.checked;loadCompare()});
     $('cp-prev').addEventListener('click',function(){var t=cmpTerm();S.cmp.termId=Calc.termOf(Calc.addDays(t.start,-1),S.me.closeDay).id;loadCompare()});
     $('cp-next').addEventListener('click',function(){var t=cmpTerm();S.cmp.termId=Calc.termOf(Calc.addDays(t.end,1),S.me.closeDay).id;loadCompare()});    $('dz-prev').addEventListener('click',function(){if(DZ.data&&DZ.date){DZ.date=Calc.addDays(DZ.date,-1);loadDist(true)}});
     $('dz-next').addEventListener('click',function(){if(DZ.data&&DZ.date){DZ.date=Calc.addDays(DZ.date,1);loadDist(true)}});
@@ -1970,34 +2037,34 @@ var Calc=(function(){
     return pts;
   }
   function loadDist(keepDate){
-    var c=S.cmp,key=c.pref+'|'+c.shift;
+    var c=S.cmp,ar=!!(c.area&&S.me.area),key=c.pref+'|'+c.shift+'|'+ar;
     if(DZ.key!==key){DZ.key=key;DZ.date=null;DZ.data=null;DZ.sel=-1}
     else if(!keepDate&&DZ.data&&Date.now()-DZ.at<60000){renderDist();return} // 切り替えのたびに取り直さない
     var mySeq=++DZ.seq;DZ.loading=true;DZ.err='';renderDist();
-    var base={mode:'daily',pref:c.pref,shift:c.shift,date:DZ.date||''};
+    var base={mode:'daily',pref:c.pref,shift:c.shift,date:DZ.date||'',area:ar};
     api('ranking',Object.assign({metric:'hour'},base)).then(function(h){
       return api('ranking',Object.assign({metric:'sales'},base,{date:h.ranking.date})).then(function(s){return [h.ranking,s.ranking]});
     }).then(function(r){
       if(mySeq!==DZ.seq)return;
       DZ.loading=false;DZ.date=r[0].date;DZ.sel=-1;DZ.at=Date.now();
-      DZ.data={date:r[0].date,first:r[0].first,today:r[0].today,pref:r[0].pref,shift:r[0].shift,pts:dzPoints(r[0],r[1])};
+      DZ.data={date:r[0].date,first:r[0].first,today:r[0].today,pref:r[0].area||r[0].pref,shift:r[0].shift,pts:dzPoints(r[0],r[1])};
       renderDist();
     },function(e){if(mySeq!==DZ.seq)return;DZ.loading=false;DZ.data=null;DZ.err=e.message;renderDist()});
   }
   // 月間：裏の月間は今の月度だけを返す（前・次の月度は無い）。日別とは別に持つ（2026-11-25 本人）
   var DM={data:null,loading:false,err:'',sel:-1,key:'',at:0,seq:0};
   function loadMonthDist(){
-    var c=S.cmp,key=c.pref+'|'+c.shift;
+    var c=S.cmp,ar=!!(c.area&&S.me.area),key=c.pref+'|'+c.shift+'|'+ar;
     if(DM.key!==key){DM.key=key;DM.data=null;DM.sel=-1}
     else if(DM.data&&Date.now()-DM.at<60000){renderDist();return}
     var mySeq=++DM.seq;DM.loading=true;DM.err='';renderDist();
-    var base={mode:'month',pref:c.pref,shift:c.shift};
+    var base={mode:'month',pref:c.pref,shift:c.shift,area:ar};
     api('ranking',Object.assign({metric:'hour'},base)).then(function(h){
       return api('ranking',Object.assign({metric:'sales'},base)).then(function(s){return [h.ranking,s.ranking]});
     }).then(function(r){
       if(mySeq!==DM.seq)return;
       DM.loading=false;DM.sel=-1;DM.at=Date.now();
-      DM.data={from:r[0].from,to:r[0].to,pref:r[0].pref,shift:r[0].shift,pts:dzPoints(r[0],r[1])};
+      DM.data={from:r[0].from,to:r[0].to,pref:r[0].area||r[0].pref,shift:r[0].shift,pts:dzPoints(r[0],r[1])};
       renderDist();
     },function(e){if(mySeq!==DM.seq)return;DM.loading=false;DM.data=null;DM.err=e.message;renderDist()});
   }
@@ -2130,7 +2197,7 @@ var Calc=(function(){
   }
   function fillSetup(){
     var m=S.me;
-    $('su-pref').value=m.pref||'大阪府';
+    $('su-pref').value=m.pref||'大阪府';fillAreas(m.area||'');
     $('su-sei').checked=m.contract!=='嘱託';$('su-sho').checked=m.contract==='嘱託';
     $('su-hojin').checked=m.kind!=='個人タクシー';$('su-kojin').checked=m.kind==='個人タクシー';applyKind();
     $('su-day').checked=m.shift!=='夜勤'&&m.shift!=='隔日勤務';$('su-night').checked=m.shift==='夜勤';$('su-kaku').checked=m.shift==='隔日勤務';
@@ -2171,9 +2238,21 @@ var Calc=(function(){
     });
     mark();
   }
+  // 営業区域のプルダウン：選んだ都道府県の区域だけ（2026-11-29 本人。北海道は54あるのでプルダウン）
+  function fillAreas(cur){
+    var pref=$('su-pref').value,list=Calc.AREAS[pref]||[],el=$('su-area');
+    var html='<option value="">選んでいない</option>';
+    list.forEach(function(a){html+='<option value="'+esc(a)+'">'+esc(a)+'</option>'});
+    el.innerHTML=html;el.value=list.indexOf(cur)>=0?cur:'';
+    $('su-areawrap').hidden=!list.length;
+    $('su-area-l').textContent='営業区域（'+pref+'の中のどこで営業するか）';
+    $('su-area-note').textContent=(pref==='大阪府'?'大阪市域交通圏は、大阪市・堺市・東大阪市・八尾市・豊中市・吹田市・守口市・門真市・摂津市などです。':'')+'選ぶと、順位と比較の画面で、同じ営業区域の人だけに絞って見られます。わからない時は、会社（営業所）のある場所の区域を選んでください。';
+  }
   function setupSetup(){
     setupSkins();
     fillPrefs($('su-pref'),false);
+    $('su-pref').addEventListener('change',function(){fillAreas('')});
+    fillAreas((S.me&&S.me.area)||''); // はじめの設定（まだ乗務員の情報を入れていない時）にも出す
     exclusive('su-sei','su-sho');
     exclusive('su-hojin','su-kojin');$('su-hojin').addEventListener('change',applyKind);$('su-kojin').addEventListener('change',applyKind);
     exclusive3(['su-day','su-night','su-kaku']);exclusive('su-mode-days','su-mode-hours');
@@ -2195,7 +2274,7 @@ var Calc=(function(){
       if(close==null||isNaN(close)||close<1||close>31||Math.floor(close)!==close)return err('締め日は、1〜31の整数で入れてください（例 15）。','su-close');
       if(plan==null||isNaN(plan)||plan<0||plan>31||Math.floor(plan)!==plan)return err('今月の出勤予定日数は、0〜31の整数で入れてください。','su-plan');
       if(limit==null||isNaN(limit)||limit<1||limit>744)return err('月の乗務時間の上限は、1〜744の数字で入れてください（例 288）。','su-limit');
-      var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,configured:true};
+      var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,configured:true};
       setMsg($('su-msg'),'保存しています');$('su-go').disabled=true;
       api('saveSettings',{settings:me}).then(function(){
         Object.assign(S.me,me);
@@ -2639,7 +2718,7 @@ var Calc=(function(){
 
   // ===== 見本（?demo=1）：裏を呼ばずに、見本のデータで全部の画面を動かす =====
   var Demo=(function(){
-    var me={kind:'法人タクシー',reportType:'自動日報',contract:'正社員',appSales:false,pref:'大阪府',shift:'',name:'',rankJoin:false,nick:'',rate:0.6,dayHours:12.5,closeDay:15,weekStart:3,mode:'days',limitHours:288,configured:false};
+    var me={kind:'法人タクシー',reportType:'自動日報',contract:'正社員',appSales:false,pref:'大阪府',area:'大阪市域交通圏',shift:'',name:'',rankJoin:false,nick:'',rate:0.6,dayHours:12.5,closeDay:15,weekStart:3,mode:'days',limitHours:288,configured:false};
     var terms={},today=null,reports=[],tickets={},tkn=0;
     var PL_FROM=['大阪府北区','大阪府中央区','大阪府浪速区','大阪府天王寺区'];
     var PL_TO=['京都府向日市','大阪府泉佐野市','大阪府吹田市','大阪府堺市','大阪府守口市','兵庫県西宮市'];
@@ -2669,7 +2748,7 @@ var Calc=(function(){
         var n=oi>=11?(i*13+oi*31+oi*i+5)%1000:(i*13+oi*29+oi*i)%1000; // 11番目からは分布の図用（今日の分も休みにならない番号。2026-11-25 本人）
         if(oi!==1&&(n+oi)%6===0)continue;
         if(oi===1&&i%2!==0)continue; // 嘱託は出勤できる日が少ない（2日に1日）
-        var e={who:'o'+oi,nick:o[1],pref:o[2],shift:o[0],date:Calc.addDays(iso0,-i),sales:r10(38000+((n*37+oi*911)%42000)),rides:12+(n%24),minutes:600+((n*11)%190),longFare:null,longFrom:'',longTo:'',me:false,kt:oi===1}; // なにわ号は嘱託（月の出勤が少ない）
+        var e={who:'o'+oi,nick:o[1],pref:o[2],area:o[2]==='大阪府'?(oi%4===3?'北摂交通圏':oi%4===2?'泉州交通圏':'大阪市域交通圏'):'',shift:o[0],date:Calc.addDays(iso0,-i),sales:r10(38000+((n*37+oi*911)%42000)),rides:12+(n%24),minutes:600+((n*11)%190),longFare:null,longFrom:'',longTo:'',me:false,kt:oi===1}; // なにわ号は嘱託（月の出勤が少ない）
         if(n%5!==0){e.longFare=r10(4000+((n*131+oi*777)%20000));e.longFrom=PL_FROM[(n+oi)%4];e.longTo=PL_TO[(n+oi*2)%6]}
         oreps.push(e);
       }
@@ -2677,14 +2756,14 @@ var Calc=(function(){
     // 平均用の日報（手で入れた日報も入る。平均に使う数字＝締め切りまでの数字）。自分は、ランキングに参加する人と、手書き日報の人だけ
     function avgEntries(){
       var all=oreps.slice();
-      if(me.rankJoin||me.reportType==='手書き日報')reports.forEach(function(r){var e=Calc.avgEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,shift:me.shift,manual:!!r.manual,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
+      if(me.rankJoin||me.reportType==='手書き日報')reports.forEach(function(r){var e=Calc.avgEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,area:me.area||'',shift:me.shift,manual:!!r.manual,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
       return all;
     }
     // 見本の「人の多さ」：ほかの人は日付と人から決まった答え、自分は日報で選んだ答え
-    function demoCrowd(shift,pref,from,to){
+    function demoCrowd(shift,pref,from,to,area){
       var out={},seen={},C=['多い','普通','少ない','多い','普通'];
-      oreps.concat(reports.map(function(r){return {who:'me',shift:me.shift,pref:me.pref,date:r.date,crowd:r.crowd||''}})).forEach(function(x){
-        if(x.shift!==shift||(pref!=='全国'&&x.pref!==pref)||x.date<from||x.date>to)return;
+      oreps.concat(reports.map(function(r){return {who:'me',shift:me.shift,pref:me.pref,area:me.area||'',date:r.date,crowd:r.crowd||''}})).forEach(function(x){
+        if(x.shift!==shift||(pref!=='全国'&&x.pref!==pref)||(area&&x.area!==area)||x.date<from||x.date>to)return;
         var c=x.who==='me'?x.crowd:C[(x.who.length*7+Number(x.date.slice(8)))%5];
         if(!c||seen[x.who+x.date])return;seen[x.who+x.date]=true;
         var g=out[x.date]||(out[x.date]={'多い':0,'普通':0,'少ない':0});g[c]+=1;
@@ -2693,7 +2772,7 @@ var Calc=(function(){
     }
     function entries(){
       var all=oreps.slice();
-      if(me.rankJoin)reports.forEach(function(r){var e=Calc.rankEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,shift:me.shift,manual:false,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
+      if(me.rankJoin)reports.forEach(function(r){var e=Calc.rankEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,area:me.area||'',shift:me.shift,manual:false,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
       return all;
     }
     // 見本の全乗車明細（作った場所と金額。本物の日報ではない）。n回の乗車のうち2回はGO配車（手配料200円込み）
@@ -2709,6 +2788,8 @@ var Calc=(function(){
       }
       return rows;
     }
+    // 営業区域に絞る（自分の都道府県を見ている時だけ）：その区域の人の日報だけにする
+    function inArea(list,d,pf){var ar=d.area&&me.area&&pf===me.pref?me.area:'';return {ar:ar,list:ar?list.filter(function(x){return x.area===ar}):list}}
     function delay(v,ms){return new Promise(function(r){setTimeout(function(){r(v)},ms||120)})}
     function copy(o){return JSON.parse(JSON.stringify(o))}
     function call(a,d){
@@ -2755,29 +2836,30 @@ var Calc=(function(){
       }
       if(a==='ranking'){
         if(!Calc.tabAccess(me).rank)return Promise.reject(Object.assign(new Error('ランキングに参加していません。'),{code:'not_joined'}));
-        var to=Calc.jstNow(Date.now()).iso,all=entries(),nicks={};
+        var to=Calc.jstNow(Date.now()).iso,all=entries(),nicks={},avA=avgEntries();
+        var zA=inArea(all,d,d.pref||'全国'),zB=inArea(avA,d,d.pref||'全国'),ar=zA.ar;all=zA.list;avA=zB.list;
         all.forEach(function(x){nicks[x.who]=x.nick});
         if(d.mode==='daily'){
           var pf=d.pref||'全国',rg=Calc.dateRange(all,d.shift,to,pf),date=/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')&&d.date<=to?d.date:(rg.latest||to);
-          var rr=Calc.dailyRank(all,{shift:d.shift,date:date,metric:d.metric,pref:pf,avgEntries:avgEntries()});
-          return delay({ok:true,ranking:{mode:'daily',crowd:demoCrowd(d.shift,pf,date,date)[date]||null,pref:pf,shift:d.shift,metric:d.metric,date:date,first:rg.first,today:to,final:Calc.rankState(date,Calc.jstStamp(Date.now())).final,closeAt:Calc.rankState(date,Calc.jstStamp(Date.now())).closeAt,count:rr.count,avg:rr.avg,rows:rr.rows.map(function(x){var o={rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me};if(d.metric==='long'){o.from=x.from;o.to=x.to}return o})}});
+          var rr=Calc.dailyRank(all,{shift:d.shift,date:date,metric:d.metric,pref:pf,avgEntries:avA});
+          return delay({ok:true,ranking:{mode:'daily',crowd:demoCrowd(d.shift,pf,date,date,ar)[date]||null,pref:pf,area:ar,shift:d.shift,metric:d.metric,date:date,first:rg.first,today:to,final:Calc.rankState(date,Calc.jstStamp(Date.now())).final,closeAt:Calc.rankState(date,Calc.jstStamp(Date.now())).closeAt,count:rr.count,avg:rr.avg,rows:rr.rows.map(function(x){var o={rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me};if(d.metric==='long'){o.from=x.from;o.to=x.to}return o})}});
         }
         var cur=Calc.termOf(to,RANK_CLOSE_DAY),pf2=d.pref||'全国';
-        var mr=Calc.monthRank(all,{shift:d.shift,pref:pf2,start:cur.start,end:cur.end,metric:d.metric,avgEntries:avgEntries()});
-        return delay({ok:true,ranking:{mode:'month',pref:pf2,shift:d.shift,metric:d.metric,count:mr.count,avg:mr.avg,from:cur.start,to:to,rows:mr.rows.map(function(x){return {rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me}})}});
+        var mr=Calc.monthRank(all,{shift:d.shift,pref:pf2,start:cur.start,end:cur.end,metric:d.metric,avgEntries:avA});
+        return delay({ok:true,ranking:{mode:'month',pref:pf2,area:ar,shift:d.shift,metric:d.metric,count:mr.count,avg:mr.avg,from:cur.start,to:to,rows:mr.rows.map(function(x){return {rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me}})}});
       }
       if(a==='podium'){
         if(!(me.rankJoin&&me.reportType!=='手書き日報'))return Promise.reject(Object.assign(new Error('ランキングに参加していません。'),{code:'not_joined'}));
         return delay({ok:true,podium:Calc.podiumCounts(entries(),{shift:me.shift,pref:me.pref,nowStamp:Calc.jstStamp(Date.now()),today:Calc.jstNow(Date.now()).iso,closeDay:RANK_CLOSE_DAY})});
       }
       if(a==='compare'){
-        var to2=Calc.jstNow(Date.now()).iso,all2=avgEntries(),pf3=d.pref||'全国';
+        var to2=Calc.jstNow(Date.now()).iso,all2=avgEntries(),pf3=d.pref||'全国',z3=inArea(all2,d,pf3),ar3=z3.ar;all2=z3.list;
         if(d.mode==='daily'){
           var tt=Calc.termById(d.term||Calc.termOf(to2,me.closeDay).id,me.closeDay),end=tt.end<to2?tt.end:to2;
-          var dc=demoCrowd(d.shift,pf3,tt.start,end);
-          return delay({ok:true,compare:{mode:'daily',pref:pf3,shift:d.shift,metric:d.metric,term:tt.id,from:tt.start,to:end,items:Calc.avgDaily(all2,{shift:d.shift,pref:pf3,metric:d.metric,start:tt.start,end:end}).map(function(it){it.crowd=dc[it.date]||null;return it})}});
+          var dc=demoCrowd(d.shift,pf3,tt.start,end,ar3);
+          return delay({ok:true,compare:{mode:'daily',pref:pf3,area:ar3,shift:d.shift,metric:d.metric,term:tt.id,from:tt.start,to:end,items:Calc.avgDaily(all2,{shift:d.shift,pref:pf3,metric:d.metric,start:tt.start,end:end}).map(function(it){it.crowd=dc[it.date]||null;return it})}});
         }
-        return delay({ok:true,compare:{mode:'month',pref:pf3,shift:d.shift,metric:d.metric,items:Calc.avgMonths(all2,{shift:d.shift,pref:pf3,metric:d.metric,closeDay:me.closeDay,today:to2}).map(function(x){return {id:x.id,label:x.label,avg:x.avg}})}});
+        return delay({ok:true,compare:{mode:'month',pref:pf3,area:ar3,shift:d.shift,metric:d.metric,items:Calc.avgMonths(all2,{shift:d.shift,pref:pf3,metric:d.metric,closeDay:me.closeDay,today:to2}).map(function(x){return {id:x.id,label:x.label,avg:x.avg}})}});
       }
       return Promise.reject(new Error('見本では使えない操作です。'));
     }
