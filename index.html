@@ -679,6 +679,16 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
     <div class="card" id="my-pod" hidden><h2 style="font-size:14px">1・2・3位の回数</h2>
       <div class="t" id="my-pod-sub"></div><div id="my-pod-body"></div></div>
     <div class="card"><h2 style="font-size:14px">自己ベスト</h2><div class="bl" id="my-best"></div></div>
+    <div class="card" id="my-fb"><h2 style="font-size:15px;margin:0 0 4px">感想・困ったことを送る</h2>
+      <p class="t" style="margin:0 0 10px">使ってみて思ったこと、分かりにくい所、ほしい機能など、何でもどうぞ。作っている人が読みます。</p>
+      <button type="button" class="btn wide sub" id="fb-open" style="margin:0">感想・困ったことを送る</button>
+      <div id="fb-form" hidden>
+        <textarea id="fb-text" rows="4" maxlength="1000" aria-label="感想・困ったこと" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field,var(--panel));color:inherit"></textarea>
+        <p class="t" id="fb-who" style="margin:4px 0 10px"></p>
+        <p class="msg" id="fb-msg" role="status"></p>
+        <div style="display:flex;gap:8px"><button type="button" class="btn" id="fb-send" style="flex:1;margin:0">送る</button><button type="button" class="btn sub" id="fb-cancel" style="flex:1;margin:0">やめる</button></div>
+      </div>
+    </div>
   </section>
 
   <!-- 日報を送る -->
@@ -2738,6 +2748,18 @@ var Calc=(function(){
     $('b-set').addEventListener('click',function(){show('my')});
     $('my-back').addEventListener('click',function(){goTab(S.tab||'today')}); // マイページを開く前に見ていたタブへ戻る（2026-11-25 本人）
     $('my-set').addEventListener('click',function(){S.firstTime=false;fillSetup();show('setup')});
+    // 感想・困ったことを送る（2026-11-29 本人。同僚の連絡先が無いので、アプリの中から声を集める）
+    $('fb-open').addEventListener('click',function(){$('fb-open').hidden=true;$('fb-form').hidden=false;$('fb-who').textContent='名前は、ニックネーム（'+(S.me.nick||S.me.name||'')+'）で届きます。';setMsg($('fb-msg'),'');$('fb-text').focus()});
+    $('fb-cancel').addEventListener('click',function(){$('fb-form').hidden=true;$('fb-open').hidden=false});
+    $('fb-send').addEventListener('click',function(){
+      var t=$('fb-text').value.trim();
+      if(!t){setMsg($('fb-msg'),'書く欄に入れてから送ってください。',true);return}
+      $('fb-send').disabled=true;setMsg($('fb-msg'),'送っています');
+      api('feedback',{text:t}).then(function(){
+        $('fb-send').disabled=false;$('fb-text').value='';$('fb-form').hidden=true;$('fb-open').hidden=false;setMsg($('fb-msg'),'');
+        showToast('送りました。ありがとうございます',4000);
+      },function(e){$('fb-send').disabled=false;setMsg($('fb-msg'),e.message,true)});
+    });
     $('my-fix').addEventListener('click',function(){openRescue('my')});
     api('load').then(function(j){
       if(!DEMO){try{localStorage.setItem('taxi-nippo-k',K)}catch(e){}}
@@ -2831,6 +2853,7 @@ var Calc=(function(){
     function call(a,d){
       if(a==='load')return delay({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null});
       if(a==='saveSettings'){Object.assign(me,d.settings);return delay({ok:true})}
+      if(a==='feedback'){if(!String(d.text||'').trim())return Promise.reject(new Error('書く欄に入れてから送ってください。'));return delay({ok:true})} // 見本では、どこにも送らない
       if(a==='saveTerm'){var t=terms[d.term]||(terms[d.term]={});if(d.goal!=null)t.goal=d.goal;if(d.planDays!=null)t.planDays=d.planDays;return delay({ok:true})}
       if(a==='saveToday'){today={date:d.date,dep:d.dep,ret:d.ret,sales:d.sales,goal:d.goal};return delay({ok:true})}
       if(a==='saveReport'){
