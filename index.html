@@ -734,7 +734,7 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
         <div id="pp-apps" style="margin-top:8px"></div>
       </div>
       <p class="msg" id="pp-msg" role="status"></p>
-      <div class="confirm" id="pp-confirm" hidden>
+      <div class="confirm" id="pp-confirm" style="margin-top:0" hidden>
         <b id="pp-confirm-t"></b>
         <div class="row"><button type="button" class="btn" id="pp-over">置き換える</button><button type="button" class="btn sub" id="pp-keep">やめる</button></div>
       </div>
@@ -1384,9 +1384,9 @@ var Calc=(function(){
   var S={me:null,reports:[],terms:{},today:{dep:'',ret:'',sales:'',goal:'',date:''},tab:'month',viewTerm:null,
     rank:{mode:'daily',pref:null,shift:null,metric:'hour',date:null,data:null,loading:false},cmp:{mode:'daily',pref:null,shift:null,metric:'hour',termId:null,data:null,loading:false},view:'msg',firstTime:false,loadedAt:0,micMsg:''};
 
-  function showToast(t){
+  function showToast(t,ms){
     var el=$('toast');el.textContent=t;el.hidden=false;
-    clearTimeout(showToast.h);showToast.h=setTimeout(function(){el.hidden=true},2800);
+    clearTimeout(showToast.h);showToast.h=setTimeout(function(){el.hidden=true},ms||2800);
   }
   function showBanner(t){
     var b=$('banner');b.textContent=t;b.hidden=false;
@@ -1433,6 +1433,7 @@ var Calc=(function(){
   // ===== 画面の切り替え =====
   var VIEWS=['msg','setup','today','month','records','rank','compare','my','report'];
   function show(view){
+    var prev=S.view;
     S.view=view;
     VIEWS.forEach(function(v){$('v-'+v).hidden=v!==view});
     var tabs=view==='today'||view==='month'||view==='records'||view==='rank'||view==='compare';
@@ -1445,6 +1446,8 @@ var Calc=(function(){
     window.scrollTo(0,0);
     renderHead();
     if(view==='my'){renderMy();loadPodium()}
+    // 読み取った日報を送らずに画面を離れた時は、まだ保存されていないと知らせる（2026-11-29 本人：「置き換えますか？」で止まって保存されていなかった）
+    if(prev==='report'&&view!=='report'&&RP.held&&RP.mode==='photo'&&RP.ticket)setTimeout(function(){showToast('読み取った日報は、まだ保存されていません。下の「日報を送る」を押すと、続きから送信できます。',8000)},0); // 画面の下に出す（上のお知らせは、ホームで下に動くと見えないため）
   }
   function fatal(text){$('msg-text').textContent=text;show('msg')}
 
@@ -2437,7 +2440,7 @@ var Calc=(function(){
     $('pp-send').textContent=apps?'保存する':'送信する';
     $('pp-send').hidden=apps&&!hasApps;
     $('pp-send').disabled=!apps;$('pp-hint').hidden=apps;
-    $('pp-confirm').hidden=true;setMsg($('pp-msg'),'');clearFieldErr();
+    $('pp-confirm').hidden=true;$('pp-msg').hidden=false;$('pp-cancel').hidden=false;setMsg($('pp-msg'),'');clearFieldErr();
     rpStage('photo');
   }
   // あとから直す入口：日付を選ぶ（from は戻り先。マイページから開いた時は 'my'）
@@ -2629,8 +2632,8 @@ var Calc=(function(){
         if(j.status==='conflict'){
           done();setMsg($('pp-msg'),'');
           var e=j.existing;
-          $('pp-confirm-t').textContent=dlabel(j.report.date)+' はもう入っています（売上 '+yen(e.sales)+'・'+(e.rides!=null?e.rides+'回・':'')+hmShort(e.minutes)+'）。新しい写真の数字で置き換えますか？';
-          $('pp-confirm').hidden=false;$('pp-send').hidden=true;return;
+          $('pp-confirm-t').textContent=dlabel(j.report.date)+' はもう入っています（売上 '+yen(e.sales)+'・'+(e.rides!=null?e.rides+'回・':'')+hmShort(e.minutes)+'）。新しい写真の数字で置き換えますか？「置き換える」を押すまで、まだ保存されていません。';
+          $('pp-confirm').hidden=false;$('pp-send').hidden=true;$('pp-msg').hidden=true;$('pp-cancel').hidden=true;$('pp-confirm').scrollIntoView({block:'center',behavior:'smooth'});return; // 見落とさないよう、確かめの欄まで動かす（2026-11-29 本人）
         }
         if(RP.rows&&j.report&&j.report.date)saveMeisai(j.report.date,Calc.matchTaps(RP.rows,loadTaps(j.report.date),j.report.date).rows); // 乗車の行にアプリを付けて残す
         RP.ticket='';done();finishSave(j.report);
@@ -2641,8 +2644,8 @@ var Calc=(function(){
       });
     }
     $('pp-send').addEventListener('click',function(){ppSend(false)});
-    $('pp-over').addEventListener('click',function(){$('pp-confirm').hidden=true;$('pp-send').hidden=false;ppSend(true)});
-    $('pp-keep').addEventListener('click',function(){$('pp-confirm').hidden=true;$('pp-send').hidden=false;setMsg($('pp-msg'),'')});
+    $('pp-over').addEventListener('click',function(){$('pp-confirm').hidden=true;$('pp-send').hidden=false;$('pp-msg').hidden=false;$('pp-cancel').hidden=false;ppSend(true)});
+    $('pp-keep').addEventListener('click',function(){$('pp-confirm').hidden=true;$('pp-send').hidden=false;$('pp-msg').hidden=false;$('pp-cancel').hidden=false;setMsg($('pp-msg'),'')});
     $('rp-fix').addEventListener('click',function(){openRescue('pick')});
     $('rs-go').addEventListener('click',function(){var d=$('rs-date').value,r=S.reports.find(function(x){return x.date===d});if(r)openApps(r,RP.rescueFrom==='my'?'my':'month')});
     $('rs-cancel').addEventListener('click',function(){if(RP.rescueFrom==='my')show('my');else rpStage('pick')});
