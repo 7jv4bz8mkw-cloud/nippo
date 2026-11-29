@@ -1267,11 +1267,13 @@ var Calc=(function(){
   // 配車ボタンと明細の合わせ方（2026-11-25 本人）。ボタンの記録は電話の中だけ。夜中（6時より前）に押した物は前の日の勤務として数える（裏の rowDateOf_ と同じ）
   function haishaDay(ms){var n=jstNow(ms);return n.min<360?addDays(n.iso,-1):n.iso}
   // 「HH:MM」を分にする。勤務日をまたいだ夜中（6時より前）は24時以降として比べる
+  // 明細の行が乗車か。No.が1以上の「乗車」の行だけ。No.が「空」の行（空車で高速などを使った行）は数えない（2026-11-29 本人）
+  function isRide(x){return !!x&&x.kind==='乗車'&&Number(x.no)>0}
   function toMin(s){var m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));if(!m)return null;var v=Number(m[1])*60+Number(m[2]);return Number(m[1])<6?v+1440:v}
   // 押した順に古いものから、押した時刻以降で、まだアプリの付いていない最初の乗車の行に付ける。60分以内に迎車があればそちら。60分以内に乗車が無ければ使わない
   function matchTaps(rows,taps,date){
     var out=(rows||[]).map(function(x){var c={};for(var k in x)c[k]=x[k];return c}),rides=[];
-    out.forEach(function(x,i){if(x.kind!=='乗車')return;var b=toMin(x.board);if(b!=null)rides.push({x:x,b:b,i:i})});
+    out.forEach(function(x,i){if(!isRide(x))return;var b=toMin(x.board);if(b!=null)rides.push({x:x,b:b,i:i})});
     rides.sort(function(a,b){return a.b-b.b||a.i-b.i});
     var ts=(taps||[]).filter(function(p){return p&&typeof p.t==='number'&&/^(go|uber|didi|other)$/.test(p.app)}).sort(function(a,b){return a.t-b.t}),used=0;
     ts.forEach(function(p){
@@ -1287,10 +1289,10 @@ var Calc=(function(){
   // 乗車の行をアプリごとに足す（金額は明細の税込の金額）。app の無い行は none
   function tallyApps(rows){
     var t={go:{n:0,yen:0},uber:{n:0,yen:0},didi:{n:0,yen:0},other:{n:0,yen:0},none:{n:0,yen:0}};
-    (rows||[]).forEach(function(x){if(x.kind!=='乗車')return;var k=t[x.app]?x.app:'none';t[k].n++;t[k].yen+=Number(x.fare)||0});
+    (rows||[]).forEach(function(x){if(!isRide(x))return;var k=t[x.app]?x.app:'none';t[k].n++;t[k].yen+=Number(x.fare)||0});
     return t;
   }
-  return {haishaDay:haishaDay,matchTaps:matchTaps,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
+  return {isRide:isRide,haishaDay:haishaDay,matchTaps:matchTaps,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -2253,8 +2255,9 @@ var Calc=(function(){
   }
   // 写真を送ったあと（photo）と、記録・あとから直す入口から開いた時（apps）の画面。数字は変えられない表示
   // 全乗車明細（裏が返した時だけ出す。2026-11-25 から全員）。確かめるのは「乗車の行の数＝営業回数」だけ（2枚目の送り忘れに気付くため。2026-11-24 本人）
+  var isRide=Calc.isRide;
   function meisaiCheck(rows,inTax,rides){
-    var rr=rows.filter(function(x){return x.kind==='乗車'}),rest=rows.filter(function(x){return x.kind==='休憩'}).length;
+    var rr=rows.filter(isRide),rest=rows.filter(function(x){return x.kind==='休憩'}).length;
     return {rides:rr.length,rest:rest,okCount:rides!=null&&rr.length===rides,short:rides!=null&&rr.length<rides,expect:rides};
   }
   function renderMeisai(){
@@ -2272,7 +2275,7 @@ var Calc=(function(){
   // 記録から開いた日の画面に、電話の中にある明細（乗車の行だけ）を出す。休憩・出庫・入庫は出さない（2026-11-24 本人）
   function loadMeisai(date){try{var o=JSON.parse(localStorage.getItem('nippo_meisai_'+date)||'null');return o&&Array.isArray(o.rows)?o.rows:null}catch(e){return null}}
   function renderMeisaiList(date){
-    var box=$('pp-mlist'),rows=date?loadMeisai(date):null,rr=rows?rows.filter(function(x){return x.kind==='乗車'}):[];
+    var box=$('pp-mlist'),rows=date?loadMeisai(date):null,rr=rows?rows.filter(isRide):[];
     if(!rr.length){box.hidden=true;box.replaceChildren();return}
     // 保存した明細にアプリが付いていなくても、その日の配車ボタンの記録があれば、開いた時に合わせて出す（2026-11-25 本人）
     var anyApp=rr.some(function(x){return x.app});
