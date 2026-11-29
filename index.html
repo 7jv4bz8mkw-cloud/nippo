@@ -626,6 +626,7 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
       <div class="mnav" id="rk-day" style="margin:0"><button type="button" id="rk-prev">‹ 前の日</button><span class="num" id="rk-date"></span><button type="button" id="rk-next">次の日 ›</button></div>
       <div class="t" id="rk-state" style="text-align:center;margin-top:2px" hidden></div>
     </div>
+    <button type="button" class="card avgcard" id="rk-mine" hidden style="width:100%;text-align:left;border:1px solid var(--accent);font:inherit;color:inherit;cursor:pointer"><div><span class="t">あなたの順位</span><small class="t" id="rk-mine-s"></small></div><b class="num" id="rk-mine-v"></b></button>
     <div class="card avgcard" id="rk-avg" hidden><div><span class="t" id="rk-avg-l">平均</span><small class="t" id="rk-avg-s"></small></div><b class="num" id="rk-avg-v"></b></div>
     <div class="card" id="rk-crowd" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="t">この日の街の人の多さ</span><b id="rk-crowd-v" style="font-size:20px"></b></div><div class="t" id="rk-crowd-s" style="margin-top:4px"></div></div>
     <div class="card" id="rk-card"><div class="t" id="rk-head">読み込んでいます</div><div id="rk-list"></div></div>
@@ -687,6 +688,16 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
     <div class="card" id="rp-pick">
       <h2 id="rp-h">日報の写真を送る</h2>
       <p class="t" id="rp-pickintro" style="margin:0 0 4px">日報全体が写るように撮ってください。数字を読み取って、次の画面で確かめてから保存します。</p>
+      <div class="confirm" id="rp-consent" style="margin:4px 0 10px" hidden>
+        <b>写真の読み取りについて（はじめに1回だけ）</b>
+        <ul style="margin:6px 0 8px;padding-left:1.2em;line-height:1.6">
+          <li>日報の写真は、数字を読み取るためだけに使います。</li>
+          <li>写真は、この電話にも、アプリのサーバーにも残りません（アルバムから選んだ写真は、アルバムにそのまま残ります）。</li>
+          <li>残すのは、読み取った数字です。売上・営業回数・乗務時間・ロングは、ランキングと平均のためにサーバーに残します。1回ごとの乗車の明細は、この電話の中だけに残します。</li>
+          <li>お客さまの顔・名前など、日報のほかの物が写らないようにしてください。</li>
+        </ul>
+        <button type="button" class="btn wide" id="rp-agree" style="margin:0">同意して、写真を送る</button>
+      </div>
       <button type="button" class="btn wide" id="rp-cam">写真を撮る</button>
       <button type="button" class="btn sub wide" id="rp-file">写真を選ぶ</button>
       <button type="button" class="btn sub wide" id="rp-hand">写真を使わずに、手で入れる</button>
@@ -1790,7 +1801,7 @@ var Calc=(function(){
     $('rk-day').hidden=!daily;if(!daily)$('rk-state').hidden=true;
     var head=$('rk-head'),list=$('rk-list'),note=$('rk-note');
     note.textContent=daily&&rk.metric==='long'?'運賃は日報の1回ごとの「合計金額」です。1人1回まで（その人の一番高い1回）。日報を送った人が10人より少ない日は、その人数まで並びます。':'';
-    if(rk.loading||!rk.data){$('rk-avg').hidden=true;$('rk-crowd').hidden=true;head.textContent=rk.loading?'読み込んでいます':(rk.err||'');list.replaceChildren();return}
+    if(rk.loading||!rk.data){$('rk-avg').hidden=true;$('rk-mine').hidden=true;$('rk-crowd').hidden=true;head.textContent=rk.loading?'読み込んでいます':(rk.err||'');list.replaceChildren();return}
     var d=rk.data,html='',pl=d.area||d.pref||'全国'; // 営業区域に絞った時は、区域の名前（2026-11-29 本人）
     if(daily){
       $('rk-date').textContent=dlabel(d.date);
@@ -1802,6 +1813,21 @@ var Calc=(function(){
     }else{
       var ct=Calc.termOf(d.to,RANK_CLOSE_DAY);head.textContent=pl+'・'+shiftLabel(d.shift)+' '+d.count+'人が参加・'+ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(ct.end)+'）・'+mdLabel(d.to)+'まで';
       if(!d.rows.length)html='<p class="t" style="margin:8px 0 0">まだ、この月度の数字を入れた人がいません。</p>';
+    }
+    // あなたの順位：人数が増えても、下まで探さずに分かるよう、平均の上に出す。押すと表の自分の行へ動く（2026-11-29 本人）
+    var mine=null,mi=-1;d.rows.forEach(function(r,i){if(r.me&&!mine){mine=r;mi=i}});
+    var canMine=!!(S.me.rankJoin&&S.me.reportType!=='手書き日報');
+    $('rk-mine').hidden=!canMine||!d.rows.length&&!mine;
+    if(canMine){
+      if(mine){
+        var mv=d.metric==='rides'?mine.value.toLocaleString('ja-JP')+'回':yen(mine.value);
+        $('rk-mine-v').textContent=mine.rank+'位';
+        $('rk-mine-s').textContent=(daily&&d.metric!=='long'?d.rows.length+'人中・':(!daily?d.rows.length+'人中・':''))+mv;
+      }else{
+        $('rk-mine-v').textContent='—';
+        $('rk-mine-s').textContent=d.metric==='long'?'ベスト10に入っていません':(daily?'この日のあなたの日報は、まだありません':'この月度のあなたの数字は、まだありません');
+      }
+      $('rk-mine').dataset.i=String(mi);
     }
     // 平均は順位の枠とは別のカードで、日付の下（月間は切り替えの下）に出す（2026-11-18 本人）
     var showAvg=!!(d.avg&&d.metric!=='long'&&d.rows.length);
@@ -1823,7 +1849,7 @@ var Calc=(function(){
     d.rows.forEach(function(r){
       var place=d.metric==='long'&&(r.from||r.to)?'<small>'+esc(r.from)+' → '+esc(r.to)+'</small>':'';
       var val=d.metric==='rides'?r.value.toLocaleString('ja-JP')+'回':yen(r.value);
-      html+='<div class="rk'+(r.me?' me':'')+'"><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?'（あなた）':'')+place+'</span><b>'+val+'</b></div>';
+      html+='<div class="rk'+(r.me?' me':'')+'"'+(r.me?' id="rk-me-row"':'')+'><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?'（あなた）':'')+place+'</span><b>'+val+'</b></div>';
     });
     list.innerHTML=html;
   }
@@ -1844,6 +1870,7 @@ var Calc=(function(){
     fillPrefs($('rk-pref'),true);
     $('rk-pref').addEventListener('change',function(){S.rank.pref=this.value;S.rank.date=null;loadRank()});
     $('rk-area').addEventListener('change',function(){S.rank.area=this.checked;S.rank.date=null;loadRank()});
+    $('rk-mine').addEventListener('click',function(){var el=$('rk-me-row');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})});
     [].forEach.call(document.querySelectorAll('#v-rank [data-mode]'),function(b){b.addEventListener('click',function(){
       S.rank.mode=b.dataset.mode;
       if(S.rank.mode==='month'&&(S.rank.metric==='rides'||S.rank.metric==='long'))S.rank.metric='hour';
@@ -2452,13 +2479,18 @@ var Calc=(function(){
     show('report');rpStage('rescue');
   }
   function openApps(r,back){RP.held=false;RP.date=r.date;RP.backTo=back;RP.thumb='';showPhoto('apps',r,[]);show('report')}
+  // 写真の読み取りに同意したか（この電話の中に、同意した日時を残す）
+  function consented(){try{return /^v1 /.test(localStorage.getItem('nippo_consent_photo')||'')}catch(e){return false}}
   function openReport(){
     // 読み取り中・読み取った日報が送っていないまま残っている時は、その画面に戻すだけ（読み取り直さない。2026-11-21 本人）
     if(RP.held){var was=S.view==='report';show('report');showToast(was?'読み取った日報は、この画面のままです':'読み取った日報の画面に戻りました');return}
     setMsg($('rp-pickmsg'),'');rpStage('pick');$('in-cam').value='';$('in-file').value='';
     $('rp-fix').hidden=!(S.me.appSales&&S.reports.length);RP.ticket='';RP.img1=null;RP.img2=null;RP.cur=null; // 写真は残さない
     var hand=!Calc.tabAccess(S.me).photo; // 手書き日報の人は「手で入れる」だけ
-    $('rp-cam').hidden=hand;$('rp-file').hidden=hand;
+    // 写真をAnthropic（米国）に送ることへの同意（はじめに1回だけ。2026-11-29 本人）。同意するまでは写真のボタンを出さない
+    var agreed=hand||consented();
+    $('rp-consent').hidden=agreed;
+    $('rp-cam').hidden=hand||!agreed;$('rp-file').hidden=hand||!agreed;
     $('rp-oldnote').hidden=!!hand; /* 写真を送る人だけに出す（2026-11-20 本人） */
     $('rp-h').textContent=hand?'日報を手で入れる':'日報の写真を送る';$('rp-hand').textContent=hand?'日報の数字を入れる':'写真を使わずに、手で入れる';/* 手書き日報の人の見出しとボタン（2026-11-20） */
     $('rp-pickintro').textContent=hand?'手書き日報の人は、数字を手で入れます。手で入れた日報は、ランキングには入りませんが、全体の平均には入ります。':'日報全体が写るように撮ってください。数字を読み取って、次の画面で確かめてから保存します。';
@@ -2596,6 +2628,7 @@ var Calc=(function(){
   function setupReport(){
     $('b-send').addEventListener('click',openReport);
     $('rp-cam').addEventListener('click',function(){$('in-cam').click()});
+    $('rp-agree').addEventListener('click',function(){try{localStorage.setItem('nippo_consent_photo','v1 '+new Date().toISOString())}catch(e){}$('rp-consent').hidden=true;$('rp-cam').hidden=false;$('rp-file').hidden=false});
     $('rp-file').addEventListener('click',function(){$('in-file').click()});
     $('in-cam').addEventListener('change',function(){onPhoto(this.files[0]);this.value=''});
     $('in-file').addEventListener('change',function(){onPhoto(this.files[0]);this.value=''});
