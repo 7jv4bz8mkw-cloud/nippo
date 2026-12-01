@@ -219,12 +219,6 @@ table.mtable{font-size:11px}
 .mtable td{padding:6px 2px}
 .mtable tr.avg th,.mtable tr.avg td{font-weight:700;color:var(--fg);border-top:2px solid var(--fg);border-bottom:0}
 .mtable tr.avg th{text-align:left}
-.tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:430px;display:flex;justify-content:space-around;align-items:flex-end;background:var(--panel);border-top:1px solid var(--line);padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
-.tabbar button.tb{flex:1;font:inherit;font-size:12px;border:0;background:transparent;color:var(--muted);padding:6px 0;cursor:pointer}
-.tabbar button.tb svg{display:block;width:22px;height:22px;margin:0 auto 2px}
-.tabbar button.tb[aria-current="true"]{color:var(--accent);font-weight:700}
-.cam svg{display:block;width:30px;height:30px;margin:0 auto}
-.cam{flex:none;width:62px;height:62px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;font-size:12px;line-height:1.25;margin-top:-30px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:10px;padding:9px 16px;font-size:14px;max-width:90vw;z-index:9;text-align:center}
 .thumb{display:block;max-width:100%;max-height:150px;border-radius:8px;border:1px solid var(--line);margin:0 auto 6px}
 .warn{background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
@@ -235,14 +229,6 @@ table.mtable{font-size:11px}
 @media (prefers-reduced-motion:no-preference){.spin{animation:rot 1s linear infinite}}
 @keyframes rot{to{transform:rotate(360deg)}}
 .center{text-align:center}
-/* 設定の「保存」「もどる」は画面の下に固定（下のボタンの上に置く。2026-11-20 初見の見直し18） */
-#v-setup{padding-bottom:110px}
-#su-foot{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:430px;bottom:var(--barh,0px);z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
-#su-foot .msg{margin:0 0 4px;min-height:0}
-#su-foot .msg:empty{display:none}
-#su-foot .footbtns{display:flex;gap:8px}
-#su-foot .btn{margin:0!important;flex:1 1 0}
-#su-foot #su-back{flex:0 0 28%}
 .rbar .sub{display:block;font-size:10px;line-height:1.3;color:var(--muted)}
 .avgbox b.hint{font-size:13px;font-weight:500;color:var(--muted)}
 .dtable td.go,.dtable th.go{width:1em;padding-left:0;padding-right:0;text-align:center;color:var(--muted)}
@@ -337,6 +323,123 @@ tr.tap{cursor:pointer}
 tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line)}
 .mtable th{font-size:10.5px}.mtable td,.mtable th{white-space:nowrap}
 @media (max-width:360px){.big{font-size:26px}.rbar{grid-template-columns:6.4em minmax(0,1fr) 3em}}
+/* ===== 案B（2026-12-01）：下の5つのボタン・大きい字・押す所を大きく ===== */
+body{font-size:16px}
+.page{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+.tophd h1{font-size:21px}
+.tophd small{font-size:13px}
+.stack>.seg{margin:0}
+.seg.big button{padding:11px 0;font-size:16px}
+.card h4{font-size:16px;font-weight:700;margin:0 0 6px}
+.t{font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rt{text-align:right}
+.rate{font-size:22px}
+.mini{font-size:14px;padding:6px 14px;border-radius:8px;white-space:nowrap}
+.btn{font-size:16px;padding:13px 18px;border-radius:10px}
+.btn.xl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:20px 18px;font-size:20px;border-radius:14px;margin-top:12px}
+.btn.xl svg{width:28px;height:28px;flex:none}
+.btn.wide{padding:14px}
+.hbtn{padding:20px 6px!important;font-size:18px!important;font-weight:700!important}
+input[type=text],input[type=time],input[type=date],input[type=number]{font-size:18px;min-height:48px;padding:10px 12px}
+select{font-size:17px;min-height:48px;padding:10px 12px}
+label.f{font-size:13px;margin:12px 0 4px}
+textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field,var(--panel));color:inherit}
+.msg-lead{font-weight:700;margin:0 0 6px}
+.lead1{font-weight:800;font-size:17px;margin:0}
+.todo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:12px 14px}
+.todo b{display:block;font-size:16px;line-height:1.4}
+.todo .btn{margin:0;padding:11px 18px}
+.todo.done{border-color:var(--good)}
+.todo.done b{color:var(--good)}
+.nbox{background:var(--accent-soft);border-radius:10px;padding:12px}
+.nbox .nv{font-size:24px;font-weight:700;line-height:1.3;white-space:nowrap}
+.nbox .nv small{font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+.nbox.pace-ok{background:var(--good-soft);outline:1px solid var(--good)}
+.nbox.pace-ok #td-need{color:var(--good)}
+.gv{font-size:20px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.kv>div{min-width:0}
+.kv .k{font-size:13px;color:var(--muted);display:block}
+.kv .v{font-size:18px;font-weight:700;display:block;overflow-wrap:anywhere}
+.rbar{grid-template-columns:10.2em minmax(0,1fr) 3.2em;font-size:13.5px}
+@media (max-width:360px){.rbar{grid-template-columns:9.4em minmax(0,1fr) 3em;font-size:12.5px}}
+.rbar b{font-size:17px}
+.fold{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;font:inherit;font-size:14px;font-weight:700;color:var(--accent);background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin-top:10px;padding:12px 0 0;cursor:pointer;text-align:left}
+.fold.foldcard{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel);color:var(--fg);margin-top:0}
+.fold.foldcard b{font-size:15px}
+.card.sheet{border:2px solid var(--accent)}
+.sep{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:6px 0 8px}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.linkrow{font-size:16px;padding:14px 2px}
+.linkrow small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.ro{padding:9px 0}.ro span{font-size:14px}.ro b{font-size:16px}
+.ro .rowr{display:flex;align-items:center;gap:10px}
+.mnav{gap:8px;margin-top:0}
+.mnav button{font-size:15px;padding:9px 12px}
+.mnav span{font-size:16px}
+.mnav .rc-range{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.smallchk{font-weight:500;padding:2px 0;font-size:15px}
+.topback{font-size:16px;padding:9px 16px;border-radius:10px}
+/* 記録：1日・1か月度を2段の行に（新しい日が上） */
+.rlist{display:grid;gap:8px}
+.rrow{display:block;width:100%;text-align:left;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--fg);cursor:pointer}
+.rrow .r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rrow .d{font-size:18px;font-weight:700}
+.rrow .d.sun{color:var(--bad)}.rrow .d.sat{color:var(--sat)}
+.rrow .a{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rrow .a i{font-style:normal;color:var(--muted);font-weight:500;margin-left:6px}
+.rrow .r2{font-size:13px;color:var(--muted);margin-top:2px}
+.rrow.off{background:transparent;border-style:dashed;cursor:default}
+.rrow.off .d{color:var(--muted);font-weight:600}
+.rrow.avg{background:var(--bg);border-color:var(--fg)}
+/* 順位・平均と比べる */
+.rgline{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);cursor:pointer;flex-wrap:wrap;text-align:center}
+.rgline b{font-size:15px;line-height:1.4}
+.rgchg{color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap}
+.areachk{margin-top:10px}
+.mine{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:2px solid var(--accent)}
+.mine .mrow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mine .big{font-size:34px}
+.mine .mof{font-size:16px;font-weight:700}
+.mine .mval{margin-left:auto;font-size:24px}
+.rk{font-size:16px;padding:11px 6px}
+/* 設定・はじめの設定 */
+.sp[data-p="calc"]{display:flex;flex-direction:column}
+.prog{display:flex;gap:6px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--accent)}
+/* 下にいつも見える「やめる／送信する」など */
+.foot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.foot .msg{margin:0 0 6px;min-height:0}
+.foot .msg:empty{display:none}
+.footbtns{display:flex;gap:10px}
+.footbtns .btn{flex:1 1 0;margin:0!important;padding:14px 8px;font-size:17px}
+.footbtns .btn.sub{flex:0 0 34%}
+.cmp3{width:100%;margin-top:10px;font-size:15px}
+.cmp3 th{font-size:12px;text-align:right}
+.cmp3 th:first-child,.cmp3 td:first-child{text-align:left}
+.cmp3 td{font-weight:700;padding:9px 4px}
+.cmp3 td:first-child{font-weight:500;color:var(--muted)}
+.mx{font-size:13px}
+#rp-wthumb{max-height:110px}
+#rp-privacy{border-bottom:0}
+.mx th,.mx td{white-space:normal;vertical-align:top;padding:7px 4px}
+.mx td.n,.mx td.tm,.mx td.yen{white-space:nowrap}
+.mx td.yen{text-align:right}
+.mx th:nth-child(3),.mx td:nth-child(3){text-align:left}
+.mx .tagapp{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 5px}
+/* 下の5つのボタン。真ん中の大きな丸が「日報を送る」 */
+.tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:430px;display:flex;align-items:flex-end;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabbar .tb{flex:1 1 0;min-width:0;font:inherit;font-size:11.5px;line-height:1.3;border:0;background:transparent;color:var(--muted);padding:4px 0 2px;cursor:pointer}
+.tabbar .tb svg{display:block;width:24px;height:24px;margin:0 auto 2px}
+.tabbar .tb[aria-current="true"]{color:var(--accent);font-weight:700}
+.tabbar .mid{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.cam{flex:none;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);margin-top:-28px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;padding:0}
+.cam svg{display:block;width:30px;height:30px}
+.midlab{font-size:11.5px;line-height:1.3;color:var(--muted);margin-top:3px;padding-bottom:2px}
+.mid.on .midlab{color:var(--accent);font-weight:700}
 /* ===== 着せ替え（見た目だけ。大きさ・余白・配置は変えない。標準は属性なし＝上の色のまま） ===== */
 /* 設定の選ぶ欄（どのテーマでも同じ大きさ） */
 .skinhd{margin-top:14px}
@@ -417,31 +520,31 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
 <div class="page" id="page">
   <header class="tophd"><h1 id="hd-title">タクシー日報</h1><small id="hd-sub"></small></header>
   <div class="banner" id="banner" role="status" hidden></div>
-  <nav class="seg" id="seg" role="tablist" aria-label="表示の切り替え" hidden>
-    <button type="button" role="tab" data-tab="today" aria-selected="true">ホーム</button>
-    <button type="button" role="tab" data-tab="month" aria-selected="false">今月</button>
-    <button type="button" role="tab" data-tab="records" aria-selected="false">記録</button>
-    <button type="button" role="tab" data-tab="rank" aria-selected="false" id="seg-rank" hidden>順位</button>
-    <button type="button" role="tab" data-tab="compare" aria-selected="false" id="seg-compare" hidden>比較</button>
-  </nav>
 
   <main>
   <!-- 読み込み中・開けない時の知らせ -->
-  <section id="v-msg" class="card center" style="margin-top:16px"><p id="msg-text">読み込んでいます</p></section>
+  <section id="v-msg" class="stack" style="margin-top:16px"><div class="card"><p id="msg-text" class="msg-lead">読み込んでいます</p><p class="t" id="msg-sub"></p></div></section>
 
-  <!-- はじめの設定（あとから「設定」でも同じ画面） -->
+  <!-- はじめの設定（2枚）と、設定の4つの画面。同じ欄を、場面に合わせて見せ分ける -->
   <section id="v-setup" class="stack" hidden>
-    <div class="card">
-      <p class="t" id="su-lead" style="margin:0 0 4px">あなたに合わせて、違う所だけ直してください。</p>
-      <label class="f" style="margin-top:8px">働き方</label>
+    <div id="su-prog" hidden>
+      <div class="prog"><i class="on" id="su-p1"></i><i id="su-p2"></i></div>
+      <div class="t" id="su-prog-t" style="margin-top:4px">1／2　自分のこと</div>
+    </div>
+    <div><button type="button" class="topback" id="su-topback" hidden>‹ マイページ</button></div>
+    <p class="t" id="su-lead" style="margin:0">あなたに合わせて、違う所だけ直してください。</p>
+
+    <!-- 自分のこと -->
+    <div class="card sp" data-p="self">
+      <label class="f" style="margin-top:0">働き方</label>
       <div class="chkrow">
         <label class="chk"><input type="checkbox" id="su-hojin" checked><span>法人タクシー<small>会社の乗務員</small></span></label>
         <label class="chk"><input type="checkbox" id="su-kojin"><span>個人タクシー</span></label>
       </div>
-      <label class="f" for="su-pref" style="margin-top:8px">営業する都道府県</label>
+      <label class="f" for="su-pref">営業する都道府県</label>
       <select id="su-pref"></select>
       <div id="su-areawrap" hidden>
-      <label class="f" for="su-area" style="margin-top:8px" id="su-area-l">営業区域</label>
+      <label class="f" for="su-area" id="su-area-l">営業区域</label>
       <select id="su-area"></select>
       <p class="t" style="margin:4px 0 0" id="su-area-note"></p>
       </div>
@@ -473,123 +576,196 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
         <label class="f" for="su-nick">ランキングでの呼び名（ほかの人に見える名前）</label>
         <input type="text" id="su-nick" autocomplete="off" maxlength="20">
       </div>
-      <div id="su-rate-wrap">
-      <label class="f" for="su-rate">歩合の割合（売上 × この数字）</label>
+    </div>
+
+    <!-- 売上の計算 -->
+    <div class="card sp" data-p="calc">
+      <div class="cw" style="order:1" id="su-rate-wrap">
+      <label class="f" for="su-rate" style="margin-top:0">歩合の割合（売上 × この数字）</label>
       <input type="text" id="su-rate" inputmode="decimal" autocomplete="off">
       </div>
+      <div class="cw" style="order:2">
       <label class="f" for="su-hours">1日の乗務時間（時間）</label>
       <input type="text" id="su-hours" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="cw" style="order:3">
       <label class="f" for="su-close">締め日（日。この日の次の日から次の月度）</label>
       <input type="text" id="su-close" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="cw cx" style="order:4">
       <label class="f" for="su-week">週の始まりの曜日（今週の合計の区切り）</label>
       <select id="su-week"><option value="0">日曜</option><option value="1">月曜</option><option value="2">火曜</option><option value="3">水曜</option><option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option></select>
-      <label class="f">進捗達成率の出し方</label>
+      </div>
+      <div class="cw cx" style="order:5">
+      <label class="f">「このペースなら月末に」の出し方</label>
       <label class="chk"><input type="checkbox" id="su-mode-days" checked><span>出勤予定日数で<small>1日平均 × 出勤予定日数</small></span></label>
       <label class="chk"><input type="checkbox" id="su-mode-hours"><span>乗務時間の上限で<small>時間平均単価 × 月の乗務時間の上限</small></span></label>
+      </div>
+      <div class="cw" style="order:6">
       <label class="f" for="su-plan">今月の出勤予定日数（日）<span class="plan-note">※変更があれば毎月入れ直す</span></label>
       <input type="text" id="su-plan" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="cw cx" style="order:7">
       <label class="f" for="su-limit">月の乗務時間の上限（時間）</label>
       <input type="text" id="su-limit" inputmode="numeric" autocomplete="off">
-      <label class="chk" style="margin-top:12px"><input type="checkbox" id="su-apps"><span>アプリ別の売上を入れる（Uber・GO・DiDi・配車その他）<small>チェックすると、日報ごとにアプリ別の金額を入れる欄が出て、今月の「月の合計」にアプリ別の合計が出ます</small></span></label>
-      <div class="f-like skinhd" id="su-skin-hd">デザイン・着せ替え</div>
-      <div class="skins" id="su-skins" role="group" aria-labelledby="su-skin-hd"></div>
-      <p class="t" style="margin:6px 0 0">この端末にだけ覚えます。</p>
+      </div>
     </div>
-    <div id="su-foot">
+
+    <button type="button" class="fold card foldcard" id="su-more" hidden><span><b>ほかの設定も今決める（あとでも直せます）</b><small class="t" style="display:block;font-weight:500">週の始まり・月末の見込みの出し方・乗務時間の上限・アプリ別の売上・見た目</small></span><span id="su-more-ic">▼</span></button>
+
+    <!-- アプリ別の売上 -->
+    <div class="card sp" data-p="apps">
+      <label class="chk" style="margin-top:0"><input type="checkbox" id="su-apps"><span>アプリ別の売上を入れる（Uber・GO・DiDi・配車その他）<small>チェックすると、日報ごとにアプリ別の金額を入れる欄が出て、ホームの「今月」の「月の合計」にアプリ別の合計が出ます。ホームの「今日」には、配車を受けた時に押すボタン（GO・Uber・DiDi・その他アプリ）が出ます。</small></span></label>
+      <button type="button" class="linkrow" id="su-fixlink" style="margin-top:8px;border-top:1px solid var(--line)"><span>送った日報のアプリ別を直す<small class="t" style="display:block;font-weight:500">記録の日を押すと直せます</small></span><span>›</span></button>
+    </div>
+
+    <!-- 見た目を変える -->
+    <div class="card sp" data-p="skin">
+      <div class="f-like skinhd" id="su-skin-hd" style="margin-top:0">デザイン・着せ替え</div>
+      <div class="skins" id="su-skins" role="group" aria-labelledby="su-skin-hd"></div>
+      <p class="t" style="margin:8px 0 0">押すと、すぐに色が変わります。この電話にだけ覚えます。</p>
+    </div>
+
+    <div class="foot" id="su-foot">
       <p class="msg" id="su-msg" role="status"></p>
       <div class="footbtns">
-        <button type="button" class="btn sub" id="su-back" hidden>もどる</button>
-        <button type="button" class="btn" id="su-go">はじめる</button>
+        <button type="button" class="btn sub" id="su-back">やめる</button>
+        <button type="button" class="btn" id="su-go">保存する</button>
       </div>
     </div>
   </section>
 
-  <!-- 今日 -->
+  <!-- ホーム：今日 -->
   <section id="v-today" class="stack" hidden>
-    <!-- 今月の目標の枠（今月のタブから移した。2026-11-19 本人） -->
-    <div class="card" id="mo-card">
-      <h2 id="mo-h">今月度の目標売上</h2>
-      <label class="f" for="mo-goal" style="margin-top:4px">目標の金額（円）を入れて「保存」を押してください</label>
-      <div class="inline"><input type="text" id="mo-goal" inputmode="numeric" autocomplete="off" placeholder="1,300,000"><button type="button" class="btn" id="mo-save">保存</button></div>
-      <p class="msg" id="mo-msg" role="status"></p>
-      <div id="mo-box" hidden>
-        <div class="need"><div class="mo-split" id="mo-split"><div><div class="t" id="mo-need-l"></div><div class="big num" id="mo-need-v"></div></div></div><div class="t" id="mo-need-n"></div></div>
-        <div class="rbar"><span class="t">進捗達成率</span><div class="track" aria-hidden="true"><div class="fill" id="mo-fill1"></div></div><b id="mo-rate1">—</b></div>
-        <div class="t rbar-note">このペースなら月末に</div>
-        <div class="t" id="mo-formula" style="margin-top:2px"></div>
-        <div class="rbar"><span class="t">月間達成率</span><div class="track" aria-hidden="true"><div class="fill" id="mo-fill2"></div></div><b id="mo-rate2">—</b></div>
-        <div class="t rbar-note">今日までの分</div>
+    <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="true">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button></div>
+    <div class="todo" id="td-todo"><div><b id="td-todo-t">今日の日報は、まだです</b><span class="t" id="td-todo-s">帰ったら、写真を1枚送るだけ</span></div><button type="button" class="btn" id="td-todo-btn">送る</button></div>
+    <div class="card" id="hm-goal">
+      <div id="hm-goal-box" hidden>
+        <div class="row"><div><div class="t" id="hm-goal-l"></div><div class="big num" id="hm-goal-v"></div></div><div class="rt"><div class="t">今日までの分</div><b class="num rate" id="hm-goal-r">—</b></div></div>
+        <div class="track" aria-hidden="true" style="margin-top:8px"><div class="fill" id="hm-fill"></div></div>
+        <div class="t" id="hm-goal-n" style="margin-top:6px"></div>
       </div>
-      <div class="days">
-        <span class="t">今月の出勤予定日数</span>
-        <span class="edit-row" id="mo-plan-view"><b class="num v" id="mo-plan">—</b><button type="button" class="mini" id="mo-plan-edit">変更</button></span>
-        <span class="edit-row" id="mo-plan-form" hidden><input type="text" id="mo-plan-in" inputmode="numeric" autocomplete="off" aria-label="今月の出勤予定日数"><button type="button" class="mini" id="mo-plan-ok">保存</button><button type="button" class="mini" id="mo-plan-no" style="color:var(--muted);border-color:var(--line)">やめる</button></span>
-      </div>
-      <div class="pairs">
-        <div><span class="k">出勤した日数</span><span class="v num" id="mo-worked">—</span></div>
-        <div><span class="k">残り出勤予定日数</span><span class="v num" id="mo-remplan">—</span></div>
-        <div><span class="k">乗った乗務時間</span><span class="v num" id="mo-min">—</span></div>
-        <div><span class="k">残り乗務可能時間</span><span class="v num" id="mo-left">—</span></div>
-      </div>
+      <div id="hm-nogoal" hidden><div class="t" id="hm-nogoal-l" style="margin-bottom:8px"></div><button type="button" class="btn wide" id="hm-setgoal" style="margin-top:0">目標の金額を入れる</button></div>
     </div>
     <div class="card" id="td-card">
       <h2>今日の売上</h2>
-      <div class="grid2">
-        <div class="wide"><label class="f" for="td-goal" style="margin-top:0">本日の売上目標（今日だけ変える時）</label><input type="text" id="td-goal" inputmode="numeric" autocomplete="off" placeholder="例 50,000"><p class="t" style="margin:4px 0 0">薄い数字は、自動で出した今日の目標です。今日だけ変える時に入れてください。</p></div>
-        <div><label class="f" for="td-dep" style="margin-top:0">出庫時間</label><input type="time" id="td-dep"></div>
-        <div><label class="f" for="td-ret" style="margin-top:0">帰庫時間</label><input type="time" id="td-ret"></div>
-        <div><label class="f" for="td-sales" style="margin-top:0">今の税抜売上（円）</label>
-          <div class="withmic"><input type="text" id="td-sales" inputmode="numeric" autocomplete="off" placeholder="例 25,000"><button type="button" id="mic" aria-label="声で売上を入れる" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>
-        <div><span class="f-like">現時点の時間平均単価</span><div class="avgbox"><b class="num" id="td-avg">—</b><small>（税抜）</small></div></div>
+      <div id="td-open">
+        <div class="nbox" id="td-need-card">
+          <div class="g2"><div><div class="t">今の1時間あたり</div><div class="nv num"><span id="td-avg">—</span><small>税抜</small></div></div>
+          <div><div class="t">必要な1時間あたり</div><div class="nv num"><span id="td-need">—</span><small id="td-need-tax" hidden>税込</small></div></div></div>
+          <div class="t" id="td-need-sub" style="margin-top:4px"></div>
+        </div>
+        <div class="g2" style="margin-top:12px">
+          <div><label class="f" for="td-dep" style="margin-top:0">出庫時間</label><input type="time" id="td-dep"></div>
+          <div><label class="f" for="td-ret" style="margin-top:0">帰庫時間</label><input type="time" id="td-ret"></div>
+        </div>
+        <label class="f" for="td-sales">今の売上（税抜・円）</label>
+        <div class="withmic"><input type="text" id="td-sales" inputmode="numeric" autocomplete="off" placeholder="例 25,000"><button type="button" id="mic" aria-label="声で売上を入れる" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+        <p class="msg" id="td-note" role="status"></p>
+        <button type="button" class="fold" id="td-goalfold" aria-expanded="false"><span>今日だけ目標を変える</span><span id="td-goalfold-ic">▼</span></button>
+        <div id="td-goalbox" hidden>
+          <label class="f" for="td-goal" style="margin-top:8px">本日の売上目標（今日だけ変える時）</label><input type="text" id="td-goal" inputmode="numeric" autocomplete="off" placeholder="例 50,000"><p class="t" style="margin:4px 0 0">薄い数字は、自動で出した今日の目標です。今日だけ変える時に入れてください。</p>
+        </div>
+        <div id="td-haisha" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+          <p class="t" style="margin:0 0 8px;font-weight:700;color:var(--fg)">アプリで配車を受け乗車したら押す</p>
+          <div class="grid2" id="hs-btns"><button type="button" class="btn sub hbtn" data-app="go">GO</button><button type="button" class="btn sub hbtn" data-app="uber">Uber</button><button type="button" class="btn sub hbtn" data-app="didi">DiDi</button><button type="button" class="btn sub hbtn" data-app="other">その他アプリ</button></div>
+          <p class="msg" id="hs-msg" role="status" hidden style="margin:8px 0 0"><span id="hs-msgt"></span> <button type="button" class="mini" id="hs-undo" hidden>取り消す</button></p>
+          <p class="t" id="hs-sum" style="margin:8px 0 0"></p>
+        </div>
       </div>
-      <p class="msg" id="td-note" role="status"></p>
-      <div id="td-haisha" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
-        <p class="t" style="margin:0 0 8px;font-weight:700;color:var(--fg)">アプリで配車を受け乗車したら押す</p>
-        <div class="grid2" id="hs-btns"><button type="button" class="btn sub" data-app="go" style="padding:18px 6px;font-size:17px;font-weight:700">GO</button><button type="button" class="btn sub" data-app="uber" style="padding:18px 6px;font-size:17px;font-weight:700">Uber</button><button type="button" class="btn sub" data-app="didi" style="padding:18px 6px;font-size:17px;font-weight:700">DiDi</button><button type="button" class="btn sub" data-app="other" style="padding:18px 6px;font-size:17px;font-weight:700">その他アプリ</button></div>
-        <p class="msg" id="hs-msg" role="status" hidden style="margin:8px 0 0"><span id="hs-msgt"></span> <button type="button" class="mini" id="hs-undo" hidden>取り消す</button></p>
-        <p class="t" id="hs-sum" style="margin:8px 0 0"></p>
+      <div id="td-done" hidden>
+        <div class="t">今日の乗務は終わりました。おつかれさまでした。</div>
+        <button type="button" class="fold" id="td-reopen" aria-expanded="false"><span>出庫時間・今の売上を入れ直す</span><span>▼</span></button>
       </div>
-    </div>
-    <div class="card" id="td-need-card">
-      <div class="t">必要な1時間あたりの売上</div>
-      <div class="needrow"><span class="big num" id="td-need">—</span><small id="td-need-tax" hidden>（税込）</small></div>
-      <div class="t" id="td-need-sub" style="text-align:center"></div>
     </div>
   </section>
 
-  <!-- 今月 -->
+  <!-- ホーム：今月 -->
   <section id="v-month" class="stack" hidden>
-    <div class="card">
-      <h2>月の合計</h2>
-      <div class="ms-top" id="ms-top" hidden><div><span class="k">売上（税抜）</span><span class="v" id="ms-sales2">—</span></div><div><span class="k" id="ms-pay2-k">歩合</span><span class="v" id="ms-pay2">—</span></div></div>
-      <div class="ms-apps" id="ms-apps" hidden><div class="t">アプリ内訳</div>
-        <div class="approw"><div><span class="k">Uber</span><span class="v" id="ms-ap-uber">—</span><span class="c" id="ms-ac-uber" hidden></span></div><div><span class="k">GO</span><span class="v" id="ms-ap-go">—</span><span class="c" id="ms-ac-go" hidden></span></div><div><span class="k">DiDi</span><span class="v" id="ms-ap-didi">—</span><span class="c" id="ms-ac-didi" hidden></span></div><div><span class="k">配車その他</span><span class="v" id="ms-ap-other">—</span><span class="c" id="ms-ac-other" hidden></span></div></div></div>
-      <div class="pairs">
-        <div id="ms-sales-item"><span class="k">売上（税抜）</span><span class="v num" id="ms-sales">—</span></div>
-        <div id="ms-pay-item"><span class="k" id="ms-pay-k">歩合</span><span class="v num" id="ms-pay">—</span></div>
-        <div><span class="k">1日平均</span><span class="v num" id="ms-avg">—</span></div>
-        <div><span class="k" id="ms-13-k">1日の乗務時間あたり</span><span class="v num" id="ms-13">—</span></div>
-        <div><span class="k">時間平均単価</span><span class="v num" id="ms-hour">—</span></div>
-        <div><span class="k">営業回数</span><span class="v num" id="ms-rides">—</span></div>
-        <div><span class="k">客単価</span><span class="v num" id="ms-per">—</span></div>
-        <div><span class="k">乗務時間</span><span class="v num" id="ms-time">—</span></div>
+    <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="false">今日</button><button type="button" role="tab" data-home="month" aria-selected="true">今月</button></div>
+    <div class="card sheet" id="mo-goal-sheet" hidden>
+      <h4 id="mo-goal-h">今月度の目標を入れる</h4>
+      <label class="f" for="mo-goal" style="margin-top:4px">目標の金額（円）を入れて「保存」を押してください</label>
+      <input type="text" id="mo-goal" inputmode="numeric" autocomplete="off" placeholder="1,300,000">
+      <p class="msg" id="mo-msg" role="status"></p>
+      <div class="g2"><button type="button" class="btn sub" id="mo-goal-no">やめる</button><button type="button" class="btn" id="mo-save">保存</button></div>
+    </div>
+    <div class="card sheet" id="mo-plan-sheet" hidden>
+      <h4>今月の出勤予定日数を変える</h4>
+      <label class="f" for="mo-plan-in" style="margin-top:4px">出勤予定日数（日）</label>
+      <input type="text" id="mo-plan-in" inputmode="numeric" autocomplete="off">
+      <p class="msg" id="mo-plan-msg" role="status"></p>
+      <div class="g2"><button type="button" class="btn sub" id="mo-plan-no">やめる</button><button type="button" class="btn" id="mo-plan-ok">保存</button></div>
+    </div>
+    <div class="card" id="mo-card">
+      <h4 id="mo-h">今月度の目標</h4>
+      <div class="row" style="margin:4px 0 10px"><b class="num gv" id="mo-goalv">—</b><button type="button" class="mini" id="mo-goal-edit">目標を変える</button></div>
+      <div id="mo-box" hidden>
+        <div class="need"><div class="mo-split" id="mo-split"><div><div class="t" id="mo-need-l"></div><div class="big num" id="mo-need-v"></div></div></div><div class="t" id="mo-need-n"></div></div>
+        <div class="rbar"><span>今日までの分</span><div class="track" aria-hidden="true"><div class="fill" id="mo-fill2"></div></div><b id="mo-rate2">—</b></div>
+        <div class="rbar"><span>このペースなら月末に</span><div class="track" aria-hidden="true"><div class="fill" id="mo-fill1"></div></div><b id="mo-rate1">—</b></div>
+        <div class="t" id="mo-formula" style="margin-top:4px"></div>
+      </div>
+      <div class="kv">
+        <div><span class="k">出勤した日数</span><span class="v num" id="mo-worked">—</span></div>
+        <div><span class="k">残りの出勤予定</span><span class="v num"><span id="mo-remplan">—</span> <button type="button" class="mini" id="mo-plan-edit">変える</button></span><span class="t" id="mo-plan" style="display:block"></span></div>
+        <div><span class="k">乗った時間</span><span class="v num" id="mo-min">—</span></div>
+        <div><span class="k">残りの乗れる時間</span><span class="v num" id="mo-left">—</span></div>
       </div>
     </div>
     <div class="card">
-      <h2>今週の合計</h2>
+      <h4>月の合計</h4>
+      <div class="kv">
+        <div><span class="k">売上（税抜）</span><span class="v num" id="ms-sales">—</span></div>
+        <div><span class="k" id="ms-pay-k">歩合</span><span class="v num" id="ms-pay">—</span></div>
+        <div><span class="k">1日平均</span><span class="v num" id="ms-avg">—</span></div>
+        <div><span class="k">時間平均単価</span><span class="v num" id="ms-hour">—</span></div>
+      </div>
+      <div id="mo-more" hidden>
+        <div class="kv">
+          <div><span class="k" id="ms-13-k">1日の乗務時間あたり</span><span class="v num" id="ms-13">—</span></div>
+          <div><span class="k">営業回数</span><span class="v num" id="ms-rides">—</span></div>
+          <div><span class="k">客単価</span><span class="v num" id="ms-per">—</span></div>
+          <div><span class="k">乗務時間</span><span class="v num" id="ms-time">—</span></div>
+        </div>
+        <div class="ms-apps" id="ms-apps" hidden><div class="t" style="font-weight:700;color:var(--fg)">アプリ内訳</div>
+          <div class="approw"><div><span class="k">Uber</span><span class="v" id="ms-ap-uber">—</span><span class="c" id="ms-ac-uber" hidden></span></div><div><span class="k">GO</span><span class="v" id="ms-ap-go">—</span><span class="c" id="ms-ac-go" hidden></span></div><div><span class="k">DiDi</span><span class="v" id="ms-ap-didi">—</span><span class="c" id="ms-ac-didi" hidden></span></div><div><span class="k">配車その他</span><span class="v" id="ms-ap-other">—</span><span class="c" id="ms-ac-other" hidden></span></div></div></div>
+      </div>
+      <button type="button" class="fold" id="mo-more-btn" aria-expanded="false"><span>営業回数・客単価・今週の合計も見る</span><span id="mo-more-ic">▼</span></button>
+    </div>
+    <div class="card" id="wk-card" hidden>
+      <h4>今週の合計</h4>
       <div class="t" id="wk-range"></div>
-      <div class="pairs">
+      <div class="kv">
         <div><span class="k">売上</span><span class="v num" id="wk-sales">—</span></div>
         <div><span class="k">時間平均単価</span><span class="v num" id="wk-hour">—</span></div>
       </div>
-      <div class="ms-apps" id="wk-apps" hidden><div class="t">アプリ内訳</div>
+      <div class="ms-apps" id="wk-apps" hidden><div class="t" style="font-weight:700;color:var(--fg)">アプリ内訳</div>
         <div class="approw"><div><span class="k">Uber</span><span class="v" id="wk-ap-uber">—</span><span class="c" id="wk-ac-uber" hidden></span></div><div><span class="k">GO</span><span class="v" id="wk-ap-go">—</span><span class="c" id="wk-ac-go" hidden></span></div><div><span class="k">DiDi</span><span class="v" id="wk-ap-didi">—</span><span class="c" id="wk-ac-didi" hidden></span></div><div><span class="k">配車その他</span><span class="v" id="wk-ap-other">—</span><span class="c" id="wk-ac-other" hidden></span></div></div></div>
     </div>
   </section>
 
   <!-- 記録 -->
   <section id="v-records" class="stack" hidden>
-    <!-- 過去の日を探す（2026-11-24 本人）：曜日・日にちの区切り・街の人の多さ（五十日は本人の判断で外した）。同じ段の中は「どれか」、段どうしは「全部」 -->
+    <div class="seg big" id="rc-seg" role="tablist" aria-label="記録の切り替え"><button type="button" role="tab" data-rc="d" aria-selected="true">日ごと</button><button type="button" role="tab" data-rc="m" aria-selected="false">月ごと</button><button type="button" role="tab" data-rc="s" aria-selected="false">探す</button></div>
+
+    <div id="rc-d" class="stack">
+      <div class="mnav"><button type="button" id="rc-prev" aria-label="前の月度を見る">‹ 前の月度</button><span class="num" id="rc-label"></span><button type="button" id="rc-next" aria-label="次の月度を見る">次の月度 ›</button></div>
+      <label class="chk smallchk"><input type="checkbox" id="rc-small-d"><span>小さい字で1か月分を並べる</span></label>
+      <div id="rc-list" class="rlist"></div>
+      <div class="card" id="rc-tbl" hidden><div class="tablewrap" style="margin-top:0"><table class="dtable"><thead><tr><th scope="col">日付</th><th scope="col">売上</th><th scope="col">回数</th><th scope="col">平均単価</th><th scope="col">乗務時間</th><th scope="col">時間あたり</th><th scope="col" class="go" aria-hidden="true"></th></tr></thead><tbody id="rc-rows"></tbody></table></div></div>
+      <p class="t" id="rc-dnote" style="margin:0">日報が入っている日を押すと、その日の数字を見たり、直したりできます。</p>
+    </div>
+
+    <div id="rc-m" class="stack" hidden>
+      <label class="chk smallchk"><input type="checkbox" id="rc-small-m"><span>小さい字で12か月分を並べる</span></label>
+      <div id="rc-mlist" class="rlist"></div>
+      <div class="card" id="rc-mtbl" hidden><div class="tablewrap" style="margin-top:0"><table class="mtable"><thead><tr><th scope="col">月度</th><th scope="col">売上合計</th><th scope="col">営業回数</th><th scope="col">時間あたり</th><th scope="col">客単価</th><th scope="col">乗務時間</th></tr></thead><tbody id="rc-mrows"></tbody><tfoot id="rc-mavg"></tfoot></table></div></div>
+      <p class="t" id="rc-mnote" style="margin:0"></p>
+    </div>
+
+    <!-- 過去の日を探す（2026-11-24 本人）：曜日・日にちの区切り・街の人の多さ。同じ段の中は「どれか」、段どうしは「全部」 -->
+    <div id="rc-s" class="stack" hidden>
     <div class="card" id="sr-card">
       <h2>過去の日を探す</h2>
       <div class="srg"><div class="srl">曜日</div><div class="chips" id="sr-dow"><button type="button" data-v="1">月</button><button type="button" data-v="2">火</button><button type="button" data-v="3">水</button><button type="button" data-v="4">木</button><button type="button" data-v="5">金</button><button type="button" data-v="6">土</button><button type="button" data-v="0">日</button></div></div>
@@ -597,48 +773,45 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
         <div class="chips" id="sr-per2"><button type="button" data-v="p25">25日〜月末（給料日のあと）</button></div></div>
       <div class="srg"><div class="srl">街の人の多さ</div><div class="chips" id="sr-crowd"><button type="button" data-v="多い">多い</button><button type="button" data-v="普通">普通</button><button type="button" data-v="少ない">少ない</button></div></div>
       <p class="t" id="sr-hint" style="margin:6px 0 0">条件を押すと、当てはまる日を出します。組み合わせもできます（例：金曜で、25日〜月末で、人が多い日）。</p>
-      <div id="sr-res" hidden>
-        <div class="srsum"><div id="sr-count" style="font-weight:700"></div><div class="t" id="sr-avg"></div><div class="t" id="sr-diff"></div></div>
-        <div class="tablewrap"><table class="dtable"><thead><tr><th scope="col">日付</th><th scope="col">売上</th><th scope="col">回数</th><th scope="col">時間あたり</th><th scope="col">人</th><th scope="col" aria-label="開く"></th></tr></thead><tbody id="sr-rows"></tbody></table></div>
-        <button type="button" class="btn sub wide" id="sr-clear" style="margin-top:8px">条件を消す</button>
-      </div>
     </div>
-    <div class="card">
-      <h2>日別の記録</h2>
-      <p class="t" style="margin:0">日報が入っている日を押すと、数字を直せます。</p>
-      <div class="mnav"><button type="button" id="rc-prev" aria-label="前の月度を見る">‹ 前月</button><span class="num" id="rc-label"></span><button type="button" id="rc-next" aria-label="次の月度を見る">翌月 ›</button></div>
-      <div class="tablewrap"><table class="dtable"><thead><tr><th scope="col">日付</th><th scope="col">売上</th><th scope="col">回数</th><th scope="col">平均単価</th><th scope="col">乗務時間</th><th scope="col">時間あたり</th><th scope="col" class="go" aria-hidden="true"></th></tr></thead><tbody id="rc-rows"></tbody></table></div>
+    <div id="sr-res" class="stack" hidden>
+      <div class="srsum"><div class="row"><div id="sr-count" style="font-weight:700"></div><button type="button" class="mini" id="sr-clear">条件を消す</button></div><div class="t" id="sr-avg"></div><div class="t" id="sr-diff"></div></div>
+      <div id="sr-rows" class="rlist"></div>
     </div>
-    <div class="card">
-      <h2>月度ごとの記録</h2>
-      <div class="tablewrap"><table class="mtable"><thead><tr><th scope="col">月度</th><th scope="col">売上合計</th><th scope="col">営業回数</th><th scope="col">時間あたり</th><th scope="col">客単価</th><th scope="col">乗務時間</th></tr></thead><tbody id="rc-mrows"></tbody><tfoot id="rc-mavg"></tfoot></table></div>
-      <p class="t" id="rc-mnote" style="margin:8px 0 0"></p>
     </div>
   </section>
 
-  <!-- 順位 -->
+  <!-- 順位・平均と比べる（1つの画面の中で切り替える） -->
   <section id="v-rank" class="stack" hidden>
-    <div>
-      <div class="seg" id="rk-mode" role="group" aria-label="日別・月間" style="margin:0 0 10px"><button type="button" data-mode="daily" aria-selected="true">日別</button><button type="button" data-mode="month" aria-selected="false">月間</button></div>
-      <div class="rk-row"><select id="rk-pref" aria-label="都道府県で分ける"></select><label class="area-chk" id="rk-areawrap" hidden><input type="checkbox" id="rk-area"><span id="rk-area-l"></span></label>
-      <div class="sw" id="rk-shifts" role="group" aria-label="勤務で分ける"><button type="button" data-shift="昼勤" aria-pressed="true">昼勤</button><button type="button" data-shift="夜勤" aria-pressed="false">夜勤</button><button type="button" data-shift="隔日勤務" aria-pressed="false">隔勤</button></div></div>
-      <div class="sw" id="rk-metrics" role="group" aria-label="並べる数字"><button type="button" data-metric="sales" aria-pressed="false">売上</button><button type="button" data-metric="hour" aria-pressed="true">時間平均単価</button><button type="button" data-metric="rides" data-daily="1" aria-pressed="false">営業回数</button><button type="button" data-metric="long" data-daily="1" aria-pressed="false">ロング</button></div>
-      <div class="mnav" id="rk-day" style="margin:0"><button type="button" id="rk-prev">‹ 前の日</button><span class="num" id="rk-date"></span><button type="button" id="rk-next">次の日 ›</button></div>
-      <div class="t" id="rk-state" style="text-align:center;margin-top:2px" hidden></div>
+    <div class="seg big" id="rs-seg" role="tablist" aria-label="順位・平均と比べる"><button type="button" role="tab" data-rs="rank" id="rs-rank" aria-selected="true">順位</button><button type="button" role="tab" data-rs="compare" aria-selected="false">平均と比べる</button></div>
+    <div class="seg" id="rk-mode" role="group" aria-label="日別・月間" style="margin:0"><button type="button" data-mode="daily" aria-selected="true">日別</button><button type="button" data-mode="month" aria-selected="false">月間</button></div>
+    <button type="button" class="rgline" id="rg-line" aria-expanded="false"><b id="rg-text">—</b><span class="rgchg" id="rg-chg">変える ▾</span></button>
+    <div class="card" id="rg-panel" hidden>
+      <h4>見る範囲を変える</h4>
+      <label class="f" for="rk-pref" style="margin-top:4px">都道府県</label>
+      <select id="rk-pref" aria-label="都道府県で分ける"></select>
+      <label class="chk areachk" id="rk-areawrap" hidden><input type="checkbox" id="rk-area"><span><span id="rk-area-l"></span>に絞る<small>あなたの営業区域の人だけで見る</small></span></label>
+      <div class="f-like" style="margin:12px 0 4px">勤務</div>
+      <div class="sw" id="rk-shifts" role="group" aria-label="勤務で分ける"><button type="button" data-shift="昼勤" aria-pressed="true">昼勤</button><button type="button" data-shift="夜勤" aria-pressed="false">夜勤</button><button type="button" data-shift="隔日勤務" aria-pressed="false">隔勤</button></div>
+      <button type="button" class="btn wide" id="rg-ok">これで見る</button>
     </div>
-    <button type="button" class="card avgcard" id="rk-mine" hidden style="width:100%;text-align:left;border:1px solid var(--accent);font:inherit;color:inherit;cursor:pointer"><div><span class="t">あなたの順位</span><small class="t" id="rk-mine-s"></small></div><b class="num" id="rk-mine-v"></b></button>
-    <div class="card avgcard" id="rk-avg" hidden><div><span class="t" id="rk-avg-l">平均</span><small class="t" id="rk-avg-s"></small></div><b class="num" id="rk-avg-v"></b></div>
-    <div class="card" id="rk-crowd" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="t">この日の街の人の多さ</span><b id="rk-crowd-v" style="font-size:20px"></b></div><div class="t" id="rk-crowd-s" style="margin-top:4px"></div></div>
-    <div class="card" id="rk-card"><div class="t" id="rk-head">読み込んでいます</div><div id="rk-list"></div></div>
-    <p class="t" id="rk-note"></p>
-    <p class="t">昼勤・夜勤・隔勤のどの順位も見られます。名前は、それぞれが設定したニックネームです。</p>
-  </section>
 
-  <!-- 比較：自分と平均の折れ線 -->
-  <section id="v-compare" class="stack" hidden>
-    <!-- 日別・月間の切り替えは比較の画面の一番上。その下に売上の分布（2026-11-25 本人） -->
-    <div class="seg" id="cp-mode" role="group" aria-label="日別・月間" style="margin:0 0 10px"><button type="button" data-mode="daily" aria-selected="true">日別</button><button type="button" data-mode="month" aria-selected="false">月間</button></div>
-    <div id="cp-areawrap" style="margin:-2px 0 10px" hidden><label class="area-chk"><input type="checkbox" id="cp-area"><span id="cp-area-l"></span></label></div><!-- 営業区域に絞る：分布と平均の両方に効く（2026-11-29 本人） -->
+    <!-- 順位 -->
+    <div id="pn-rank" class="stack">
+      <div class="mnav" id="rk-day"><button type="button" id="rk-prev">‹ 前の日</button><span class="num" id="rk-date"></span><button type="button" id="rk-next">次の日 ›</button></div>
+      <div class="mnav" id="rk-mo" hidden><button type="button" disabled>‹ 前の月度</button><span class="num" id="rk-mdate"></span><button type="button" disabled>次の月度 ›</button></div>
+      <div class="t center" id="rk-state" hidden></div>
+      <div class="sw" id="rk-metrics" role="group" aria-label="並べる数字"><button type="button" data-metric="sales" aria-pressed="false">売上</button><button type="button" data-metric="hour" aria-pressed="true">時間平均単価</button><button type="button" data-metric="rides" data-daily="1" aria-pressed="false">営業回数</button><button type="button" data-metric="long" data-daily="1" aria-pressed="false">ロング</button></div>
+      <button type="button" class="card mine" id="rk-mine" hidden><div class="t">あなたの順位</div><div class="mrow"><span class="big num" id="rk-mine-v"></span><span class="mof" id="rk-mine-of"></span><b class="num mval" id="rk-mine-val"></b></div><div class="t" id="rk-mine-avg"></div><div class="t" id="rk-mine-s"></div></button>
+      <div class="card avgcard" id="rk-avg" hidden><div><span class="t" id="rk-avg-l">平均</span><small class="t" id="rk-avg-s"></small></div><b class="num" id="rk-avg-v"></b></div>
+      <div class="card" id="rk-card"><div class="t" id="rk-head">読み込んでいます</div><div id="rk-list"></div></div>
+      <div class="card" id="rk-crowd" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="t">この日の街の人の多さ</span><b id="rk-crowd-v" style="font-size:20px"></b></div><div class="t" id="rk-crowd-s" style="margin-top:4px"></div></div>
+      <p class="t" id="rk-note" style="margin:0"></p>
+      <p class="t" style="margin:0">昼勤・夜勤・隔勤のどの順位も見られます。名前は、それぞれが設定したニックネームです。</p>
+    </div>
+
+    <!-- 平均と比べる：自分と平均の折れ線 -->
+    <div id="pn-cmp" class="stack" hidden>
     <div class="card" id="dz-card" hidden>
       <h2 style="font-size:14px" id="dz-h">この日の売上の分布</h2>
       <div class="mnav" style="margin:0 0 6px"><button type="button" id="dz-prev">‹ 前の日</button><span class="num" id="dz-label"></span><button type="button" id="dz-next">次の日 ›</button></div>
@@ -648,11 +821,8 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
       <p class="t" id="dz-info" style="margin:6px 0 0;min-height:1.5em" role="status"></p>
       <p class="t" id="dz-note" style="margin:4px 0 0"></p>
     </div>
-    <div>
-      <p class="t" id="cp-who" style="margin:0 0 8px"></p>
-      <div class="sw" id="cp-metrics" role="group" aria-label="比べる数字"><button type="button" data-metric="hour" aria-pressed="true">時間平均単価</button><button type="button" data-metric="sales" aria-pressed="false">売上</button><button type="button" data-metric="rides" aria-pressed="false">営業回数</button></div>
-      <div class="mnav" id="cp-term" style="margin:0"><button type="button" id="cp-prev">‹ 前の月度</button><span class="num" id="cp-label"></span><button type="button" id="cp-next">次の月度 ›</button></div>
-    </div>
+    <div class="mnav" id="cp-term"><button type="button" id="cp-prev">‹ 前の月度</button><span class="num" id="cp-label"></span><button type="button" id="cp-next">次の月度 ›</button></div>
+    <div class="sw" id="cp-metrics" role="group" aria-label="比べる数字"><button type="button" data-metric="hour" aria-pressed="true">時間平均単価</button><button type="button" data-metric="sales" aria-pressed="false">売上</button><button type="button" data-metric="rides" aria-pressed="false">営業回数</button></div>
     <div class="card">
       <p class="say" id="cp-say" role="status">読み込んでいます</p>
       <div class="legend" id="cp-legend" hidden><span><svg width="28" height="12" aria-hidden="true"><rect class="cg-bm" x="9" y="1" width="10" height="10" rx="1"/></svg>あなた</span><span><svg width="28" height="12" aria-hidden="true"><line class="cg-a" x1="2" y1="6" x2="26" y2="6"/></svg>平均</span></div>
@@ -661,163 +831,206 @@ tr.tap td:first-child{text-decoration:underline;text-decoration-color:var(--line
     <div class="card" id="cp-tablecard" hidden>
       <div class="tablewrap" style="margin-top:0"><table class="cptable"><thead><tr><th scope="col" id="cp-th0">日</th><th scope="col" id="cp-thc" class="crowdc">街の人</th><th scope="col">あなた</th><th scope="col">平均</th><th scope="col">差</th></tr></thead><tbody id="cp-rows"></tbody></table></div>
     </div>
-    <p class="t" id="cp-crowdnote">「街の人」は、その日の街の人の多さで、みんなの答えでいちばん多かったものです（同じ都道府県・勤務の人）。</p>
-    <p class="t">平均は、あなたと同じ都道府県・勤務の人の日報で出しています（あなたも含みます）。都道府県と勤務は、設定の画面で変えられます。</p>
+    <p class="t" id="cp-crowdnote" style="margin:0">「街の人」は、その日の街の人の多さで、みんなの答えでいちばん多かったものです（同じ都道府県・勤務の人）。</p>
+    <p class="t" style="margin:0">平均は、上で選んだ都道府県・営業区域・勤務の人の日報で出しています（あなたも含みます）。</p>
+    </div>
   </section>
 
   <!-- マイページ -->
   <section id="v-my" class="stack" hidden>
-    <div><button type="button" class="topback" id="my-back">‹ 戻る</button></div><!-- マイページの左上に戻る（2026-11-25 本人） -->
-    <div class="card" style="padding-top:4px;padding-bottom:4px">
-      <button type="button" class="linkrow" id="my-set"><span>設定</span><span>›</span></button>
-      <button type="button" class="linkrow" id="my-fix" hidden><span>アプリ別の売上・件数を直す</span><span>›</span></button>
+    <div id="my-main" class="stack">
+      <div class="card"><div id="my-name" style="font-weight:700;font-size:18px"></div><div class="t" id="my-line"></div></div>
+      <div class="card" style="padding-top:4px;padding-bottom:4px">
+        <button type="button" class="linkrow" id="my-set-self"><span>自分のこと<small>働き方・都道府県・勤務・ニックネーム</small></span><span>›</span></button>
+        <button type="button" class="linkrow" id="my-set-calc"><span>売上の計算<small>歩合・締め日・乗務時間・目標の出し方</small></span><span>›</span></button>
+        <button type="button" class="linkrow" id="my-set-apps"><span>アプリ別の売上<small>Uber・GO・DiDi を分けて入れる</small></span><span>›</span></button>
+        <button type="button" class="linkrow" id="my-set-skin"><span>見た目を変える<small>色の着せ替え</small></span><span>›</span></button>
+      </div>
+      <div class="card"><h4>これまでの記録</h4>
+        <div class="kv"><div><span class="k">日報を送った日数</span><span class="v num" id="my-days">—</span></div><div id="my-first-w"><span class="k">1位になった回数</span><span class="v num" id="my-first">—</span></div></div>
+        <button type="button" class="fold" id="my-more"><span>1・2・3位の回数と自己ベストを見る</span><span>▼</span></button>
+      </div>
+      <div class="card" id="my-fb"><h4>感想・困ったことを送る</h4>
+        <p class="t" style="margin:0 0 10px">使ってみて思ったこと、分かりにくい所、ほしい機能など、何でもどうぞ。作っている人が読みます。</p>
+        <button type="button" class="btn wide sub" id="fb-open" style="margin:0">感想・困ったことを送る</button>
+      </div>
     </div>
-    <div class="card"><div id="my-name" style="font-weight:700"></div><div class="t" id="my-line"></div></div>
-    <div class="card"><h2 style="font-size:14px">日報を送った日数</h2>
-      <div class="pairs"><div><span class="v num" id="my-days">—</span></div></div>
-      </div>
-    <div class="card" id="my-pod" hidden><h2 style="font-size:14px">1・2・3位の回数</h2>
-      <div class="t" id="my-pod-sub"></div><div id="my-pod-body"></div></div>
-    <div class="card"><h2 style="font-size:14px">自己ベスト</h2><div class="bl" id="my-best"></div></div>
-    <div class="card" id="my-fb"><h2 style="font-size:15px;margin:0 0 4px">感想・困ったことを送る</h2>
+    <div id="my-detail" class="stack" hidden>
+      <div><button type="button" class="topback" id="my-dback">‹ マイページ</button></div>
+      <div class="card"><h4>日報を送った日数</h4><div class="kv"><div><span class="v num" id="my-days-d">—</span></div></div></div>
+      <div class="card" id="my-pod" hidden><h4>1・2・3位の回数</h4>
+        <div class="t" id="my-pod-sub"></div><div id="my-pod-body"></div></div>
+      <div class="card"><h4>自己ベスト</h4><div class="bl" id="my-best"></div></div>
+    </div>
+  </section>
+
+  <!-- 感想・困ったことを送る -->
+  <section id="v-fb" class="stack" hidden>
+    <div><button type="button" class="topback" id="fb-back">‹ マイページ</button></div>
+    <div class="card"><h4>感想・困ったことを送る</h4>
       <p class="t" style="margin:0 0 10px">使ってみて思ったこと、分かりにくい所、ほしい機能など、何でもどうぞ。作っている人が読みます。</p>
-      <button type="button" class="btn wide sub" id="fb-open" style="margin:0">感想・困ったことを送る</button>
-      <div id="fb-form" hidden>
-        <textarea id="fb-text" rows="4" maxlength="1000" aria-label="感想・困ったこと" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field,var(--panel));color:inherit"></textarea>
-        <p class="t" id="fb-who" style="margin:4px 0 10px"></p>
-        <p class="msg" id="fb-msg" role="status"></p>
-        <div style="display:flex;gap:8px"><button type="button" class="btn" id="fb-send" style="flex:1;margin:0">送る</button><button type="button" class="btn sub" id="fb-cancel" style="flex:1;margin:0">やめる</button></div>
-      </div>
+      <textarea id="fb-text" rows="6" maxlength="1000" aria-label="感想・困ったこと" placeholder="ここに書いてください"></textarea>
+      <p class="t" id="fb-who" style="margin:4px 0 0"></p>
+      <p class="msg" id="fb-msg" role="status"></p>
+    </div>
+    <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="fb-cancel">やめる</button><button type="button" class="btn" id="fb-send">送る</button></div></div>
+  </section>
+
+  <!-- 全乗車明細 -->
+  <section id="v-meisai" class="stack" hidden>
+    <div><button type="button" class="topback" id="mx-back">‹ 戻る</button></div>
+    <div class="card"><h4 id="mx-h">乗車</h4><div class="t" id="mx-sub">この電話の中だけに残ります</div>
+      <div class="tablewrap"><table class="mx"><thead><tr><th scope="col">回</th><th scope="col">時刻</th><th scope="col">乗った所 → 降りた所</th><th scope="col">運賃</th></tr></thead><tbody id="mx-rows"></tbody></table></div>
+      <div id="mx-app"></div>
     </div>
   </section>
 
   <!-- 日報を送る -->
   <section id="v-report" class="stack" hidden>
-    <div><button type="button" class="topback" id="rp-back" hidden>‹ 戻る</button></div>
-    <div class="old-note" id="rp-oldnote">2026年11月15日以前の日報の写真は、送らないでください。その日報を入れたい時は、「写真を使わずに、手で入れる」から入れてください。</div>
-    <div class="card" id="rp-pick">
-      <h2 id="rp-h">日報の写真を送る</h2>
-      <p class="t" id="rp-pickintro" style="margin:0 0 4px">日報全体が写るように撮ってください。数字を読み取って、次の画面で確かめてから保存します。</p>
-      <div class="confirm" id="rp-consent" style="margin:4px 0 10px" hidden>
-        <b>写真の読み取りについて（はじめに1回だけ）</b>
-        <ul style="margin:6px 0 8px;padding-left:1.2em;line-height:1.6">
+    <div><button type="button" class="topback" id="rp-back" hidden>‹ 記録</button></div>
+
+    <div id="rp-pick" class="stack">
+      <div class="card" id="rp-main">
+        <h2 id="rp-h" style="font-size:18px">日報の写真を送る</h2>
+        <p class="t" id="rp-pickintro" style="margin:0 0 12px">日報全体が写るように撮ってください。読み取った数字は、次の画面で確かめてから保存します。</p>
+        <button type="button" class="btn xl" id="rp-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>写真を撮る</button>
+        <button type="button" class="btn sub wide" id="rp-file">アルバムから選ぶ</button>
+        <div id="rp-nophoto" style="margin-top:20px">
+          <div class="sep" id="rp-nophoto-h">写真が使えない時</div>
+          <button type="button" class="btn sub wide" id="rp-hand">手で入れる</button>
+          <button type="button" class="linkrow" id="rp-old"><span>11月15日より前の日報を入れる<small>写真は使えません。手で入れます</small></span><span>›</span></button>
+        </div>
+        <button type="button" class="linkrow" id="rp-privacy"><span>写真の扱いについて</span><span>›</span></button>
+        <input type="file" accept="image/*" capture="environment" id="in-cam" hidden>
+        <input type="file" accept="image/*" id="in-file" hidden>
+        <input type="file" accept="image/*" capture="environment" id="in-cam2" hidden>
+        <input type="file" accept="image/*" id="in-file2" hidden>
+        <p class="msg" id="rp-pickmsg" role="status"></p>
+      </div>
+      <div class="card" id="rp-consent" hidden>
+        <h2 style="font-size:18px">写真の読み取りについて</h2>
+        <p class="t" style="margin:0 0 8px">はじめに1回だけ、確かめてください。</p>
+        <p class="lead1">写真は残りません。残るのは、読み取った数字だけです。</p>
+        <ul style="margin:8px 0 0;padding-left:1.2em;line-height:1.7">
           <li>日報の写真は、数字を読み取るためだけに使います。</li>
           <li>写真は、この電話にも、アプリのサーバーにも残りません（アルバムから選んだ写真は、アルバムにそのまま残ります）。</li>
-          <li>残すのは、読み取った数字です。売上・営業回数・乗務時間・ロングは、ランキングと平均のためにサーバーに残します。1回ごとの乗車の明細は、この電話の中だけに残します。</li>
+          <li>売上・営業回数・乗務時間・ロングは、ランキングと平均のためにサーバーに残します。</li>
+          <li>1回ごとの乗車の明細は、この電話の中だけに残します。</li>
           <li>お客さまの顔・名前など、日報のほかの物が写らないようにしてください。</li>
         </ul>
-        <button type="button" class="btn wide" id="rp-agree" style="margin:0">同意して、写真を送る</button>
+        <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="rp-cancel1">やめる</button><button type="button" class="btn" id="rp-agree">同意して、写真を送る</button></div></div>
       </div>
-      <button type="button" class="btn wide" id="rp-cam">写真を撮る</button>
-      <button type="button" class="btn sub wide" id="rp-file">写真を選ぶ</button>
-      <button type="button" class="btn sub wide" id="rp-hand">写真を使わずに、手で入れる</button>
-      <button type="button" class="btn sub wide" id="rp-fix" hidden>アプリ別の売上・件数を直す</button>
-      <button type="button" class="btn sub wide" id="rp-cancel1" style="border:0">やめる</button>
-      <input type="file" accept="image/*" capture="environment" id="in-cam" hidden>
-      <input type="file" accept="image/*" id="in-file" hidden>
-      <input type="file" accept="image/*" capture="environment" id="in-cam2" hidden>
-      <input type="file" accept="image/*" id="in-file2" hidden>
-      <p class="msg" id="rp-pickmsg" role="status"></p>
     </div>
-    <div class="card center" id="rp-wait" hidden><p style="margin:8px 0"><span class="spin" aria-hidden="true"></span><span id="rp-waittext">写真を読み取っています（10秒ほどかかります）</span></p></div>
+
+    <div class="card center" id="rp-wait" hidden>
+      <img class="thumb" id="rp-wthumb" alt="送った写真" hidden>
+      <p style="margin:8px 0 2px;font-weight:700"><span class="spin" aria-hidden="true"></span><span id="rp-waittext">写真を読み取っています</span></p>
+      <p class="t" id="rp-waitsub" style="margin:0">10秒ほどかかります。このまま待ってください。</p>
+    </div>
+
     <!-- 写真を送ったあと：数字は変えられない表示（荒らし対策）。記録から開いた写真の日報も、アプリ別だけ直せる -->
     <div id="rp-photo" class="stack" hidden>
-      <div class="card">
-        <h2 id="pp-title">読み取った数字が合っているか確かめてください</h2>
-        <img class="thumb" id="pp-thumb" alt="送った写真" hidden>
-        <div class="warn" id="pp-warn" hidden></div>
-        <div id="pp-ro"></div>
-        <div id="pp-meisai" hidden></div>
-        <div id="pp-mlist" hidden></div>
-      </div>
-      <div class="card" id="pp-second" hidden>
-        <p class="t" id="pp-add2note" hidden style="margin:0 0 6px;font-weight:700;color:var(--good)">2枚目を足しました</p>
-        <button type="button" class="btn sub wide" id="pp-add2" style="margin-top:0">2枚目（営業の続き）を足す</button>
-        <div id="pp-add2pick" hidden style="display:flex;gap:8px;margin-top:8px">
-          <button type="button" class="btn" id="pp-cam2" style="flex:1">写真を撮る</button>
-          <button type="button" class="btn sub" id="pp-file2" style="flex:1">写真を選ぶ</button>
+      <div id="pp-body" class="stack">
+        <div class="card">
+          <h2 id="pp-title">読み取った数字が合っているか確かめてください</h2>
+          <img class="thumb" id="pp-thumb" alt="送った写真" hidden>
+          <div class="warn" id="pp-warn" hidden></div>
+          <div id="pp-ro"></div>
+          <div class="ro" id="pp-mrow" hidden><span>全乗車明細<small id="pp-mrow-s"></small></span><span class="rowr"><b id="pp-mrow-n"></b><button type="button" class="mini" id="pp-mopen">見る</button></span></div>
+          <div id="pp-meisai" hidden></div>
         </div>
-        <p class="t" style="margin:6px 0 0">日報が2枚になる日は、2枚目（営業の続き）を足すと、ロングを2枚の中から探します。</p>
+        <div class="card" id="pp-second" hidden>
+          <p class="t" id="pp-add2note" hidden style="margin:0 0 6px;font-weight:700;color:var(--good)">2枚目を足しました</p>
+          <button type="button" class="btn sub wide" id="pp-add2" style="margin-top:0">2枚目（営業の続き）を足す</button>
+          <div id="pp-add2pick" hidden style="display:flex;gap:8px;margin-top:8px">
+            <button type="button" class="btn" id="pp-cam2" style="flex:1">写真を撮る</button>
+            <button type="button" class="btn sub" id="pp-file2" style="flex:1">アルバムから選ぶ</button>
+          </div>
+          <p class="t" style="margin:6px 0 0">日報が2枚になる日は、2枚目（営業の続き）を足すと、ロングを2枚の中から探します。</p>
+        </div>
+        <div class="okwrap" id="pp-okwrap">
+          <label class="okbig box"><input type="checkbox" id="pp-ok"><span>写真の日報と同じです</span></label>
+        </div>
+        <div class="card" id="pp-crowdcard">
+          <span class="f-like" style="display:block;margin:0 0 6px">この日の街の人の多さ</span>
+          <div class="crowd" id="pp-crowd" role="group" aria-label="この日の街の人の多さ"><button type="button" class="btn sub" data-v="多い" aria-pressed="false">多い</button><button type="button" class="btn sub" data-v="普通" aria-pressed="false">普通</button><button type="button" class="btn sub" data-v="少ない" aria-pressed="false">少ない</button></div>
+          <p class="t" style="margin:6px 0 0">選ばなくても送れます。もう一度押すと消えます。</p>
+        </div>
+        <p class="t" id="pp-fixnote" hidden style="margin:0">売上などが違う時は、下の「この日の写真を送り直す」から送ってください。</p>
+        <div class="card" id="pp-appcard" hidden>
+          <h2 style="font-size:15px">アプリ別の売上・件数</h2>
+          <div class="t" id="pp-appnote">どちらも入れなくても送信できます。</div>
+          <div class="t" id="pp-autonote" hidden style="color:var(--good);font-weight:700">配車ボタンと明細から入れました（手で直せます）</div>
+          <div class="row" id="pp-appsum" style="margin-top:8px"><span id="pp-appsum-t" style="font-weight:700"></span><button type="button" class="mini" id="pp-appedit">直す</button></div>
+          <div id="pp-apps" style="margin-top:8px" hidden></div>
+        </div>
+        <p class="msg" id="pp-msg" role="status"></p>
+        <p class="hint1" id="pp-hint">上の「写真の日報と同じです」にチェックを入れると、送信できます</p>
+        <button type="button" class="btn sub wide" id="pp-resend" hidden style="margin-top:0">この日の写真を送り直す</button>
+        <div class="retake" id="pp-retakewrap">
+          <p class="t" style="margin:0">読み取った数字が写真の日報と違う時だけ</p>
+          <button type="button" class="linkbtn" id="pp-retake">写真を撮り直す</button>
+          <div class="confirm" id="pp-retakeask" hidden>
+            <b>今の読み取りを消して、写真を撮り直しますか？新しい写真を、もう1回読み取ります。</b>
+            <div class="row"><button type="button" class="btn" id="pp-retakeyes">撮り直す</button><button type="button" class="btn sub" id="pp-retakeno">もどる</button></div>
+          </div>
+        </div>
       </div>
-      <div class="okwrap" id="pp-okwrap">
-        <label class="okbig box"><input type="checkbox" id="pp-ok"><span>写真の日報と同じです</span></label>
-      </div>
-      <div class="card" id="pp-crowdcard">
-        <span class="f-like" style="display:block;margin:0 0 6px">この日の街の人の多さ</span>
-        <div class="crowd" id="pp-crowd" role="group" aria-label="この日の街の人の多さ"><button type="button" class="btn sub" data-v="多い" aria-pressed="false">多い</button><button type="button" class="btn sub" data-v="普通" aria-pressed="false">普通</button><button type="button" class="btn sub" data-v="少ない" aria-pressed="false">少ない</button></div>
-        <p class="t" style="margin:6px 0 0">選ばなくても送れます。もう一度押すと消えます。</p>
-      </div>
-      <p class="t" id="pp-fixnote" hidden style="margin:0">売上などが違う時は、写真を送り直してください。</p>
-      <div class="card" id="pp-appcard" hidden>
-        <h2 style="font-size:14px">アプリ別の売上・件数</h2>
-        <div class="t">どちらも入れなくても送信できます。</div>
-        <div class="t" id="pp-autonote" hidden style="color:var(--good);font-weight:700">配車ボタンと明細から入れました（手で直せます）</div>
-        <div id="pp-apps" style="margin-top:8px"></div>
-      </div>
-      <p class="msg" id="pp-msg" role="status"></p>
-      <div class="confirm" id="pp-confirm" style="margin-top:0" hidden>
+      <div class="foot" id="pp-foot"><div class="footbtns"><button type="button" class="btn sub" id="pp-cancel">やめる</button><button type="button" class="btn" id="pp-send">送信する</button></div></div>
+      <div class="card" id="pp-confirm" hidden>
         <b id="pp-confirm-t"></b>
-        <div class="row"><button type="button" class="btn" id="pp-over">置き換える</button><button type="button" class="btn sub" id="pp-keep">やめる</button></div>
+        <table class="cmp3"><thead><tr><th></th><th>今入っている数字</th><th id="pp-cf-new">新しい写真の数字</th></tr></thead><tbody id="pp-confirm-rows"></tbody></table>
+        <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="pp-keep">やめる</button><button type="button" class="btn" id="pp-over">置き換える</button></div></div>
       </div>
-      <p class="hint1" id="pp-hint">上の「写真の日報と同じです」にチェックを入れると、送信できます</p>
-      <button type="button" class="btn wide" id="pp-send" style="margin-top:0">送信する</button>
-      <button type="button" class="btn sub wide" id="pp-cancel" style="border:0;margin-top:0">やめる</button>
-      <div class="retake" id="pp-retakewrap">
-        <p class="t" style="margin:0">読み取った数字が写真の日報と違う時だけ</p>
-        <button type="button" class="linkbtn" id="pp-retake">写真を撮り直す</button>
-        <div class="confirm" id="pp-retakeask" hidden>
-          <b>今の読み取りを消して、写真を撮り直しますか？新しい写真を、もう1回読み取ります。</b>
-          <div class="row"><button type="button" class="btn" id="pp-retakeyes">撮り直す</button><button type="button" class="btn sub" id="pp-retakeno">もどる</button></div>
+    </div>
+
+    <div id="rp-check" class="stack" hidden>
+      <div id="rp-body" class="stack">
+        <div class="card" id="rp-card1">
+          <h2 id="rp-title" style="font-size:18px">日報の数字を入れてください</h2>
+          <p class="t" id="rp-manualnote" hidden style="margin:0 0 4px">手で入れた日報は、ランキングには入りませんが、全体の平均には入ります。</p>
+          <img class="thumb" id="rp-thumb" alt="送った写真" hidden>
+          <div class="warn" id="rp-warn" hidden></div>
+          <div class="f-like" style="margin:10px 0 0;font-size:15px;font-weight:700;color:var(--fg)">必ず入れる</div>
+          <label class="f" for="rp-date">出庫日</label><input type="date" id="rp-date">
+          <div class="warn" id="rp-photonote" hidden style="margin-top:8px"></div>
+          <div class="t" id="rp-night" hidden style="margin-top:4px">夜中（6時より前）の出庫なので、前の日の日報にしています。</div>
+          <label class="f" for="rp-sales">税抜売上（円）</label><input type="text" id="rp-sales" inputmode="numeric" autocomplete="off" placeholder="例 55,000">
+          <label class="f" for="rp-rides">営業回数（回）</label><input type="text" id="rp-rides" inputmode="numeric" autocomplete="off" placeholder="例 20">
+          <label class="f" for="rp-time">乗務時間（時:分）</label><input type="time" id="rp-time">
         </div>
+        <div class="card" id="rp-card2">
+          <div class="f-like" style="margin:0;font-size:15px;font-weight:700;color:var(--fg)">入れなくてもよい</div>
+          <label class="f" for="rp-long">ロング：金額・乗車地 → 降車地（1回の乗車で一番高かった運賃）</label>
+          <input type="text" id="rp-long" inputmode="numeric" autocomplete="off" placeholder="金額（円）">
+          <div class="grid2" style="margin-top:8px"><input type="text" id="rp-from" autocomplete="off" maxlength="30" placeholder="乗車地 例 北区" aria-label="乗車地"><input type="text" id="rp-to" autocomplete="off" maxlength="30" placeholder="降車地 例 向日市" aria-label="降車地"></div>
+          <span class="f-like" style="display:block;margin:14px 0 6px">この日の街の人の多さ</span>
+          <div class="crowd" id="rp-crowd" role="group" aria-label="この日の街の人の多さ"><button type="button" class="btn sub" data-v="多い" aria-pressed="false">多い</button><button type="button" class="btn sub" data-v="普通" aria-pressed="false">普通</button><button type="button" class="btn sub" data-v="少ない" aria-pressed="false">少ない</button></div>
+          <p class="t" style="margin:6px 0 0">選ばなくても保存できます。もう一度押すと消えます。</p>
+          <div id="rp-apps" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+            <div class="row"><span><b>アプリ別の売上・件数</b><span class="t" style="display:block">入れなくてもかまいません。各アプリの売上の画面を見て入れてください。</span></span><button type="button" class="mini" id="rp-appopen">入れる</button></div>
+            <div id="rp-appgrid" style="margin-top:8px" hidden></div>
+          </div>
+        </div>
+        <p class="msg" id="rp-msg" role="status"></p>
+        <div class="foot" id="rp-foot"><div class="footbtns"><button type="button" class="btn sub" id="rp-cancel2">やめる</button><button type="button" class="btn" id="rp-save">保存する</button></div></div>
       </div>
-    </div>
-    <!-- あとから直す入口：日付を選ぶ -->
-    <div class="card" id="rp-rescue" hidden>
-      <h2>アプリ別の売上・件数を直す</h2>
-      <label class="f" for="rs-date" style="margin-top:4px">日付（日報が入っている日）</label>
-      <select id="rs-date"></select>
-      <button type="button" class="btn wide" id="rs-go">この日を直す</button>
-      <button type="button" class="btn sub wide" id="rs-cancel" style="border:0">もどる</button>
-    </div>
-    <div class="card" id="rp-check" hidden>
-      <h2 id="rp-title">読み取った数字を確かめてください</h2>
-      <p class="t" id="rp-manualnote" hidden style="margin:0 0 4px">手で入れた日報は、ランキングには入りませんが、全体の平均には入ります。</p>
-      <img class="thumb" id="rp-thumb" alt="送った写真" hidden>
-      <div class="warn" id="rp-warn" hidden></div>
-      <label class="f" for="rp-date">出庫日</label><input type="date" id="rp-date">
-      <div class="warn" id="rp-photonote" hidden style="margin-top:8px"></div>
-      <div class="t" id="rp-night" hidden style="margin-top:4px">夜中（6時より前）の出庫なので、前の日の日報にしています。</div>
-      <label class="f" for="rp-sales">税抜売上（円）</label><input type="text" id="rp-sales" inputmode="numeric" autocomplete="off">
-      <label class="f" for="rp-rides">営業回数（回）</label><input type="text" id="rp-rides" inputmode="numeric" autocomplete="off">
-      <label class="f" for="rp-time">乗務時間（時:分）</label><input type="time" id="rp-time">
-      <div id="rp-apps" hidden>
-        <label class="f">アプリ別の売上・件数</label>
-        <div class="t">各アプリの売上の画面を見て入れてください。空でもかまいません。</div>
-        <div id="rp-appgrid" style="margin-top:6px"></div>
-      </div>
-      <label class="f" for="rp-long">ロング：金額・乗車地 → 降車地（1回の乗車で一番高かった運賃。空でもよい）</label>
-      <input type="text" id="rp-long" inputmode="numeric" autocomplete="off" placeholder="金額（円）">
-      <div class="grid2" style="margin-top:8px"><input type="text" id="rp-from" autocomplete="off" maxlength="30" placeholder="乗車地 例 北区" aria-label="乗車地"><input type="text" id="rp-to" autocomplete="off" maxlength="30" placeholder="降車地 例 向日市" aria-label="降車地"></div>
-      <span class="f-like" style="display:block;margin:14px 0 6px">この日の街の人の多さ</span>
-      <div class="crowd" id="rp-crowd" role="group" aria-label="この日の街の人の多さ"><button type="button" class="btn sub" data-v="多い" aria-pressed="false">多い</button><button type="button" class="btn sub" data-v="普通" aria-pressed="false">普通</button><button type="button" class="btn sub" data-v="少ない" aria-pressed="false">少ない</button></div>
-      <p class="t" style="margin:6px 0 0">選ばなくても保存できます。もう一度押すと消えます。</p>
-      <p class="msg" id="rp-msg" role="status"></p>
-      <div class="confirm" id="rp-confirm" hidden>
+      <div class="card" id="rp-confirm" hidden>
         <b id="rp-confirm-t"></b>
-        <div class="row"><button type="button" class="btn" id="rp-over">上書きする</button><button type="button" class="btn sub" id="rp-keep">やめる</button></div>
+        <table class="cmp3"><thead><tr><th></th><th>今入っている数字</th><th>新しい数字</th></tr></thead><tbody id="rp-confirm-rows"></tbody></table>
+        <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="rp-keep">やめる</button><button type="button" class="btn" id="rp-over">置き換える</button></div></div>
       </div>
-      <button type="button" class="btn wide" id="rp-save">保存する</button>
-      <button type="button" class="btn sub wide" id="rp-cancel2" style="border:0">やめる</button>
     </div>
   </section>
   </main>
 </div>
 
 <nav class="tabbar" id="bar" aria-label="いつもの操作" hidden>
-  <!-- 左が日報を送る、真ん中の丸がホーム（家の形）。2026-11-25 本人 -->
-  <button type="button" class="tb" id="b-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>日報を送る</button>
-  <button type="button" class="cam" id="b-home" aria-current="true" aria-label="ホーム"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
-  <button type="button" class="tb" id="b-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>マイページ</button>
+  <button type="button" class="tb" id="b-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>ホーム</button>
+  <button type="button" class="tb" id="b-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>記録</button>
+  <div class="mid"><button type="button" class="cam" id="b-send" aria-label="日報を送る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><span class="midlab" id="b-send-l">日報を送る</span></div>
+  <button type="button" class="tb" id="b-rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>順位</button>
+  <button type="button" class="tb" id="b-my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>マイページ</button>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -1402,8 +1615,13 @@ var Calc=(function(){
   // ===== 状態 =====
   var K='';
   document.body.classList.add('ui-a'); // 順位の数字は下線のタブ（2026-11-18 本人がA案に決めた）
-  var S={me:null,reports:[],terms:{},today:{dep:'',ret:'',sales:'',goal:'',date:''},tab:'month',viewTerm:null,
-    rank:{mode:'daily',pref:null,shift:null,metric:'hour',date:null,data:null,loading:false},cmp:{mode:'daily',pref:null,shift:null,metric:'hour',termId:null,data:null,loading:false},view:'msg',firstTime:false,loadedAt:0,micMsg:''};
+  var S={me:null,reports:[],terms:{},today:{dep:'',ret:'',sales:'',goal:'',date:''},main:'today',viewTerm:null,
+    rank:{mode:'daily',pref:null,shift:null,metric:'hour',date:null,data:null,loading:false},cmp:{mode:'daily',pref:null,shift:null,metric:'hour',termId:null,data:null,loading:false},view:'msg',firstTime:false,loadedAt:0,micMsg:'',
+    setMode:{kind:'edit',panel:'self',page:1},rcSub:'d',rcSmall:{d:false,m:false},tdOpen:false,tdGoalOpen:false,moGoalOpen:false,moPlanOpen:false,moMore:false,myDetail:false,rgOpen:false,rgDraft:null,suMore:false};
+  // 記録の「小さい字で並べる」は、日ごと・月ごと別々に、この電話に覚える（2026-12-01 本人）
+  function loadSmall(k){try{return localStorage.getItem('nippo_rc_small_'+k)==='1'}catch(e){return false}}
+  function saveSmall(k,v){try{if(v)localStorage.setItem('nippo_rc_small_'+k,'1');else localStorage.removeItem('nippo_rc_small_'+k)}catch(e){}}
+  S.rcSmall.d=loadSmall('d');S.rcSmall.m=loadSmall('m');
 
   function showToast(t,ms){
     var el=$('toast');el.textContent=t;el.hidden=false;
@@ -1452,47 +1670,113 @@ var Calc=(function(){
   }
 
   // ===== 画面の切り替え =====
-  var VIEWS=['msg','setup','today','month','records','rank','compare','my','report'];
+  // 下の5つのボタン：ホーム（今日・今月）・記録・日報を送る・順位（順位・平均と比べる）・マイページ（2026-12-01 本人が案Bに決めた）
+  var VIEWS=['msg','setup','today','month','records','rank','my','report','meisai','fb'];
+  var MAIN=['today','month','records','rank','compare','my'];
+  var SECOF={compare:'rank'};
+  // 下の5つのボタンを出すか。写真を確かめる間・数字を入れる間・設定を直す間などは出さない（やめる・保存を押し忘れないように）
+  function barVisible(){
+    if(!S.me||!S.me.configured||S.view==='msg')return false;
+    if(S.view==='setup')return !S.firstTime&&S.setMode.panel==='skin';
+    if(S.view==='report')return RP.stage==='pick'&&!RP.consentOn;
+    if(S.view==='meisai'||S.view==='fb')return false;
+    return true;
+  }
+  function updateChrome(){
+    $('bar').hidden=!barVisible();
+    var v=S.view,tab=(v==='today'||v==='month')?'home':v==='records'?'records':(v==='rank'||v==='compare')?'rank':v==='report'?'send':(v==='my'||v==='setup'||v==='fb')?'my':'';
+    $('b-home').setAttribute('aria-current',String(tab==='home'));
+    $('b-rec').setAttribute('aria-current',String(tab==='records'));
+    $('b-rank').setAttribute('aria-current',String(tab==='rank'));
+    $('b-my').setAttribute('aria-current',String(tab==='my'));
+    $('b-send').setAttribute('aria-current',String(tab==='send'));
+    $('b-send').parentNode.classList.toggle('on',tab==='send');
+  }
   function show(view){
     var prev=S.view;
     S.view=view;
-    VIEWS.forEach(function(v){$('v-'+v).hidden=v!==view});
-    var tabs=view==='today'||view==='month'||view==='records'||view==='rank'||view==='compare';
-    $('seg').hidden=!tabs;
-    $('bar').hidden=!(S.me&&S.me.configured&&view!=='msg'&&!(view==='setup'&&S.firstTime));
-    if(tabs){S.tab=view;[].forEach.call($('seg').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.tab===view))})}
-    $('b-home').setAttribute('aria-current',String(tabs));
-    $('b-set').setAttribute('aria-current',String(view==='my'));
-    document.documentElement.style.setProperty('--barh',($('bar').hidden?0:$('bar').offsetHeight)+'px'); // 設定の固定ボタンを、下のボタンの上に置く
+    var sec=SECOF[view]||view;
+    VIEWS.forEach(function(v){$('v-'+v).hidden=v!==sec});
+    if(MAIN.indexOf(view)>=0)S.main=view;
+    $('pn-rank').hidden=view!=='rank';$('pn-cmp').hidden=view!=='compare';
+    [].forEach.call(document.querySelectorAll('.hseg button'),function(b){b.setAttribute('aria-selected',String(b.dataset.home===view))});
+    [].forEach.call($('rs-seg').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.rs===view))});
+    if(view==='my'&&prev!=='my')S.myDetail=false;
+    $('my-main').hidden=S.myDetail;$('my-detail').hidden=!S.myDetail;
+    updateChrome();
     window.scrollTo(0,0);
     renderHead();
     if(view==='my'){renderMy();loadPodium()}
     // 読み取った日報を送らずに画面を離れた時は、まだ保存されていないと知らせる（2026-11-29 本人：「置き換えますか？」で止まって保存されていなかった）
-    if(prev==='report'&&view!=='report'&&RP.held&&RP.mode==='photo'&&RP.ticket)setTimeout(function(){showToast('読み取った日報は、まだ保存されていません。下の「日報を送る」を押すと、続きから送信できます。',8000)},0); // 画面の下に出す（上のお知らせは、ホームで下に動くと見えないため）
+    if(prev==='report'&&view!=='report'&&view!=='meisai'&&RP.held&&RP.mode==='photo'&&RP.ticket)setTimeout(function(){showToast('読み取った日報は、まだ保存されていません。下の「日報を送る」を押すと、続きから送信できます。',8000)},0); // 画面の下に出す（上のお知らせは、ホームで下に動くと見えないため）
   }
-  function fatal(text){$('msg-text').textContent=text;show('msg')}
+  function fatal(text,sub){$('msg-text').textContent=text;$('msg-sub').textContent=sub||'';show('msg')}
 
   function renderHead(){
     var h=$('hd-title'),sub=$('hd-sub');
     var who=S.me&&S.me.name?S.me.name+'さんの売上':'タクシー日報';
-    h.textContent=who;
+    var title=who,subt='';
+    if(S.me){
+      var t=curTerm(),v=S.view;
+      if(v==='today')subt=dlabel(todayIso());
+      else if(v==='month')subt=t.label;
+      else if(v==='records')title='記録';
+      else if(v==='rank'||v==='compare'){title='みんなと比べる';subt=t.label}
+      else if(v==='my'||v==='fb')title='マイページ';
+      else if(v==='meisai'){title='全乗車明細';subt=RP.mxDate?dlabel(RP.mxDate):''}
+      else if(v==='setup'){title=S.firstTime?'はじめの設定':{self:'自分のこと',calc:'売上の計算',apps:'アプリ別の売上',skin:'見た目を変える'}[S.setMode.panel];subt=S.firstTime?'あとで直せます':'設定'}
+      else if(v==='report'){
+        var st=RP.stage;
+        if(st==='photo')title=RP.mode==='apps'&&RP.date?dlabel(RP.date)+'の日報':'数字を確かめる';
+        else if(st==='check')title=RP.edit?'日報の数字を直す':'手で入れる';
+        else title='日報を送る';
+      }
+    }
+    h.textContent=title;sub.textContent=subt;
     if(DEMO){var b=document.createElement('span');b.className='demo';b.textContent='見本';h.appendChild(b)}
-    if(!S.me){sub.textContent='';return}
-    var t=curTerm();
-    sub.textContent=S.view==='today'?dlabel(todayIso()):S.view==='month'?t.label+' '+mdLabel(t.start)+'〜'+mdLabel(t.end):S.view==='records'?'記録':S.view==='rank'?'ランキング・'+t.label:S.view==='compare'?'比較・'+t.label:S.view==='my'?'マイページ':S.view==='setup'?(S.firstTime?'あとで設定から直せます':'設定'):S.view==='report'?'日報を送る':'';
   }
 
   // ===== 今日 =====
+  // 今日の日報を送ったか（出庫日が今日の日報があるか）
+  function todayReport(){var d=todayIso();return S.reports.find(function(r){return r.date===d})||null}
+  // ホームの上の部分：今日の日報の枠・今月の目標の枠・「今日の売上」の開け閉じ
+  function renderHomeTop(cs){
+    var s=cs.s,doc=cs.doc,t=cs.t,tr=todayReport(),hand=!Calc.tabAccess(S.me).photo;
+    $('td-todo').classList.toggle('done',!!tr);
+    if(tr){
+      $('td-todo-t').textContent='今日の日報は、送りました ✓';
+      $('td-todo-s').textContent='売上 '+yen(tr.sales)+(tr.rides!=null?'・'+tr.rides+'回':'')+(tr.minutes?'・'+hmJp(tr.minutes):'');
+      $('td-todo-btn').textContent='見る';$('td-todo-btn').className='mini';
+    }else{
+      $('td-todo-t').textContent='今日の日報は、まだです';
+      $('td-todo-s').textContent=hand?'帰ったら、数字を手で入れるだけ':'帰ったら、写真を1枚送るだけ';
+      $('td-todo-btn').textContent='送る';$('td-todo-btn').className='btn';
+    }
+    $('hm-goal-box').hidden=!doc.goal;$('hm-nogoal').hidden=!!doc.goal;
+    if(doc.goal){
+      var l,v,n;
+      if(s.rest<=0){l='目標を達成しました';v=yen(s.sales);n='目標より '+yen(-s.rest)+' 多い売上です'}
+      else if(s.remain===0){l='月度の最後の日まで入力済みです';v='あと '+yen(s.rest);n='目標に届かなかった金額です'}
+      else{l=t.label+'の目標まで、あと';v=yen(s.rest);n='残り'+fmtD(s.remain)+'・くわしくは「今月」'}
+      $('hm-goal-l').textContent=l;$('hm-goal-v').textContent=v;$('hm-goal-n').textContent=n;
+      $('hm-goal-r').textContent=pct(s.rateMonth);$('hm-fill').style.width=Math.min(100,s.rateMonth*100)+'%';$('hm-fill').classList.toggle('good',s.rateMonth>=1);
+    }else $('hm-nogoal-l').textContent=t.label+'の目標の金額を入れると、残りの金額と進み具合が出ます。';
+    // 今日の日報を送った日は、乗務中に使う入れる欄をたたむ
+    var fold=!!tr&&!S.tdOpen;
+    $('td-open').hidden=fold;$('td-done').hidden=!fold;
+  }
   function renderToday(){
     if(!S.me||!S.me.configured)return;
     renderHaisha();
     var cs=curSummary(),s=cs.s,st=S.today;
+    renderHomeTop(cs);
     var auto=s.targetToday,eff=Calc.effectiveTarget(auto,st.goal),target=eff.target,sales=Calc.parseAmount(st.sales);
     var n=Calc.jstNow(Date.now()),m=Calc.shiftMath(st,n.min);
     ['dep','ret'].forEach(function(k){var el=$('td-'+k);if(document.activeElement!==el)el.value=st[k]||''});
     var sEl=$('td-sales');if(document.activeElement!==sEl)sEl.value=st.sales?(Calc.parseAmount(st.sales)!==null?Calc.parseAmount(st.sales).toLocaleString('ja-JP'):st.sales):'';
     var gEl=$('td-goal');if(document.activeElement!==gEl)gEl.value=st.goal?(Calc.parseAmount(st.goal)!==null?Calc.parseAmount(st.goal).toLocaleString('ja-JP'):st.goal):'';
     gEl.placeholder=auto!=null?auto.toLocaleString('ja-JP'):'例 50,000';
+    $('td-goalbox').hidden=!(S.tdGoalOpen||st.goal);$('td-goalfold-ic').textContent=$('td-goalbox').hidden?'▼':'▲';$('td-goalfold').setAttribute('aria-expanded',String(!$('td-goalbox').hidden));
     $('td-avg').textContent=sales!==null&&m&&m.elapsed>0?yen(sales/(m.elapsed/60)):'—'; // 出庫前も「—」に戻す（2026-11-20 本人）
     var need=$('td-need'),sub=$('td-need-sub'),note=$('td-note');
     need.textContent='—';sub.textContent='';$('td-need-tax').hidden=true;
@@ -1511,7 +1795,7 @@ var Calc=(function(){
     if(m.left<=0){note.textContent='帰庫時間を過ぎています。目標まであと '+yen(rest)+' です。';return}
     var perHour=Math.ceil(rest/(m.left/60));
     need.textContent=yen(perHour*1.1);$('td-need-tax').hidden=false;
-    sub.textContent='目標まであと '+yen(rest)+'、帰庫まであと '+hmJp(m.left)+' で計算しています。'; // 税抜の文は出さない（2026-11-18 本人）
+    sub.textContent='今日の目標 '+yen(target)+' まで、あと '+yen(rest)+'（帰庫まであと '+hmJp(m.left)+' で計算しています）'; // 税抜の文は出さない（2026-11-18 本人）
   }
 
   var saveTodayTimer=null;
@@ -1524,6 +1808,11 @@ var Calc=(function(){
   }
   function setupToday(){
     setupHaisha();
+    $('td-goalfold').addEventListener('click',function(){S.tdGoalOpen=!S.tdGoalOpen;renderToday();if(S.tdGoalOpen&&!$('td-goalbox').hidden)$('td-goal').focus()});
+    $('td-reopen').addEventListener('click',function(){S.tdOpen=true;renderToday()});
+    $('td-todo-btn').addEventListener('click',function(){var r=todayReport();if(r)openDay(r,'');else openReport()});
+    $('hm-setgoal').addEventListener('click',function(){S.moGoalOpen=true;goTab('month')});
+    [].forEach.call(document.querySelectorAll('.hseg button'),function(b){b.addEventListener('click',function(){goTab(b.dataset.home)})});
     ['dep','ret'].forEach(function(k){
       var el=$('td-'+k);
       el.addEventListener('input',function(){S.today[k]=el.value;S.micMsg='';renderToday()});
@@ -1600,8 +1889,14 @@ var Calc=(function(){
   function renderMonth(){
     if(!S.me||!S.me.configured)return;
     var cs=curSummary(),s=cs.s,t=cs.t,doc=cs.doc,me=S.me;
-    $('mo-h').textContent=t.label+'の目標売上（'+mdLabel(t.start)+'〜'+mdLabel(t.end)+'）'+(doc.goal?' '+doc.goal.toLocaleString('ja-JP')+'円':'');
+    $('mo-h').textContent=t.label+'の目標（'+mdLabel(t.start)+'〜'+mdLabel(t.end)+'）';
+    $('mo-goalv').textContent=doc.goal?doc.goal.toLocaleString('ja-JP')+'円':'まだ入っていません';
+    $('mo-goal-edit').textContent=doc.goal?'目標を変える':'目標を入れる';
+    $('mo-goal-sheet').hidden=!(S.moGoalOpen||!doc.goal);$('mo-goal-no').hidden=!doc.goal;
+    $('mo-goal-h').textContent=doc.goal?t.label+'の目標を変える':t.label+'の目標を入れる';
     if(document.activeElement!==$('mo-goal'))$('mo-goal').value=doc.goal?doc.goal.toLocaleString('ja-JP'):'';
+    $('mo-plan-sheet').hidden=!S.moPlanOpen;
+    $('mo-more').hidden=!S.moMore;$('wk-card').hidden=!S.moMore;$('mo-more-ic').textContent=S.moMore?'▲':'▼';$('mo-more-btn').setAttribute('aria-expanded',String(S.moMore));
     $('mo-box').hidden=!doc.goal;
     if(doc.goal){
       if(s.rest<=0){
@@ -1609,8 +1904,8 @@ var Calc=(function(){
       }else if(s.remain===0){
         $('mo-need-l').textContent='月度の最後の日まで入力済みです';$('mo-need-v').textContent='あと '+yen(s.rest);$('mo-need-n').textContent='目標に届かなかった金額です';
       }else{
-        $('mo-need-l').textContent='残りの達成すべき売上';$('mo-need-v').textContent=yen(s.rest);
-        $('mo-need-n').textContent='必要時間平均単価 '+(s.needHour!=null?yen(s.needHour):'—')+'・残り'+fmtD(s.remain);
+        $('mo-need-l').textContent='目標まで、あと';$('mo-need-v').textContent=yen(s.rest);
+        $('mo-need-n').textContent='残り'+fmtD(s.remain)+'・1時間あたり '+(s.needHour!=null?yen(s.needHour):'—')+' 必要';
       }
       var r1=s.rateProgress;
       $('mo-rate1').textContent=r1==null?'—':pct(r1);$('mo-fill1').style.width=r1==null?'0':Math.min(100,r1*100)+'%';$('mo-fill1').classList.toggle('good',r1!=null&&r1>=1);$('mo-rate1').classList.toggle('good',r1!=null&&r1>=1);
@@ -1620,17 +1915,17 @@ var Calc=(function(){
       else if(me.mode==='hours')f.textContent='時間平均単価 '+yen(s.hourAvg)+' × '+me.limitHours+'時間 ＝ 見込み '+yen(s.forecast);
       else f.textContent='1日平均 '+yen(s.avgDay)+' × 出勤予定'+doc.planDays+'日 ＝ 見込み '+yen(s.forecast);
     }
-    if($('mo-plan-form').hidden)$('mo-plan').textContent=doc.planDays+'日';
+    $('mo-plan').textContent='今月の予定 '+doc.planDays+'日';
     $('mo-worked').textContent=s.worked+'日';
     $('mo-remplan').textContent=s.remainPlan+'日';
     $('mo-min').textContent=s.minutes?hmJp(s.minutes):'—';
     $('mo-left').textContent=hmJp(s.leftMin);
     $('ms-sales').textContent=yen(s.sales);
     var at=Calc.appTotals(S.reports,t.start,t.end,me.appSales);
-    $('ms-top').hidden=!at;$('ms-apps').hidden=!at;$('ms-sales-item').hidden=!!at;$('ms-pay-item').hidden=!!at;
-    if(at){$('ms-sales2').textContent=yen(s.sales);$('ms-ap-uber').textContent=yen(at.uber);$('ms-ap-go').textContent=yen(at.go);$('ms-ap-didi').textContent=yen(at.didi);$('ms-ap-other').textContent=yen(at.other);[['uber','nUber'],['go','nGo'],['didi','nDidi'],['other','nOther']].forEach(function(p){var c=$('ms-ac-'+p[0]);c.hidden=!at.hasCount;c.textContent=at[p[1]]+'件'})}
+    $('ms-apps').hidden=!at;
+    if(at){$('ms-ap-uber').textContent=yen(at.uber);$('ms-ap-go').textContent=yen(at.go);$('ms-ap-didi').textContent=yen(at.didi);$('ms-ap-other').textContent=yen(at.other);[['uber','nUber'],['go','nGo'],['didi','nDidi'],['other','nOther']].forEach(function(p){var c=$('ms-ac-'+p[0]);c.hidden=!at.hasCount;c.textContent=at[p[1]]+'件'})}
     $('ms-pay-k').textContent='歩合（'+me.rate+'掛け）';
-    $('ms-pay').textContent=yen(s.pay);$('ms-pay2-k').textContent='歩合（'+me.rate+'掛け）';$('ms-pay2').textContent=yen(s.pay);
+    $('ms-pay').textContent=yen(s.pay);
     $('ms-avg').textContent=s.avgDay!=null?yen(s.avgDay):'—';
     $('ms-hour').textContent=s.hourAvg!=null?yen(s.hourAvg):'—';
     // 設定の「1日の乗務時間」で乗った時の目安売上（時間平均単価 × 1日の乗務時間。2026-11-20 本人）
@@ -1654,67 +1949,120 @@ var Calc=(function(){
   }
   function setupMonth(){
     $('mo-goal').addEventListener('input',function(){setMsg($('mo-msg'),'')});
+    $('mo-goal-edit').addEventListener('click',function(){S.moGoalOpen=true;renderMonth();var i=$('mo-goal');i.focus();i.select();$('mo-goal-sheet').scrollIntoView({block:'center',behavior:'smooth'})});
+    $('mo-goal-no').addEventListener('click',function(){S.moGoalOpen=false;setMsg($('mo-msg'),'');renderMonth()});
     $('mo-save').addEventListener('click',function(){
       var n=toNum($('mo-goal').value);
       if(n===null||isNaN(n)||n<=0){setMsg($('mo-msg'),'金額を数字で入れてください（例 1300000）',true);return}
       var id=curTerm().id;setMsg($('mo-msg'),'保存しています');
-      saveTerm(id,{goal:Math.round(n)}).then(function(){$('mo-goal').blur();setMsg($('mo-msg'),'保存しました');renderAll()},function(){setMsg($('mo-msg'),'保存できませんでした。もう一度押してください',true)});
+      saveTerm(id,{goal:Math.round(n)}).then(function(){$('mo-goal').blur();S.moGoalOpen=false;setMsg($('mo-msg'),'');renderAll();showToast('目標を保存しました')},function(){setMsg($('mo-msg'),'保存できませんでした。もう一度押してください',true)});
     });
     $('mo-plan-edit').addEventListener('click',function(){
-      $('mo-plan-view').hidden=true;$('mo-plan-form').hidden=false;
-      var i=$('mo-plan-in');i.value=termDoc(curTerm().id).planDays;i.focus();i.select();
+      S.moPlanOpen=true;renderMonth();
+      var i=$('mo-plan-in');i.value=termDoc(curTerm().id).planDays;i.focus();i.select();$('mo-plan-sheet').scrollIntoView({block:'center',behavior:'smooth'});
     });
-    function closePlan(){$('mo-plan-form').hidden=true;$('mo-plan-view').hidden=false;renderMonth()}
+    function closePlan(){S.moPlanOpen=false;setMsg($('mo-plan-msg'),'');renderMonth()}
     $('mo-plan-no').addEventListener('click',closePlan);
     $('mo-plan-ok').addEventListener('click',function(){
       var n=toNum($('mo-plan-in').value);
-      if(n===null||isNaN(n)||n<0||n>31||Math.floor(n)!==n){setMsg($('mo-msg'),'出勤予定日数は、0〜31の整数で入れてください',true);return}
-      setMsg($('mo-msg'),'');
-      saveTerm(curTerm().id,{planDays:n}).then(function(){closePlan();renderAll();showToast('出勤予定日数を直しました')},function(){setMsg($('mo-msg'),'保存できませんでした。もう一度押してください',true)});
+      if(n===null||isNaN(n)||n<0||n>31||Math.floor(n)!==n){setMsg($('mo-plan-msg'),'出勤予定日数は、0〜31の整数で入れてください',true);return}
+      setMsg($('mo-plan-msg'),'');
+      saveTerm(curTerm().id,{planDays:n}).then(function(){closePlan();renderAll();showToast('出勤予定日数を直しました')},function(){setMsg($('mo-plan-msg'),'保存できませんでした。もう一度押してください',true)});
     });
+    $('mo-more-btn').addEventListener('click',function(){S.moMore=!S.moMore;renderMonth()});
   }
 
   // ===== 記録 =====
+  // 日ごと・月ごと・探す の3つに切り替える。大きい字の2段の行（新しい日が上）か、小さい字の表かは、日ごと・月ごと別々に覚える（2026-12-01 本人）
+  var rcCls=function(iso){return Calc.dow(iso)===0||isHolidayJP(iso)?' sun':Calc.dow(iso)===6?' sat':''}; // 土曜は青、日曜・祝日は赤（2026-11-18 本人）
+  // 2段の行：上に見出しと大きい数字、下に細かい数字。fn を渡すと押せる行になる
+  function bigRow(o){
+    var el=document.createElement(o.fn?'button':'div');
+    el.className='rrow'+(o.off?' off':'')+(o.avg?' avg':'');
+    if(o.fn){el.type='button';el.setAttribute('aria-label',o.label||'');el.addEventListener('click',o.fn)}
+    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+esc(o.sub||'')+'</div>';
+    return el;
+  }
+  var yenC=function(n){return Math.round(n).toLocaleString('ja-JP')+'円'};
+  // 1日分の細かい数字の行
+  function daySub(r){
+    var a=[];
+    if(r.rides!=null)a.push(r.rides+'回');
+    if(r.rides)a.push('1回 '+yenC(r.sales/r.rides));
+    if(r.minutes)a.push(hmShort(r.minutes));
+    if(r.minutes)a.push('1時間 '+yenC(r.sales/(r.minutes/60)));
+    return a.join('・');
+  }
   function renderRecords(){
     if(!S.me||!S.me.configured)return;
     renderSearch();
+    var sub=S.rcSub;
+    [].forEach.call($('rc-seg').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.rc===sub))});
+    $('rc-d').hidden=sub!=='d';$('rc-m').hidden=sub!=='m';$('rc-s').hidden=sub!=='s';
+    $('rc-small-d').checked=S.rcSmall.d;$('rc-small-m').checked=S.rcSmall.m;
     var groups=Calc.groupTerms(S.reports,S.me.closeDay,todayIso());
     var vi=groups.findIndex(function(g){return g.term.id===S.viewTerm});
     if(vi<0){vi=0;S.viewTerm=groups[0].term.id}
-    var g=groups[vi],t=g.term;
+    var g=groups[vi],t=g.term,todayI=todayIso();
     $('rc-prev').disabled=vi>=groups.length-1;
     $('rc-next').disabled=vi<=0;
-    $('rc-label').replaceChildren(document.createTextNode(t.label),Object.assign(document.createElement('small'),{className:'rc-range',textContent:'（'+mdLabel(t.start)+'〜'+mdLabel(t.end)+'）'})); // 月度名と期間を2行に（2026-11-20 本人）
+    $('rc-label').replaceChildren(document.createTextNode(t.label),Object.assign(document.createElement('small'),{className:'rc-range',textContent:mdLabel(t.start)+'〜'+mdLabel(t.end)})); // 月度名と期間を2行に（2026-11-20 本人）
     var byDate={},maxHour=0;
     g.days.forEach(function(d){byDate[d.date]=d;if(d.minutes)maxHour=Math.max(maxHour,d.sales/(d.minutes/60))});
+    var small=S.rcSmall.d;
+    $('rc-list').hidden=small;$('rc-tbl').hidden=!small;
+    var list=$('rc-list');list.replaceChildren();
     var tb=$('rc-rows');tb.replaceChildren();
-    var total=Math.round((Calc.parseD(t.end)-Calc.parseD(t.start))/Calc.DAY)+1;
-    for(var i=0;i<total;i++){
-      var iso=Calc.addDays(t.start,i),rec=byDate[iso],tr=document.createElement('tr');
-      if(!rec)tr.className='off';
-      else{tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',dlabel2(iso)+' の日報を直す');
-        (function(r){var go=function(){openDay(r,'')};
-          tr.addEventListener('click',go);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})(rec)}
-      var c0=document.createElement('td');c0.textContent=dlabel2(iso);if(Calc.dow(iso)===0||isHolidayJP(iso))c0.className='sun';else if(Calc.dow(iso)===6)c0.className='sat'; /* 土曜は青、日曜・祝日は赤（2026-11-18 本人） */tr.appendChild(c0);
-      var c1=document.createElement('td');c1.textContent=rec?rec.sales.toLocaleString('ja-JP'):'—';tr.appendChild(c1);
-      var c2=document.createElement('td');c2.textContent=rec&&rec.rides!=null?rec.rides:'';tr.appendChild(c2);
-      // 平均単価（売上÷回数）・乗務時間・時間あたり（売上÷乗務時間、円）。棒の絵はやめて数字で出す（2026-11-18 本人）
-      var c3=document.createElement('td');c3.textContent=rec&&rec.rides?Math.round(rec.sales/rec.rides).toLocaleString('ja-JP')+'円':'';tr.appendChild(c3);
-      var c4=document.createElement('td');c4.textContent=rec&&rec.minutes?hmShort(rec.minutes):'';tr.appendChild(c4);
-      var c5=document.createElement('td');c5.textContent=rec&&rec.minutes?Math.round(rec.sales/(rec.minutes/60)).toLocaleString('ja-JP')+'円':'';tr.appendChild(c5);
-      var c6=document.createElement('td');c6.className='go';c6.textContent=rec?'›':'';tr.appendChild(c6); // 押せると分かる印
-      tb.appendChild(tr);
+    if(!small){
+      // 大きい字：新しい日が上。今日（過ぎた月度は最後の日）から、月度の初めの日まで
+      var lastIso=t.end<todayI?t.end:todayI,n=Math.round((Calc.parseD(lastIso)-Calc.parseD(t.start))/Calc.DAY)+1;
+      for(var k=n-1;k>=0;k--){
+        var iso=Calc.addDays(t.start,k),rec=byDate[iso];
+        list.appendChild(rec?bigRow({head:dlabel2(iso),cls:rcCls(iso),big:yenC(rec.sales),sub:daySub(rec),label:dlabel2(iso)+' の日報を開く',fn:(function(r){return function(){openDay(r,'')}})(rec)})
+          :bigRow({head:dlabel2(iso),cls:rcCls(iso),big:'—',sub:iso===todayI?'日報はまだです':'日報なし',off:true}));
+      }
+    }else{
+      // 小さい字：今までと同じ表。月度の初めの日から終わりの日まで、古い日が上
+      var total=Math.round((Calc.parseD(t.end)-Calc.parseD(t.start))/Calc.DAY)+1;
+      for(var i=0;i<total;i++){
+        var iso2=Calc.addDays(t.start,i),rec2=byDate[iso2],tr=document.createElement('tr');
+        if(!rec2)tr.className='off';
+        else{tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',dlabel2(iso2)+' の日報を開く');
+          (function(r){var go=function(){openDay(r,'')};
+            tr.addEventListener('click',go);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})(rec2)}
+        var c0=document.createElement('td');c0.textContent=dlabel2(iso2);if(rcCls(iso2))c0.className=rcCls(iso2).trim();tr.appendChild(c0);
+        var c1=document.createElement('td');c1.textContent=rec2?rec2.sales.toLocaleString('ja-JP'):'—';tr.appendChild(c1);
+        var c2=document.createElement('td');c2.textContent=rec2&&rec2.rides!=null?rec2.rides:'';tr.appendChild(c2);
+        // 平均単価（売上÷回数）・乗務時間・時間あたり（売上÷乗務時間、円）。棒の絵はやめて数字で出す（2026-11-18 本人）
+        var c3=document.createElement('td');c3.textContent=rec2&&rec2.rides?Math.round(rec2.sales/rec2.rides).toLocaleString('ja-JP')+'円':'';tr.appendChild(c3);
+        var c4=document.createElement('td');c4.textContent=rec2&&rec2.minutes?hmShort(rec2.minutes):'';tr.appendChild(c4);
+        var c5=document.createElement('td');c5.textContent=rec2&&rec2.minutes?Math.round(rec2.sales/(rec2.minutes/60)).toLocaleString('ja-JP')+'円':'';tr.appendChild(c5);
+        var c6=document.createElement('td');c6.className='go';c6.textContent=rec2?'›':'';tr.appendChild(c6); // 押せると分かる印
+        tb.appendChild(tr);
+      }
     }
-    // 月度ごとの表（新しい月度が上）
+    // 月度ごと（新しい月度が上）
+    var msmall=S.rcSmall.m;
+    $('rc-mlist').hidden=msmall;$('rc-mtbl').hidden=!msmall;
+    var ml=$('rc-mlist');ml.replaceChildren();
     var mt=$('rc-mrows');mt.replaceChildren();
-    var todayI=todayIso(),acc={sales:[],rides:[],hour:[],avg:[],time:[]};
+    var acc={sales:[],rides:[],hour:[],avg:[],time:[]};
+    var openTerm=function(id){S.viewTerm=id;S.rcSub='d';renderRecords();window.scrollTo(0,0)};
     groups.forEach(function(gr){
       var ms=Calc.monthSum(gr.days),tr=document.createElement('tr');
-      var c=document.createElement('td');c.textContent=String(gr.term.y).slice(2)+'年'+gr.term.label;tr.appendChild(c);
+      var lab=String(gr.term.y).slice(2)+'年'+gr.term.label;
+      // 小さい字の表
+      tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',lab+' の日ごとを開く');
+      tr.addEventListener('click',function(){openTerm(gr.term.id)});tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openTerm(gr.term.id)}});
+      var c=document.createElement('td');c.textContent=lab;tr.appendChild(c);
       [ms.count?ms.sales.toLocaleString('ja-JP'):'—',ms.count?ms.rides.toLocaleString('ja-JP')+'回':'—',ms.hour?Math.round(ms.hour).toLocaleString('ja-JP'):'—',ms.avg?Math.round(ms.avg).toLocaleString('ja-JP'):'—',ms.time?hmShort(ms.time):'—'].forEach(function(x){
         var d=document.createElement('td');d.textContent=x;tr.appendChild(d);
       });
       mt.appendChild(tr);
+      // 大きい字の2段の行
+      var sa=[];
+      if(ms.count){sa.push(ms.rides.toLocaleString('ja-JP')+'回');if(ms.hour)sa.push('1時間 '+yenC(ms.hour));if(ms.avg)sa.push('1回 '+yenC(ms.avg));if(ms.time)sa.push(hmShort(ms.time))}
+      ml.appendChild(bigRow({head:lab,big:ms.count?yenC(ms.sales):'—',sub:ms.count?sa.join('・'):'日報なし',label:lab+' の日ごとを開く',fn:function(){openTerm(gr.term.id)}}));
       var done=gr.term.end<todayI;
       if(done&&ms.count)acc.sales.push(ms.sales);
       if(done&&ms.count&&ms.allRides)acc.rides.push(ms.rides);
@@ -1723,14 +2071,17 @@ var Calc=(function(){
       if(done&&ms.time)acc.time.push(ms.time);
     });
     var mean=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null};
-    var tr=document.createElement('tr');tr.className='avg';
-    [['平均',''],[mean(acc.sales),'円'],[mean(acc.rides),'回'],[mean(acc.hour),'円'],[mean(acc.avg),'円'],[mean(acc.time),'time']].forEach(function(p,i){
+    var tr0=document.createElement('tr');tr0.className='avg';
+    var av=[mean(acc.sales),mean(acc.rides),mean(acc.hour),mean(acc.avg),mean(acc.time)];
+    [['平均',''],[av[0],'円'],[av[1],'回'],[av[2],'円'],[av[3],'円'],[av[4],'time']].forEach(function(p,i){
       var c=document.createElement(i?'td':'th');if(!i)c.scope='row';
       c.textContent=i?(p[0]==null?'—':p[1]==='time'?hmShort(p[0]):Math.round(p[0]).toLocaleString('ja-JP')):p[0];
-      tr.appendChild(c);
+      tr0.appendChild(c);
     });
-    $('rc-mavg').replaceChildren(tr);
-    $('rc-mnote').textContent='平均の行は、終わった月度の数字で出しています。';
+    $('rc-mavg').replaceChildren(tr0);
+    var asub=[];if(av[1]!=null)asub.push(Math.round(av[1]).toLocaleString('ja-JP')+'回');if(av[2]!=null)asub.push('1時間 '+yenC(av[2]));if(av[3]!=null)asub.push('1回 '+yenC(av[3]));if(av[4]!=null)asub.push(hmShort(av[4]));
+    ml.appendChild(bigRow({head:'平均（終わった月度）',big:av[0]==null?'—':yenC(av[0]),sub:asub.join('・'),avg:true}));
+    $('rc-mnote').textContent='平均は、終わった月度の数字で出しています。月度を押すと、その月度の「日ごと」が開きます。';
   }
   // 記録の日を開く（記録の表と、過去の日を探すの両方から使う）。backScroll は「戻る」で戻った時に見せる枠（2026-11-25 本人）
   function openDay(r,backScroll){RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
@@ -1764,11 +2115,9 @@ var Calc=(function(){
     if(h!=null&&ha!=null&&hit.length<all.length){var d=Math.round(h-ha),pc=Math.round((h-ha)/ha*100);df.textContent='全部の日の平均より、時間あたり '+(d>=0?'+':'−')+yen(Math.abs(d))+'（'+(pc>=0?'+':'−')+Math.abs(pc)+'%）';df.style.color=d>=0?'var(--good)':'var(--bad)'}
     var tb=$('sr-rows');tb.replaceChildren();
     hit.slice(0,200).forEach(function(r){
-      var tr=document.createElement('tr');tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',dlabel2(r.date)+' の日の詳しい画面を開く');
       // 押すとその日の画面へ。「戻る」で、この探す枠に戻る（2026-11-25 本人）
-      (function(r){var go=function(){openDay(r,'sr-card')};tr.addEventListener('click',go);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})(r);
-      [dlabel2(r.date),r.sales.toLocaleString('ja-JP'),r.rides!=null?r.rides:'',r.minutes?Math.round(r.sales/(r.minutes/60)).toLocaleString('ja-JP')+'円':'',r.crowd||'—','›'].forEach(function(x,i){var td=document.createElement('td');td.textContent=x;if(i===0&&(Calc.dow(r.date)===0||isHolidayJP(r.date)))td.className='sun';else if(i===0&&Calc.dow(r.date)===6)td.className='sat';if(i===5){td.className='srgo';td.setAttribute('aria-hidden','true')}tr.appendChild(td)});
-      tb.appendChild(tr);
+      var sa=[];if(r.rides!=null)sa.push(r.rides+'回');if(r.minutes)sa.push('1時間 '+yenC(r.sales/(r.minutes/60)));if(r.crowd)sa.push('人：'+r.crowd);
+      tb.appendChild(bigRow({head:dlabel2(r.date),cls:rcCls(r.date),big:yenC(r.sales),sub:sa.join('・'),label:dlabel2(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
     });
   }
   function setupSearch(){
@@ -1787,6 +2136,9 @@ var Calc=(function(){
     }
     $('rc-prev').addEventListener('click',function(){move(1)});
     $('rc-next').addEventListener('click',function(){move(-1)});
+    [].forEach.call($('rc-seg').querySelectorAll('button'),function(b){b.addEventListener('click',function(){S.rcSub=b.dataset.rc;renderRecords();window.scrollTo(0,0)})});
+    $('rc-small-d').addEventListener('change',function(){S.rcSmall.d=this.checked;saveSmall('d',this.checked);renderRecords()});
+    $('rc-small-m').addEventListener('change',function(){S.rcSmall.m=this.checked;saveSmall('m',this.checked);renderRecords()});
   }
 
   // ===== 順位 =====
@@ -1801,14 +2153,9 @@ var Calc=(function(){
   function renderRank(){
     if(!S.me)return;
     var rk=S.rank,daily=rk.mode==='daily';
-    if($('rk-pref').value!==rk.pref)$('rk-pref').value=rk.pref||'';
-    // 自分の営業区域に絞る：自分の都道府県を見ている時だけ出す（2026-11-29 本人）
-    var canArea=!!(S.me.area&&rk.pref===S.me.pref);
-    $('rk-areawrap').hidden=!canArea;$('rk-area').checked=canArea&&!!rk.area;$('rk-area-l').textContent=(S.me.area||'')+'に絞る';
-    [].forEach.call(document.querySelectorAll('#v-rank [data-mode]'),function(b){b.setAttribute('aria-selected',String(b.dataset.mode===rk.mode))});
-    [].forEach.call(document.querySelectorAll('#v-rank [data-shift]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.shift===rk.shift))});
-    [].forEach.call(document.querySelectorAll('#v-rank [data-metric]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.metric===rk.metric));b.hidden=!!b.dataset.daily&&!daily});
-    $('rk-day').hidden=!daily;if(!daily)$('rk-state').hidden=true;
+    renderRange();
+    [].forEach.call(document.querySelectorAll('#rk-metrics [data-metric]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.metric===rk.metric));b.hidden=!!b.dataset.daily&&!daily});
+    $('rk-day').hidden=!daily;$('rk-mo').hidden=daily;if(!daily)$('rk-state').hidden=true;
     var head=$('rk-head'),list=$('rk-list'),note=$('rk-note');
     note.textContent=daily&&rk.metric==='long'?'運賃は日報の1回ごとの「合計金額」です。1人1回まで（その人の一番高い1回）。日報を送った人が10人より少ない日は、その人数まで並びます。':'';
     if(rk.loading||!rk.data){$('rk-avg').hidden=true;$('rk-mine').hidden=true;$('rk-crowd').hidden=true;head.textContent=rk.loading?'読み込んでいます':(rk.err||'');list.replaceChildren();return}
@@ -1821,26 +2168,31 @@ var Calc=(function(){
       head.textContent=d.metric==='long'?pl+'・'+shiftLabel(d.shift)+'のロング ベスト10（'+d.count+'人が日報を送った日）':pl+'・'+shiftLabel(d.shift)+' '+d.count+'人が日報を送った日';
       if(!d.rows.length)html='<p class="t" style="margin:8px 0 0">'+(d.metric==='long'?'この日は、ロングを入れた人がいません。':'この日は、この数字を入れた人がいません。')+'</p>';
     }else{
-      var ct=Calc.termOf(d.to,RANK_CLOSE_DAY);head.textContent=pl+'・'+shiftLabel(d.shift)+' '+d.count+'人が参加・'+ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(ct.end)+'）・'+mdLabel(d.to)+'まで';
+      var ct=Calc.termOf(d.to,RANK_CLOSE_DAY);$('rk-mdate').textContent=ct.label;head.textContent=pl+'・'+shiftLabel(d.shift)+' '+d.count+'人が参加・'+ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(ct.end)+'）・'+mdLabel(d.to)+'まで';
       if(!d.rows.length)html='<p class="t" style="margin:8px 0 0">まだ、この月度の数字を入れた人がいません。</p>';
     }
-    // あなたの順位：人数が増えても、下まで探さずに分かるよう、平均の上に出す。押すと表の自分の行へ動く（2026-11-29 本人）
+    // あなたの順位：人数が増えても、下まで探さずに分かるよう、順位の上に大きく出す。押すと表の自分の行へ動く（2026-11-29 本人）。平均との差も、この中に入れる（2026-12-01 本人）
     var mine=null,mi=-1;d.rows.forEach(function(r,i){if(r.me&&!mine){mine=r;mi=i}});
     var canMine=!!(S.me.rankJoin&&S.me.reportType!=='手書き日報');
     $('rk-mine').hidden=!canMine||!d.rows.length&&!mine;
+    var avgIn=false;
     if(canMine){
       if(mine){
         var mv=d.metric==='rides'?mine.value.toLocaleString('ja-JP')+'回':yen(mine.value);
         $('rk-mine-v').textContent=mine.rank+'位';
-        $('rk-mine-s').textContent=(daily&&d.metric!=='long'?d.rows.length+'人中・':(!daily?d.rows.length+'人中・':''))+mv;
+        $('rk-mine-of').textContent=d.metric==='long'?'':'／'+d.rows.length+'人';
+        $('rk-mine-val').textContent=mv;
+        var al='';
+        if(d.avg&&d.metric!=='long'){var dfm=mine.value-d.avg.value;al='平均 '+fmtV(d.avg.value,d.metric)+' より '+(dfm===0?'±':signOf(dfm))+fmtV(Math.abs(dfm),d.metric);avgIn=true}
+        $('rk-mine-avg').textContent=al;$('rk-mine-s').textContent='';
       }else{
-        $('rk-mine-v').textContent='—';
+        $('rk-mine-v').textContent='—';$('rk-mine-of').textContent='';$('rk-mine-val').textContent='';$('rk-mine-avg').textContent='';
         $('rk-mine-s').textContent=d.metric==='long'?'ベスト10に入っていません':(daily?'この日のあなたの日報は、まだありません':'この月度のあなたの数字は、まだありません');
       }
       $('rk-mine').dataset.i=String(mi);
     }
-    // 平均は順位の枠とは別のカードで、日付の下（月間は切り替えの下）に出す（2026-11-18 本人）
-    var showAvg=!!(d.avg&&d.metric!=='long'&&d.rows.length);
+    // 平均は、あなたの順位の中に入れられない時（順位に並ばない人・ロング以外で自分がいない時）だけ、別のカードで出す（2026-11-18 本人）
+    var showAvg=!!(d.avg&&d.metric!=='long'&&d.rows.length)&&!avgIn;
     $('rk-avg').hidden=!showAvg;
     if(showAvg){
       var mname={hour:'時間平均単価',sales:'売上',rides:'営業回数'}[d.metric]||'';
@@ -1876,17 +2228,50 @@ var Calc=(function(){
     Calc.PREFS.forEach(function(p){html+='<option value="'+p+'">'+p+'</option>'});
     el.innerHTML=html;
   }
+  // 見ている範囲（都道府県・営業区域・勤務）。順位と平均と比べるで、同じ物を使う（2026-12-01 本人）
+  function rangeText(){
+    var rk=S.rank,pref=rk.pref||'全国',area=rk.area&&S.me.area&&pref===S.me.pref?S.me.area:'';
+    return pref+(area?'・'+area:'')+'・'+shiftLabel(rk.shift||S.me.shift||'昼勤');
+  }
+  function renderRange(){
+    $('rg-text').textContent=rangeText();
+    $('rg-panel').hidden=!S.rgOpen;$('rg-chg').textContent=S.rgOpen?'閉じる ▴':'変える ▾';$('rg-line').setAttribute('aria-expanded',String(S.rgOpen));
+    var cur=S.view==='compare'?S.cmp:S.rank;
+    [].forEach.call($('rk-mode').querySelectorAll('[data-mode]'),function(b){b.setAttribute('aria-selected',String(b.dataset.mode===cur.mode))});
+    if(S.rgOpen&&S.rgDraft){
+      var d=S.rgDraft;
+      if($('rk-pref').value!==d.pref)$('rk-pref').value=d.pref;
+      // 自分の営業区域に絞る：自分の都道府県を見ている時だけ出す（2026-11-29 本人）
+      var canArea=!!(S.me.area&&d.pref===S.me.pref);
+      $('rk-areawrap').hidden=!canArea;$('rk-area').checked=canArea&&!!d.area;$('rk-area-l').textContent=S.me.area||'';
+      [].forEach.call($('rk-shifts').querySelectorAll('[data-shift]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.shift===d.shift))});
+    }
+  }
+  function loadCurrent(){if(S.view==='compare')loadCompare();else loadRank()}
   function setupRank(){
     fillPrefs($('rk-pref'),true);
-    $('rk-pref').addEventListener('change',function(){S.rank.pref=this.value;S.rank.date=null;loadRank()});
-    $('rk-area').addEventListener('change',function(){S.rank.area=this.checked;S.rank.date=null;loadRank()});
+    $('rg-line').addEventListener('click',function(){
+      S.rgOpen=!S.rgOpen;
+      if(S.rgOpen)S.rgDraft={pref:S.rank.pref||'全国',area:!!S.rank.area,shift:S.rank.shift||S.me.shift||'昼勤'};
+      renderRange();
+    });
+    $('rk-pref').addEventListener('change',function(){S.rgDraft.pref=this.value;renderRange()});
+    $('rk-area').addEventListener('change',function(){S.rgDraft.area=this.checked});
+    [].forEach.call($('rk-shifts').querySelectorAll('[data-shift]'),function(b){b.addEventListener('click',function(){S.rgDraft.shift=b.dataset.shift;renderRange()})});
+    // 「これで見る」：選んだ範囲を、順位にも平均と比べるにも使う
+    $('rg-ok').addEventListener('click',function(){
+      var d=S.rgDraft;S.rgOpen=false;
+      S.rank.pref=S.cmp.pref=d.pref;S.rank.shift=S.cmp.shift=d.shift;S.rank.area=S.cmp.area=!!d.area&&!!S.me.area&&d.pref===S.me.pref;
+      S.rank.date=null;S.rank.data=null;S.cmp.data=null;
+      loadCurrent();
+    });
+    [].forEach.call($('rs-seg').querySelectorAll('button'),function(b){b.addEventListener('click',function(){goTab(b.dataset.rs)})});
     $('rk-mine').addEventListener('click',function(){var el=$('rk-me-row');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})});
-    [].forEach.call(document.querySelectorAll('#v-rank [data-mode]'),function(b){b.addEventListener('click',function(){
-      S.rank.mode=b.dataset.mode;
+    [].forEach.call($('rk-mode').querySelectorAll('[data-mode]'),function(b){b.addEventListener('click',function(){
+      S.rank.mode=S.cmp.mode=b.dataset.mode;
       if(S.rank.mode==='month'&&(S.rank.metric==='rides'||S.rank.metric==='long'))S.rank.metric='hour';
-      loadRank()})});
-    [].forEach.call(document.querySelectorAll('#v-rank [data-shift]'),function(b){b.addEventListener('click',function(){S.rank.shift=b.dataset.shift;S.rank.date=null;loadRank()})});
-    [].forEach.call(document.querySelectorAll('#v-rank [data-metric]'),function(b){b.addEventListener('click',function(){S.rank.metric=b.dataset.metric;loadRank()})});
+      loadCurrent()})});
+    [].forEach.call(document.querySelectorAll('#rk-metrics [data-metric]'),function(b){b.addEventListener('click',function(){S.rank.metric=b.dataset.metric;loadRank()})});
     $('rk-prev').addEventListener('click',function(){if(S.rank.data&&S.rank.data.date){S.rank.date=Calc.addDays(S.rank.data.date,-1);loadRank()}});
     $('rk-next').addEventListener('click',function(){if(S.rank.data&&S.rank.data.date){S.rank.date=Calc.addDays(S.rank.data.date,1);loadRank()}});
   }
@@ -1973,10 +2358,7 @@ var Calc=(function(){
   function renderCompare(){
     if(!S.me||!S.me.configured)return;
     var c=S.cmp,daily=c.mode==='daily';
-    var cArea=!!(c.area&&S.me.area);
-    $('cp-who').textContent=(cArea?S.me.area:(c.pref||''))+'・'+shiftLabel(c.shift)+'の平均と比べています';
-    $('cp-areawrap').hidden=!S.me.area;$('cp-area').checked=cArea;$('cp-area-l').textContent=(S.me.area||'')+'に絞る';
-    [].forEach.call(document.querySelectorAll('#cp-mode [data-mode]'),function(b){b.setAttribute('aria-selected',String(b.dataset.mode===c.mode))});
+    renderRange();
     [].forEach.call(document.querySelectorAll('#cp-metrics [data-metric]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.metric===c.metric))});
     $('cp-term').hidden=!daily;
     renderDist(); // 売上の分布は日別・月間の両方（月間は2026-11-25 本人）
@@ -2021,8 +2403,8 @@ var Calc=(function(){
       var dd=Calc.diffOf(meV[i],avgV[i],m),tr=document.createElement('tr');
       [labels[i],fmtV(meV[i],m),fmtV(avgV[i],m),dd?fmtDiff(dd,m):'—'].forEach(function(x,k){
         var td=document.createElement('td');
-        // 差は「金額」と「（％）」を2行に分けて、スマホの幅からはみ出さないようにする（2026-11-18）
-        if(k===3&&dd){var cut=x.indexOf('（');td.textContent=cut>0?x.slice(0,cut):x;if(cut>0){var sm=document.createElement('small');sm.className='pct';sm.textContent=x.slice(cut);td.appendChild(sm)}td.className=cmpClass(dd)}
+        // 差は円だけを出し、色（多い＝緑、少ない＝赤）で見分ける（2026-12-01 本人。（％）の段は無くした）
+        if(k===3&&dd){var cut=x.indexOf('（');td.textContent=cut>0?x.slice(0,cut):x;td.className=cmpClass(dd)}
         else td.textContent=x;
         tr.appendChild(td);
         if(k===0&&daily){var tc=document.createElement('td');tc.className='crowdc';tc.textContent=crowdV[i]||'—';tr.appendChild(tc)}
@@ -2032,19 +2414,17 @@ var Calc=(function(){
     $('cp-tablecard').hidden=!tb.children.length;
   }
   function loadCompare(){
-    var c=S.cmp;c.pref=S.me.pref||'大阪府';c.shift=S.me.shift||'昼勤';c.loading=true;c.err='';renderCompare();
-    var want={mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:'',area:!!(c.area&&S.me.area)};
+    var c=S.cmp;if(!c.pref)c.pref=S.rank.pref||S.me.pref||'大阪府';if(!c.shift)c.shift=S.rank.shift||S.me.shift||'昼勤';c.loading=true;c.err='';renderCompare();
+    var want={mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:'',area:!!(c.area&&S.me.area&&c.pref===S.me.pref)};
     var key=JSON.stringify(want);
     if(c.mode==='daily')loadDist(false);else loadMonthDist(false);
     api('compare',want).then(function(j){
-      if(JSON.stringify({mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:'',area:!!(c.area&&S.me.area)})!==key)return;
+      if(JSON.stringify({mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:'',area:!!(c.area&&S.me.area&&c.pref===S.me.pref)})!==key)return;
       c.loading=false;c.data=j.compare;renderCompare();
     },function(e){c.loading=false;c.data=null;c.err=e.message;renderCompare()});
   }
   function setupCompare(){
-    [].forEach.call(document.querySelectorAll('#cp-mode [data-mode]'),function(b){b.addEventListener('click',function(){S.cmp.mode=b.dataset.mode;loadCompare()})});
     [].forEach.call(document.querySelectorAll('#cp-metrics [data-metric]'),function(b){b.addEventListener('click',function(){S.cmp.metric=b.dataset.metric;loadCompare()})});
-    $('cp-area').addEventListener('change',function(){S.cmp.area=this.checked;loadCompare()});
     $('cp-prev').addEventListener('click',function(){var t=cmpTerm();S.cmp.termId=Calc.termOf(Calc.addDays(t.start,-1),S.me.closeDay).id;loadCompare()});
     $('cp-next').addEventListener('click',function(){var t=cmpTerm();S.cmp.termId=Calc.termOf(Calc.addDays(t.end,1),S.me.closeDay).id;loadCompare()});    $('dz-prev').addEventListener('click',function(){if(DZ.data&&DZ.date){DZ.date=Calc.addDays(DZ.date,-1);loadDist(true)}});
     $('dz-next').addEventListener('click',function(){if(DZ.data&&DZ.date){DZ.date=Calc.addDays(DZ.date,1);loadDist(true)}});
@@ -2077,7 +2457,7 @@ var Calc=(function(){
     return pts;
   }
   function loadDist(keepDate){
-    var c=S.cmp,ar=!!(c.area&&S.me.area),key=c.pref+'|'+c.shift+'|'+ar;
+    var c=S.cmp,ar=!!(c.area&&S.me.area&&c.pref===S.me.pref),key=c.pref+'|'+c.shift+'|'+ar;
     if(DZ.key!==key){DZ.key=key;DZ.date=null;DZ.data=null;DZ.sel=-1}
     else if(!keepDate&&DZ.data&&Date.now()-DZ.at<60000){renderDist();return} // 切り替えのたびに取り直さない
     var mySeq=++DZ.seq;DZ.loading=true;DZ.err='';renderDist();
@@ -2094,7 +2474,7 @@ var Calc=(function(){
   // 月間：裏の月間は今の月度だけを返す（前・次の月度は無い）。日別とは別に持つ（2026-11-25 本人）
   var DM={data:null,loading:false,err:'',sel:-1,key:'',at:0,seq:0};
   function loadMonthDist(){
-    var c=S.cmp,ar=!!(c.area&&S.me.area),key=c.pref+'|'+c.shift+'|'+ar;
+    var c=S.cmp,ar=!!(c.area&&S.me.area&&c.pref===S.me.pref),key=c.pref+'|'+c.shift+'|'+ar;
     if(DM.key!==key){DM.key=key;DM.data=null;DM.sel=-1}
     else if(DM.data&&Date.now()-DM.at<60000){renderDist();return}
     var mySeq=++DM.seq;DM.loading=true;DM.err='';renderDist();
@@ -2144,12 +2524,12 @@ var Calc=(function(){
     }
     var part=d.pts.filter(function(p){return !p.out}),meP=d.pts.filter(function(p){return p.me})[0];
     if(daily){
-      $('dz-label').textContent=dlabel(d.date)+' '+(d.pref||'全国')+'・'+shiftLabel(d.shift)+' '+part.length+'人';
+      $('dz-label').textContent=dlabel(d.date)+' '+part.length+'人'; // 範囲（都道府県・営業区域・勤務）は上の行に出ている
       $('dz-prev').disabled=!(d.first&&d.date>d.first);
       $('dz-next').disabled=!(d.date<d.today);
     }else{
       var ct=Calc.termOf(d.to,RANK_CLOSE_DAY); // 月度名は、ランキングの月間と同じ15日締め
-      $('dz-label').textContent=ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(d.to)+'） '+(d.pref||'全国')+'・'+shiftLabel(d.shift)+' '+part.length+'人';
+      $('dz-label').textContent=ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(d.to)+'） '+part.length+'人';
     }
     say.className='say';
     if(!part.length)say.textContent=daily?'この日は、ランキングに参加している人の日報がまだありません。':'今の月度は、ランキングに参加している人の日報がまだありません。';
@@ -2171,11 +2551,10 @@ var Calc=(function(){
   function renderMy(){
     if(!S.me||!S.me.configured)return;
     var me=S.me,acc=Calc.tabAccess(me);
-    $('my-fix').hidden=!(me.appSales&&S.reports.length);
     $('my-name').innerHTML=esc(me.name);
     $('my-line').textContent=[me.pref,me.shift,me.kind==='個人タクシー'?'個人タクシー':me.contract,me.reportType,me.rankJoin&&acc.canJoin?'ランキングに参加':'ランキングに参加していません'].join('・');
     var st=Calc.myStats(S.reports,me.closeDay,todayIso());
-    $('my-days').textContent=st.sentDays+'日';
+    $('my-days').textContent=st.sentDays+'日';$('my-days-d').textContent=st.sentDays+'日';
     var rows=[['1日の売上',st.bestSales,function(b){return yen(b.value)}],['1日の時間平均単価',st.bestHour,function(b){return yen(b.value)}],['1日の営業回数',st.bestRides,function(b){return b.value+'回'}],
       ['ロング',st.bestLong,function(b){return yen(b.value)}],['月度の売上',st.bestMonth,function(b){return yen(b.value)}]];
     $('my-best').innerHTML=rows.map(function(r){
@@ -2185,15 +2564,19 @@ var Calc=(function(){
     }).join('');
     // 1・2・3位の回数は、ランキングに参加している人（自動日報）だけ
     var show1=!!(me.rankJoin&&acc.canJoin);
-    $('my-pod').hidden=!show1;
+    $('my-pod').hidden=!show1;$('my-first-w').hidden=!show1;
     if(show1)renderPodium();
   }
   function renderPodium(){
     var p=S.podium,body=$('my-pod-body');
     $('my-pod-sub').textContent=S.me.pref+'・'+shiftLabel(S.me.shift)+'／これまでの通算';
-    if(!p||p.loading){body.innerHTML='<p class="t" style="margin:8px 0 0">読み込んでいます</p>';return}
-    if(p.err){body.innerHTML='<p class="t" style="margin:8px 0 0">'+esc(p.err)+'</p>';return}
-    var d=p.data,N={hour:'時間平均単価',sales:'売上',rides:'営業回数','long':'ロング'};
+    if(!p||p.loading){body.innerHTML='<p class="t" style="margin:8px 0 0">読み込んでいます</p>';$('my-first').textContent='—';return}
+    if(p.err){body.innerHTML='<p class="t" style="margin:8px 0 0">'+esc(p.err)+'</p>';$('my-first').textContent='—';return}
+    var d=p.data;
+    // 1位になった回数：日別と月間の全部の1位の回数を足した数（2026-12-01 本人）
+    var firsts=0;['hour','sales','rides','long'].forEach(function(k){firsts+=Number(d.daily[k][0])||0});['hour','sales'].forEach(function(k){firsts+=Number(d.month[k][0])||0});
+    $('my-first').textContent=firsts+'回';
+    var N={hour:'時間平均単価',sales:'売上',rides:'営業回数','long':'ロング'};
     var tbl=function(keys,src){return '<div class="pod"><span></span><span class="h"><i class="medal g">1</i></span><span class="h"><i class="medal s">2</i></span><span class="h"><i class="medal c">3</i></span>'+keys.map(function(k){return '<span class="m">'+N[k]+'</span><b>'+src[k].join('</b><b>')+'</b>'}).join('')+'</div>'};
     body.innerHTML='<div class="mysec">日別（確定した日）</div>'+tbl(['hour','sales','rides','long'],d.daily)+'<div class="mysec">月間（終わった月度）</div>'+tbl(['hour','sales'],d.month);
   }
@@ -2230,6 +2613,7 @@ var Calc=(function(){
   function fieldErr(id,text){
     clearFieldErr();
     var el=$(id);if(!el){setMsg($('su-msg'),text,true);return}
+    if(S.view==='setup'&&S.firstTime&&!S.suMore&&el.closest&&el.closest('.cx')){S.suMore=true;applySetupView()}
     var p=document.createElement('p');p.className='fielderr';p.setAttribute('role','alert');p.textContent=text;
     el.insertAdjacentElement('afterend',p);
     el.scrollIntoView({block:'center',behavior:'smooth'});
@@ -2249,10 +2633,25 @@ var Calc=(function(){
     $('su-mode-days').checked=m.mode!=='hours';$('su-mode-hours').checked=m.mode==='hours';
     $('su-plan').value=termDoc(curTerm().id).planDays;$('su-limit').value=m.limitHours;$('su-week').value=String(m.weekStart==null?3:m.weekStart);$('su-apps').checked=!!m.appSales;
     setMsg($('su-msg'),'');clearFieldErr();
-    $('su-go').textContent=S.firstTime?'はじめる':'保存';
-    $('su-back').hidden=S.firstTime;
-    $('su-lead').textContent=S.firstTime?'あなたに合わせて、違う所だけ直してください。':'設定を直せます。';
+    applySetupView();
   }
+  // はじめの設定は2枚（自分のこと→売上の計算）。あとからの設定は4つ（自分のこと・売上の計算・アプリ別の売上・見た目を変える）。同じ欄を場面に合わせて見せ分ける（2026-12-01 本人）
+  function applySetupView(){
+    var ft=S.firstTime,m=S.setMode,panel=m.panel,page=m.page,vis={self:false,calc:false,apps:false,skin:false};
+    if(ft){vis.self=page===1;vis.calc=page===2;if(page===2&&S.suMore){vis.apps=true;vis.skin=true}}
+    else vis[panel]=true;
+    [].forEach.call(document.querySelectorAll('#v-setup .sp'),function(c){c.hidden=!vis[c.dataset.p]});
+    var extras=!ft||S.suMore; // はじめの設定では、週の始まり・出し方・乗務時間の上限は「ほかの設定」にたたむ
+    [].forEach.call(document.querySelectorAll('#v-setup .cx'),function(c){c.hidden=!extras});
+    $('su-more').hidden=!(ft&&page===2);$('su-more-ic').textContent=S.suMore?'▲':'▼';
+    $('su-prog').hidden=!ft;$('su-p2').className=page===2?'on':'';$('su-prog-t').textContent=page===1?'1／2　自分のこと':'2／2　売上の計算';
+    $('su-topback').hidden=ft;
+    $('su-lead').hidden=!ft;$('su-lead').textContent=page===1?'あなたに合わせて、違う所だけ直してください。':'よくある数字を入れてあります。違う所だけ直してください。';
+    $('su-foot').hidden=!ft&&panel==='skin'; // 見た目は、押すとすぐ変わるので「保存する」は無い
+    $('su-back').hidden=ft&&page===1;$('su-back').textContent=ft?'もどる':'やめる';
+    $('su-go').textContent=ft?(page===1?'次へ':'はじめる'):'保存する';
+  }
+  function openSetup(panel){S.firstTime=false;S.setMode={kind:'edit',panel:panel,page:1};S.suMore=false;fillSetup();show('setup')}
   /* 設定の「デザイン・着せ替え」：一覧（SKINS）から選ぶボタンを作る。押すとすぐ反映して覚える */
   function setupSkins(){
     var box=$('su-skins'),cur=document.documentElement.getAttribute('data-skin')||'';
@@ -2286,7 +2685,7 @@ var Calc=(function(){
     el.innerHTML=html;el.value=list.indexOf(cur)>=0?cur:'';
     $('su-areawrap').hidden=!list.length;
     $('su-area-l').textContent='営業区域（'+pref+'の中のどこで営業するか）';
-    $('su-area-note').textContent=(pref==='大阪府'?'大阪市域交通圏は、大阪市・堺市・東大阪市・八尾市・豊中市・吹田市・守口市・門真市・摂津市などです。':'')+'選ぶと、順位と比較の画面で、同じ営業区域の人だけに絞って見られます。わからない時は、会社（営業所）のある場所の区域を選んでください。';
+    $('su-area-note').textContent=(pref==='大阪府'?'大阪市域交通圏は、大阪市・堺市・東大阪市・八尾市・豊中市・吹田市・守口市・門真市・摂津市などです。':'')+'選ぶと、「順位」と「平均と比べる」の画面で、同じ営業区域の人だけに絞って見られます。わからない時は、会社（営業所）のある場所の区域を選んでください。';
   }
   function setupSetup(){
     setupSkins();
@@ -2299,11 +2698,21 @@ var Calc=(function(){
     exclusive('su-auto','su-hand');
     $('su-auto').addEventListener('change',applyType);$('su-hand').addEventListener('change',applyType);
     $('su-join').addEventListener('change',applyType);
-    $('su-back').addEventListener('click',function(){show('my')});
+    $('su-back').addEventListener('click',function(){
+      if(S.firstTime){S.setMode.page=1;applySetupView();renderHead();window.scrollTo(0,0)}else show('my');
+    });
+    $('su-topback').addEventListener('click',function(){show('my')});
+    $('su-more').addEventListener('click',function(){S.suMore=!S.suMore;applySetupView()});
+    $('su-fixlink').addEventListener('click',function(){goTab('records')});
     $('su-go').addEventListener('click',function(){
       var err=function(t,id){fieldErr(id,t)};
       var hand=$('su-hand').checked;
       clearFieldErr();
+      // はじめの設定の1枚目：ニックネームが入っていれば、2枚目へ
+      if(S.firstTime&&S.setMode.page===1){
+        if(!$('su-name').value.trim())return err('ニックネームを入れてください。','su-name');
+        S.setMode.page=2;applySetupView();renderHead();window.scrollTo(0,0);return;
+      }
       var name=$('su-name').value.trim(),join=!hand&&$('su-join').checked,nick=name;
       var kojin=$('su-kojin').checked;
       var rate=kojin?1:toNum($('su-rate').value),hours=toNum($('su-hours').value),close=toNum($('su-close').value),plan=toNum($('su-plan').value),limit=toNum($('su-limit').value);
@@ -2322,15 +2731,15 @@ var Calc=(function(){
         return saveTerm(id,{planDays:plan});
       }).then(function(){
         $('su-go').disabled=false;
-        var first=S.firstTime;S.firstTime=false;
+        var first=S.firstTime;S.firstTime=false;S.suMore=false;
         S.viewTerm=null;
-        S.rank.shift=S.me.shift;S.rank.pref=S.me.pref||'大阪府';S.rank.date=null;S.rank.data=null;S.cmp.shift=S.me.shift;S.cmp.pref=S.me.pref||'大阪府';S.cmp.termId=null;S.cmp.data=null;
+        S.rank.shift=S.me.shift;S.rank.pref=S.me.pref||'大阪府';S.rank.area=false;S.rank.date=null;S.rank.data=null;S.cmp.shift=S.me.shift;S.cmp.pref=S.me.pref||'大阪府';S.cmp.area=false;S.cmp.termId=null;S.cmp.data=null;
         applySeg();renderAll();show(first?'today':'my');
         showToast(first?'はじめの設定ができました':'設定を保存しました');
       },function(e){$('su-go').disabled=false;err(e.message)});
     });
   }
-  function applySeg(){var a=S.me?Calc.tabAccess(S.me):{rank:false,compare:false};$('seg-rank').hidden=!a.rank;$('seg-compare').hidden=!a.compare}
+  function applySeg(){var a=S.me?Calc.tabAccess(S.me):{rank:false,compare:false};$('rs-rank').hidden=!a.rank} // 順位に入れない人は「平均と比べる」だけ
 
   // ===== 日報を送る =====
   var RP={thumb:'',saving:false};
@@ -2344,7 +2753,24 @@ var Calc=(function(){
   }
   // 記録から開いた日の画面（写真の日報＝apps、手で入れた日報＝edit）だけ、左上に「戻る」を出す（2026-11-24 本人）
   function rpBackShow(s){$('rp-back').hidden=!((s==='photo'&&RP.mode==='apps')||(s==='check'&&RP.edit))}
-  function rpStage(s){rpBackShow(s);$('rp-pick').hidden=s!=='pick';$('rp-wait').hidden=s!=='wait';$('rp-check').hidden=s!=='check';$('rp-photo').hidden=s!=='photo';$('rp-rescue').hidden=s!=='rescue'}
+  function rpStage(s){RP.stage=s;rpBackShow(s);$('rp-pick').hidden=s!=='pick';$('rp-wait').hidden=s!=='wait';$('rp-check').hidden=s!=='check';$('rp-photo').hidden=s!=='photo';if(S.me){updateChrome();renderHead()}}
+  // 同じ日がもう入っている時の確かめ：今入っている数字と新しい数字を横に並べる（2026-12-01 本人）
+  function fillConfirm(id,e,n){
+    var f=function(o,k){if(!o||o[k]==null)return '—';return k==='sales'?yen(o[k]):k==='rides'?o[k]+'回':(o[k]?hmShort(o[k]):'—')};
+    $(id).innerHTML=[['売上','sales'],['営業回数','rides'],['乗務時間','minutes']].map(function(x){return '<tr><td>'+x[0]+'</td><td class="num" style="text-align:right">'+esc(f(e,x[1]))+'</td><td class="num" style="text-align:right">'+esc(f(n,x[1]))+'</td></tr>'}).join('');
+  }
+  function ppConfirmShow(b){$('pp-body').hidden=b;$('pp-foot').hidden=b;$('pp-confirm').hidden=!b;if(b)window.scrollTo(0,0)}
+  function rpConfirmShow(b){$('rp-body').hidden=b;$('rp-confirm').hidden=!b;if(b)window.scrollTo(0,0)}
+  // アプリ別の売上・件数を1行で見せる（「直す」を押した時だけ入れる欄を開く）
+  function ppAppSummary(){
+    var parts=[];
+    ['go','uber','didi','other'].forEach(function(k){
+      var a=APPK.filter(function(x){return x[0]===k})[0],v=toNum($('pp-a-'+k).value),n=toNum($('pp-n-'+k).value);
+      var hv=v!==null&&!isNaN(v)&&v>0,hn=n!==null&&!isNaN(n)&&n>0;
+      if(hv||hn)parts.push(a[1]+' '+(hn?n+'件':yen(v)));
+    });
+    $('pp-appsum-t').textContent=parts.length?parts.join('・'):'まだ入っていません';
+  }
   // アプリ別の売上（円）・件数（件）の欄。p は欄の名前の頭（rp＝手で入れる画面、pp＝写真の画面）
   var APPK=[['uber','Uber','appUber','cntUber'],['go','GO','appGo','cntGo'],['didi','DiDi','appDidi','cntDidi'],['other','配車その他','appOther','cntOther']];
   function buildApps(el,p){
@@ -2383,7 +2809,7 @@ var Calc=(function(){
     var box=$('pp-meisai');
     if(RP.mode!=='photo'||!RP.rows||!RP.rows.length){box.hidden=true;box.replaceChildren();return}
     var c=meisaiCheck(RP.rows,RP.inTax,RP.cur?RP.cur.rides:null),h='';
-    h+='<div class="ro"><span>全乗車明細</span><b>乗車 '+c.rides+'回</b></div>'; // 休憩は出さない（2026-11-24 本人）
+    $('pp-mrow-n').textContent='乗車 '+c.rides+'回';$('pp-mrow-s').textContent='';$('pp-mrow').hidden=false; // 休憩は出さない（2026-11-24 本人）。一覧は「見る」で別の画面に開く（2026-12-01 本人）
     // 金額の照らし合わせはしない：売上は1枚目の総営収が全て。備考の記号（GO配車の手配料など）は会社ごとに違う（2026-11-24 本人）
     if(c.okCount)h+='<span class="chk ok">✓ 乗車の回数 '+c.rides+' ＝ 営業回数</span>';
     else if(c.short)h+='<span class="chk ng">明細は '+c.rides+'回分しか読めていません（営業回数は '+c.expect+'回）。日報が2枚の日は、下の「2枚目（営業の続き）を足す」で残りの明細も読めます。</span>';
@@ -2391,24 +2817,36 @@ var Calc=(function(){
     h+='<span class="chk" style="color:var(--muted)">明細は、送信した時にこの電話の中にだけ残します。合わない時も送信はできます。</span>';
     box.innerHTML=h;box.hidden=false;
   }
-  // 記録から開いた日の画面に、電話の中にある明細（乗車の行だけ）を出す。休憩・出庫・入庫は出さない（2026-11-24 本人）
+  // 記録から開いた日の画面に、電話の中にある明細（乗車の行だけ）がある時は「見る」を出す。休憩・出庫・入庫は出さない（2026-11-24 本人）
   function loadMeisai(date){try{var o=JSON.parse(localStorage.getItem('nippo_meisai_'+date)||'null');return o&&Array.isArray(o.rows)?o.rows:null}catch(e){return null}}
   function renderMeisaiList(date){
-    var box=$('pp-mlist'),rows=date?loadMeisai(date):null,rr=rows?rows.filter(isRide):[];
-    if(!rr.length){box.hidden=true;box.replaceChildren();return}
+    var rows=date?loadMeisai(date):null,rr=rows?rows.filter(isRide):[];
+    if(!rr.length){$('pp-mrow').hidden=true;return}
+    $('pp-mrow-n').textContent='乗車 '+rr.length+'回';$('pp-mrow-s').textContent='';$('pp-mrow').hidden=false;
+  }
+  // 全乗車明細の画面（数字を確かめる画面・記録の日の画面の「見る」から開く）
+  function openMeisai(){
+    var date,rr;
+    if(RP.mode==='apps'){date=RP.date;var rows=loadMeisai(date);rr=rows?rows.filter(isRide):[]}
+    else{date=RP.cur&&RP.cur.date;rr=(RP.rows||[]).filter(isRide)}
+    if(!rr.length)return;
     // 保存した明細にアプリが付いていなくても、その日の配車ボタンの記録があれば、開いた時に合わせて出す（2026-11-25 本人）
     var anyApp=rr.some(function(x){return x.app});
     if(!anyApp){var tp=loadTaps(date);if(tp.length){rr=Calc.matchTaps(rr,tp,date).rows;anyApp=rr.some(function(x){return x.app})}}
-    var h='<b>全乗車明細</b><div class="t">乗車 '+rr.length+'回（この電話の中にある明細）</div><table><thead><tr><th>No.</th><th>時刻</th><th>乗車地 → 降車地</th><th>アプリ</th><th class="yen">金額</th></tr></thead><tbody>';
-    rr.forEach(function(x){h+='<tr><td class="n">'+esc(String(x.no||''))+'</td><td class="tm">'+esc(x.board||'')+(x.alight?'〜'+esc(x.alight):'')+'</td><td class="pl">'+esc(x.from||'')+(x.to?' → '+esc(x.to):'')+'</td><td class="ap">'+(HLAB[x.app]?esc(HLAB[x.app]):'—')+'</td><td class="yen">'+(Number(x.fare)>0?Number(x.fare).toLocaleString('ja-JP')+'円':'')+'</td></tr>'});
-    h+='</tbody></table>';
+    RP.mxDate=date;
+    $('mx-h').textContent='乗車 '+rr.length+'回';
+    var h='';
+    rr.forEach(function(x){h+='<tr><td class="n">'+esc(String(x.no||''))+'</td><td class="tm">'+esc(x.board||'')+(x.alight?'〜'+esc(x.alight):'')+'</td><td class="pl">'+esc(x.from||'')+(x.to?' → '+esc(x.to):'')+(HLAB[x.app]?'<br><span class="tagapp">'+esc(HLAB[x.app])+'</span>':'')+'</td><td class="yen">'+(Number(x.fare)>0?Number(x.fare).toLocaleString('ja-JP')+'円':'')+'</td></tr>'});
+    $('mx-rows').innerHTML=h;
+    var ap='';
     if(anyApp){
       var t=Calc.tallyApps(rr);
-      h+='<div style="margin-top:12px"><b>アプリ別の売上（税込・明細の金額）</b>';
-      ['go','uber','didi','other','none'].forEach(function(k){if(t[k].n||k==='none')h+='<div class="ro"><span>'+(k==='none'?'アプリ以外':HLAB[k])+'</span><b>'+t[k].yen.toLocaleString('ja-JP')+'円・'+t[k].n+'回</b></div>'});
-      h+='</div>';
+      ap='<div style="margin-top:12px"><b>アプリ別の売上（税込・明細の金額）</b>';
+      ['go','uber','didi','other','none'].forEach(function(k){if(t[k].n||k==='none')ap+='<div class="ro"><span>'+(k==='none'?'アプリ以外':HLAB[k])+'</span><b>'+t[k].yen.toLocaleString('ja-JP')+'円・'+t[k].n+'回</b></div>'});
+      ap+='</div>';
     }
-    box.innerHTML=h;box.hidden=false;
+    $('mx-app').innerHTML=ap;
+    show('meisai');
   }
   function saveMeisai(date,rows){try{localStorage.setItem('nippo_meisai_'+date,JSON.stringify({v:1,savedAt:Date.now(),rows:rows}))}catch(e){}}
   // 配車ボタンの記録（アプリで配車を受けた時に押す）。電話の中だけに残し、裏には送らない（2026-11-25 本人）
@@ -2449,19 +2887,22 @@ var Calc=(function(){
     var d=RP.cur&&RP.cur.date;if(RP.mode!=='photo'||!d)return;
     var taps=loadTaps(d);if(!taps.length)return;
     // 明細が読めなかった日（手書きの日報など）は、押した回数だけを件数に入れ、金額は手で入れてもらう（2026-11-25）
-    if(!RP.rows||!RP.rows.length){var cn={};taps.forEach(function(x){cn[x.app]=(cn[x.app]||0)+1});APPK.forEach(function(a){$('pp-n-'+a[0]).value=cn[a[0]]?String(cn[a[0]]):''});$('pp-appcard').hidden=false;$('pp-autonote').textContent='件数は配車ボタンから入れました。金額は手で入れてください';$('pp-autonote').hidden=false;RP.autoSig=appSig();return}
+    if(!RP.rows||!RP.rows.length){var cn={};taps.forEach(function(x){cn[x.app]=(cn[x.app]||0)+1});APPK.forEach(function(a){$('pp-n-'+a[0]).value=cn[a[0]]?String(cn[a[0]]):''});$('pp-appcard').hidden=false;$('pp-autonote').textContent='件数は配車ボタンから入れました。金額は手で入れてください';$('pp-autonote').hidden=false;RP.autoSig=appSig();ppAppSummary();return}
     $('pp-autonote').textContent='配車ボタンと明細から入れました（手で直せます）';
     var m=Calc.matchTaps(RP.rows,taps,d);if(!m.used)return;
     var t=Calc.tallyApps(m.rows);
     APPK.forEach(function(a){var x=t[a[0]];$('pp-a-'+a[0]).value=x.n?x.yen.toLocaleString('ja-JP'):'';$('pp-n-'+a[0]).value=x.n?String(x.n):''});
-    $('pp-tax-in').checked=true;$('pp-appcard').hidden=false;$('pp-autonote').hidden=false;RP.autoSig=appSig();
+    $('pp-tax-in').checked=true;$('pp-appcard').hidden=false;$('pp-autonote').hidden=false;RP.autoSig=appSig();ppAppSummary();
   }
   function showPhoto(mode,r,warns){
     RP.mode=mode;
     var apps=mode==='apps',lg=r.longFare>0;
-    $('pp-title').textContent=apps?dlabel(r.date)+' の日報：アプリ別の売上・件数':'読み取った数字が合っているか確かめてください';
-    var rows=[['出庫日',dlabel(r.date)],['税抜売上',yen(r.sales)],['営業回数',r.rides+'回'],['乗務時間',hmShort(r.minutes)],['ロング（1回の乗車で一番高かった運賃）',lg?yen(r.longFare)+(r.longFrom||r.longTo?'<small>'+esc(r.longFrom)+' → '+esc(r.longTo)+'</small>':''):'なし']];
-    setTimeout(renderMeisai,0);renderMeisaiList(apps?r.date:null);
+    $('pp-title').hidden=apps;$('pp-title').textContent='読み取った数字が合っているか確かめてください';
+    var rows=[];
+    if(!apps)rows.push(['出庫日',dlabel(r.date)]);
+    rows.push(['税抜売上',yen(r.sales)],['営業回数',r.rides!=null?r.rides+'回':'—'],['乗務時間',r.minutes?hmShort(r.minutes):'—'],['ロング（1回の乗車で一番高かった運賃）',lg?yen(r.longFare)+(r.longFrom||r.longTo?'<small>'+esc(r.longFrom)+' → '+esc(r.longTo)+'</small>':''):'なし']);
+    if(apps)rows.push(['この日の街の人の多さ',r.crowd||'選んでいません']);
+    $('pp-mrow').hidden=true;setTimeout(renderMeisai,0);renderMeisaiList(apps?r.date:null);
     $('pp-ro').innerHTML=rows.map(function(x){return '<div class="ro"><span>'+x[0]+'</span><b>'+(x[0].indexOf('ロング')===0&&lg?x[1]:esc(x[1]))+'</b></div>'}).join('');
     var th=$('pp-thumb');if(!apps&&RP.thumb){th.src=RP.thumb;th.hidden=false}else{th.removeAttribute('src');th.hidden=true}
     var wb=$('pp-warn');wb.hidden=!(warns&&warns.length);wb.innerHTML=(warns||[]).map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
@@ -2469,41 +2910,42 @@ var Calc=(function(){
     $('pp-second').hidden=apps;$('pp-add2pick').hidden=true;
     $('pp-crowdcard').hidden=apps;if(!apps)setCrowd('pp',RP.crowd_pp);
     $('pp-add2note').hidden=!RP.img2;$('pp-add2').textContent=RP.img2?'2枚目を撮り直す':'2枚目（営業の続き）を足す';
-    $('pp-fixnote').hidden=!apps||!!r.manual;
+    $('pp-fixnote').hidden=!apps||!!r.manual;$('pp-resend').hidden=!apps; // 数字が違う時は、この画面から写真を送り直せる（2026-12-01 本人）
     var hasApps=!!S.me.appSales;
     if(apps)$('pp-autonote').hidden=true;
     $('pp-appcard').hidden=!(hasApps||!$('pp-autonote').hidden);
     if(hasApps)writeApps('pp',r);
+    // 写真を送る時は、アプリ別を1行で見せて「直す」で開く。記録の日の画面では、最初から入れる欄を開く
+    $('pp-apps').hidden=!apps;$('pp-appsum').hidden=apps;
+    $('pp-appnote').textContent=apps?'ここだけ直せます。入れなくてもかまいません。':'どちらも入れなくても送信できます。';
+    ppAppSummary();
     $('pp-send').textContent=apps?'保存する':'送信する';
     $('pp-send').hidden=apps&&!hasApps;
     $('pp-send').disabled=!apps;$('pp-hint').hidden=apps;
-    $('pp-confirm').hidden=true;$('pp-msg').hidden=false;$('pp-cancel').hidden=false;setMsg($('pp-msg'),'');clearFieldErr();
+    ppConfirmShow(false);$('pp-msg').hidden=false;setMsg($('pp-msg'),'');clearFieldErr();
     rpStage('photo');
-  }
-  // あとから直す入口：日付を選ぶ（from は戻り先。マイページから開いた時は 'my'）
-  function openRescue(from){
-    RP.held=false;
-    RP.rescueFrom=from;
-    var sel=$('rs-date');sel.innerHTML='';
-    S.reports.slice().reverse().forEach(function(r){var o=document.createElement('option');o.value=r.date;o.textContent=dlabel(r.date);sel.appendChild(o)});
-    show('report');rpStage('rescue');
   }
   function openApps(r,back){RP.held=false;RP.date=r.date;RP.backTo=back;RP.thumb='';showPhoto('apps',r,[]);show('report')}
   // 写真の読み取りに同意したか（この電話の中に、同意した日時を残す）
   function consented(){try{return /^v1 /.test(localStorage.getItem('nippo_consent_photo')||'')}catch(e){return false}}
+  // 写真の扱いの確かめの画面（初めて写真を撮る・選ぶ時に1回だけ出る。「写真の扱いについて」からはいつでも読める）
+  function showPickMain(){RP.consentOn=false;$('rp-main').hidden=false;$('rp-consent').hidden=true}
+  function showConsent(pending){
+    RP.pending=pending||null;RP.consentOn=true;$('rp-main').hidden=true;$('rp-consent').hidden=false;
+    $('rp-agree').textContent=pending?'同意して、写真を送る':'とじる';$('rp-cancel1').hidden=!pending;
+    updateChrome();window.scrollTo(0,0);
+  }
   function openReport(){
     // 読み取り中・読み取った日報が送っていないまま残っている時は、その画面に戻すだけ（読み取り直さない。2026-11-21 本人）
     if(RP.held){var was=S.view==='report';show('report');showToast(was?'読み取った日報は、この画面のままです':'読み取った日報の画面に戻りました');return}
-    setMsg($('rp-pickmsg'),'');rpStage('pick');$('in-cam').value='';$('in-file').value='';
-    $('rp-fix').hidden=!(S.me.appSales&&S.reports.length);RP.ticket='';RP.img1=null;RP.img2=null;RP.cur=null; // 写真は残さない
+    setMsg($('rp-pickmsg'),'');showPickMain();rpStage('pick');$('in-cam').value='';$('in-file').value='';
+    RP.ticket='';RP.img1=null;RP.img2=null;RP.cur=null; // 写真は残さない
     var hand=!Calc.tabAccess(S.me).photo; // 手書き日報の人は「手で入れる」だけ
-    // 写真をAnthropic（米国）に送ることへの同意（はじめに1回だけ。2026-11-29 本人）。同意するまでは写真のボタンを出さない
-    var agreed=hand||consented();
-    $('rp-consent').hidden=agreed;
-    $('rp-cam').hidden=hand||!agreed;$('rp-file').hidden=hand||!agreed;
-    $('rp-oldnote').hidden=!!hand; /* 写真を送る人だけに出す（2026-11-20 本人） */
-    $('rp-h').textContent=hand?'日報を手で入れる':'日報の写真を送る';$('rp-hand').textContent=hand?'日報の数字を入れる':'写真を使わずに、手で入れる';/* 手書き日報の人の見出しとボタン（2026-11-20） */
-    $('rp-pickintro').textContent=hand?'手書き日報の人は、数字を手で入れます。手で入れた日報は、ランキングには入りませんが、全体の平均には入ります。':'日報全体が写るように撮ってください。数字を読み取って、次の画面で確かめてから保存します。';
+    $('rp-cam').hidden=hand;$('rp-file').hidden=hand;$('rp-privacy').hidden=hand;$('rp-nophoto-h').hidden=hand;
+    $('rp-old').hidden=!!hand; /* 写真を送る人だけに出す（2026-11-20 本人） */
+    $('rp-nophoto').style.marginTop=hand?'0':'20px';
+    $('rp-h').textContent=hand?'日報を手で入れる':'日報の写真を送る';$('rp-hand').textContent=hand?'日報の数字を入れる':'手で入れる';$('rp-hand').className=hand?'btn xl':'btn sub wide';/* 手書き日報の人の見出しとボタン（2026-11-20） */
+    $('rp-pickintro').textContent=hand?'手書き日報の人は、数字を手で入れます。手で入れた日報は、ランキングには入りませんが、全体の平均には入ります。':'日報全体が写るように撮ってください。読み取った数字は、次の画面で確かめてから保存します。';
     show('report');
   }
   function loadImage(file){
@@ -2528,6 +2970,7 @@ var Calc=(function(){
   function fillCheck(r,note,warns,mode){
     RP.edit=mode==='edit';
     $('rp-title').textContent=mode==='hand'?'日報の数字を入れてください':mode==='edit'?'日報の数字を直す':'読み取った数字を確かめてください';
+    RP.mode=mode;
     $('rp-date').disabled=RP.edit;
     $('rp-date').max=Calc.jstNow(Date.now()).iso; // 今日より先の日付は入れられない
     $('rp-date').value=r.date||'';
@@ -2537,21 +2980,24 @@ var Calc=(function(){
     $('rp-long').value=r.longFare>0?Number(r.longFare).toLocaleString('ja-JP'):'';$('rp-from').value=r.longFrom||'';$('rp-to').value=r.longTo||'';
     $('rp-apps').hidden=!S.me.appSales;$('rp-manualnote').hidden=false;
     writeApps('rp',r);
+    var anyApp=APPK.some(function(a){return r[a[2]]>0||r[a[3]]>0}); // 手で入れるアプリ別は、「入れる」を押すか、もう入っている時だけ開く
+    $('rp-appgrid').hidden=!anyApp;$('rp-appopen').hidden=anyApp;
     setCrowd('rp',r.crowd||'');
     $('rp-night').hidden=!r.night;
     var w=(warns||[]).slice();if(note)w.push('読み取りの時のメモ：'+note);
     var wb=$('rp-warn');wb.hidden=!w.length;wb.innerHTML=w.map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
     var th=$('rp-thumb');if(RP.thumb){th.src=RP.thumb;th.hidden=false}else{th.removeAttribute('src');th.hidden=true}
-    setMsg($('rp-msg'),'');clearFieldErr();$('rp-confirm').hidden=true;$('rp-save').disabled=false;updPhotoNote();$('rp-save').hidden=false;
+    setMsg($('rp-msg'),'');clearFieldErr();rpConfirmShow(false);$('rp-save').disabled=false;updPhotoNote();
     rpStage('check');
   }
   function onPhoto(file){
     if(!file)return;
     setMsg($('rp-pickmsg'),'');
-    rpStage('wait');$('rp-waittext').textContent='写真を準備しています';RP.held=true;RP.mode='photo';RP.crowd_pp='';RP.rows=null;RP.inTax=null;RP.autoSig='';$('pp-autonote').hidden=true;
+    rpStage('wait');$('rp-waittext').textContent='写真を準備しています';$('rp-waitsub').textContent='このまま待ってください。';$('rp-wthumb').hidden=true;RP.held=true;RP.mode='photo';RP.crowd_pp='';RP.rows=null;RP.inTax=null;RP.autoSig='';$('pp-autonote').hidden=true;
     shrink(file).then(function(dataUrl){
       RP.thumb=dataUrl;RP.img1=dataUrl.split(',')[1];RP.img2=null;
-      $('rp-waittext').textContent='写真を読み取っています（10秒ほどかかります）';
+      $('rp-wthumb').src=dataUrl;$('rp-wthumb').hidden=false;
+      $('rp-waittext').textContent='写真を読み取っています';$('rp-waitsub').textContent='10秒ほどかかります。このまま待ってください。';
       return api('read',{b64:RP.img1,mediaType:'image/jpeg'});
     }).then(function(j){
       if(j.notReport){RP.held=false;rpStage('pick');setMsg($('rp-pickmsg'),'日報の写真ではないようです。日報全体が写った写真を選び直すか、手で入れてください。',true);return}
@@ -2572,10 +3018,10 @@ var Calc=(function(){
     if(!file||!RP.img1)return;
     var untouched=!!RP.autoSig&&RP.autoSig===appSig();
     var keep={};APPK.forEach(function(a){['a','n'].forEach(function(k){var id='pp-'+k+'-'+a[0];keep[id]=$(id).value})});
-    rpStage('wait');$('rp-waittext').textContent='2枚目を準備しています';
+    rpStage('wait');$('rp-waittext').textContent='2枚目を準備しています';$('rp-waitsub').textContent='このまま待ってください。';
     shrink(file).then(function(dataUrl){
       var img2=dataUrl.split(',')[1];
-      $('rp-waittext').textContent='読み取っています（2枚分で、15秒ほどかかります）';
+      $('rp-waittext').textContent='読み取っています';$('rp-waitsub').textContent='2枚分で、15秒ほどかかります。このまま待ってください。';
       return api('read',{images:[{b64:RP.img1,mediaType:'image/jpeg'},{b64:img2,mediaType:'image/jpeg'}],prevTicket:RP.ticket||''}).then(function(j){return {j:j,img2:img2}});
     }).then(function(x){
       var j=x.j;
@@ -2585,7 +3031,7 @@ var Calc=(function(){
       var r0={date:j.plan.date,sales:j.report.sales,rides:j.report.rides,minutes:j.report.minutes,longFare:j.report.longFare,longFrom:j.report.longFrom,longTo:j.report.longTo,manual:false};
       RP.cur=r0;RP.curWarn=wl;RP.rows=Array.isArray(j.report.rows)?j.report.rows:null;RP.inTax=j.report.salesInTax==null?null:Number(j.report.salesInTax);
       showPhoto('photo',r0,wl);
-      Object.keys(keep).forEach(function(id){$(id).value=keep[id]});
+      Object.keys(keep).forEach(function(id){$(id).value=keep[id]});ppAppSummary();
       if(RP.rows)markMaker();if(untouched)haishaFill(); // 手で直していなければ、増えた明細で入れ直す
     },function(e){
       showPhoto('photo',RP.cur,RP.curWarn);Object.keys(keep).forEach(function(id){$(id).value=keep[id]});
@@ -2614,7 +3060,7 @@ var Calc=(function(){
     var i=S.reports.findIndex(function(d){return d.date===rep.date});
     if(i>=0){if(rep.appUber===undefined){['appUber','appGo','appDidi','appOther','appTax','cntUber','cntGo','cntDidi','cntOther'].forEach(function(k){rep[k]=S.reports[i][k]})}S.reports[i]=rep}else S.reports.push(rep);
     S.reports.sort(function(a,b){return a.date<b.date?-1:1});
-    var edit=RP.edit;if(!edit)S.viewTerm=null;RP.saving=false;RP.held=false;RP.img1=null;RP.img2=null;
+    var edit=RP.edit;if(!edit){S.viewTerm=null;S.tdOpen=false}RP.saving=false;RP.held=false;RP.img1=null;RP.img2=null;
     renderAll();show(edit?'records':'today'); // 送信のあとはホームに戻る
     showBanner(mdLabel(rep.date)+' の日報を保存しました');
   }
@@ -2627,9 +3073,8 @@ var Calc=(function(){
     api('saveReport',{report:c.report,overwrite:!!overwrite||RP.edit}).then(function(j){
       if(j.status==='conflict'){
         RP.saving=false;$('rp-save').disabled=false;setMsg($('rp-msg'),'');
-        var e=j.existing;
-        $('rp-confirm-t').textContent=dlabel(c.report.date)+' はもう入っています（売上 '+yen(e.sales)+'・'+(e.rides!=null?e.rides+'回・':'')+hmShort(e.minutes)+'）。上書きしますか？';
-        $('rp-confirm').hidden=false;$('rp-save').hidden=true;return;
+        $('rp-confirm-t').textContent=dlabel(c.report.date)+'は、もう入っています。この数字で置き換えますか？「置き換える」を押すまで、まだ保存されていません。';
+        fillConfirm('rp-confirm-rows',j.existing,c.report);rpConfirmShow(true);return;
       }
       c.report.manual=true;
       finishSave(c.report);
@@ -2637,9 +3082,17 @@ var Calc=(function(){
   }
   function setupReport(){
     $('b-send').addEventListener('click',openReport);
-    $('rp-cam').addEventListener('click',function(){$('in-cam').click()});
-    $('rp-agree').addEventListener('click',function(){try{localStorage.setItem('nippo_consent_photo','v1 '+new Date().toISOString())}catch(e){}$('rp-consent').hidden=true;$('rp-cam').hidden=false;$('rp-file').hidden=false});
-    $('rp-file').addEventListener('click',function(){$('in-file').click()});
+    // 写真の扱いの確かめは、初めて「写真を撮る」「アルバムから選ぶ」を押した時に1回だけ出す（2026-12-01 本人）。同意するまでは写真を読み取らない
+    $('rp-cam').addEventListener('click',function(){if(!consented()){showConsent('cam');return}$('in-cam').click()});
+    $('rp-file').addEventListener('click',function(){if(!consented()){showConsent('file');return}$('in-file').click()});
+    $('rp-privacy').addEventListener('click',function(){showConsent(null)});
+    $('rp-agree').addEventListener('click',function(){
+      var pend=RP.pending;RP.pending=null;
+      if(pend){try{localStorage.setItem('nippo_consent_photo','v1 '+new Date().toISOString())}catch(e){}}
+      showPickMain();updateChrome();
+      if(pend)$(pend==='cam'?'in-cam':'in-file').click();
+    });
+    $('rp-cancel1').addEventListener('click',function(){RP.pending=null;showPickMain();updateChrome()});
     $('in-cam').addEventListener('change',function(){onPhoto(this.files[0]);this.value=''});
     $('in-file').addEventListener('change',function(){onPhoto(this.files[0]);this.value=''});
     $('pp-add2').addEventListener('click',function(){$('pp-add2pick').hidden=!$('pp-add2pick').hidden});
@@ -2648,14 +3101,21 @@ var Calc=(function(){
     $('in-cam2').addEventListener('change',function(){onSecondPhoto(this.files[0]);this.value=''});
     $('in-file2').addEventListener('change',function(){onSecondPhoto(this.files[0]);this.value=''});
     $('rp-hand').addEventListener('click',function(){RP.thumb='';RP.mode='hand';fillCheck({date:todayIso(),sales:null,rides:null,minutes:0,night:false},'',[],'hand')});
+    $('rp-old').addEventListener('click',function(){$('rp-hand').click()});
     buildApps($('rp-appgrid'),'rp');buildApps($('pp-apps'),'pp');
+    APPK.forEach(function(a){['a','n'].forEach(function(k){$('pp-'+k+'-'+a[0]).addEventListener('input',ppAppSummary)})});
+    $('pp-appedit').addEventListener('click',function(){$('pp-apps').hidden=false;$('pp-appsum').hidden=true});
+    $('rp-appopen').addEventListener('click',function(){$('rp-appgrid').hidden=false;$('rp-appopen').hidden=true});
+    $('pp-mopen').addEventListener('click',openMeisai);
+    $('mx-back').addEventListener('click',function(){show('report')});
+    $('pp-resend').addEventListener('click',function(){RP.held=false;RP.ticket='';RP.thumb='';openReport()});
     $('rp-back').addEventListener('click',function(){if(RP.mode==='apps'){show(RP.backTo||'records')}else{show('records')}window.scrollTo(0,0);var bs=RP.backScroll&&$(RP.backScroll);if(bs)window.scrollTo(0,Math.max(0,bs.getBoundingClientRect().top+window.pageYOffset-8))}); // 過去の日を探すから開いた時は、探す枠に戻る（2026-11-25 本人）
     setupCrowd('pp');setupCrowd('rp');
     $('pp-ok').addEventListener('change',function(){$('pp-send').disabled=!$('pp-ok').checked;$('pp-hint').hidden=$('pp-ok').checked});
     $('pp-retake').addEventListener('click',function(){$('pp-retakeask').hidden=false;$('pp-retakeask').scrollIntoView({block:'center'})});
     $('pp-retakeno').addEventListener('click',function(){$('pp-retakeask').hidden=true});
     $('pp-retakeyes').addEventListener('click',function(){RP.held=false;RP.ticket='';RP.thumb='';openReport()});
-    $('pp-cancel').addEventListener('click',function(){if(RP.mode!=='apps')RP.held=false;if(RP.mode==='apps'&&RP.backTo)show(RP.backTo);else show(S.tab==='rank'&&!Calc.tabAccess(S.me).rank?'today':S.tab)});
+    $('pp-cancel').addEventListener('click',function(){if(RP.mode!=='apps')RP.held=false;if(RP.mode==='apps'&&RP.backTo)show(RP.backTo);else show(S.main||'today')});
     function ppSend(overwrite){
       if(RP.saving)return;
       var a=readApps('pp');
@@ -2674,9 +3134,8 @@ var Calc=(function(){
       api('submitReport',{ticket:RP.ticket,overwrite:!!overwrite,apps:a.apps,crowd:RP.crowd_pp||''}).then(function(j){
         if(j.status==='conflict'){
           done();setMsg($('pp-msg'),'');
-          var e=j.existing;
-          $('pp-confirm-t').textContent=dlabel(j.report.date)+' はもう入っています（売上 '+yen(e.sales)+'・'+(e.rides!=null?e.rides+'回・':'')+hmShort(e.minutes)+'）。新しい写真の数字で置き換えますか？「置き換える」を押すまで、まだ保存されていません。';
-          $('pp-confirm').hidden=false;$('pp-send').hidden=true;$('pp-msg').hidden=true;$('pp-cancel').hidden=true;$('pp-confirm').scrollIntoView({block:'center',behavior:'smooth'});return; // 見落とさないよう、確かめの欄まで動かす（2026-11-29 本人）
+          $('pp-confirm-t').textContent=dlabel(j.report.date)+'は、もう入っています。新しい写真の数字で置き換えますか？「置き換える」を押すまで、まだ保存されていません。';
+          fillConfirm('pp-confirm-rows',j.existing,RP.cur);ppConfirmShow(true);return; // 見落とさないよう、確かめの画面に切り替える（2026-11-29 本人）
         }
         if(RP.rows&&j.report&&j.report.date)saveMeisai(j.report.date,Calc.matchTaps(RP.rows,loadTaps(j.report.date),j.report.date).rows); // 乗車の行にアプリを付けて残す
         RP.ticket='';done();finishSave(j.report);
@@ -2687,28 +3146,29 @@ var Calc=(function(){
       });
     }
     $('pp-send').addEventListener('click',function(){ppSend(false)});
-    $('pp-over').addEventListener('click',function(){$('pp-confirm').hidden=true;$('pp-send').hidden=false;$('pp-msg').hidden=false;$('pp-cancel').hidden=false;ppSend(true)});
-    $('pp-keep').addEventListener('click',function(){$('pp-confirm').hidden=true;$('pp-send').hidden=false;$('pp-msg').hidden=false;$('pp-cancel').hidden=false;setMsg($('pp-msg'),'')});
-    $('rp-fix').addEventListener('click',function(){openRescue('pick')});
-    $('rs-go').addEventListener('click',function(){var d=$('rs-date').value,r=S.reports.find(function(x){return x.date===d});if(r)openApps(r,RP.rescueFrom==='my'?'my':'month')});
-    $('rs-cancel').addEventListener('click',function(){if(RP.rescueFrom==='my')show('my');else rpStage('pick')});
-    var back=function(){show(S.tab==='rank'&&!Calc.tabAccess(S.me).rank?'today':S.tab)};
-    $('rp-cancel1').addEventListener('click',back);$('rp-cancel2').addEventListener('click',back);
+    $('pp-over').addEventListener('click',function(){ppConfirmShow(false);ppSend(true)});
+    $('pp-keep').addEventListener('click',function(){ppConfirmShow(false);setMsg($('pp-msg'),'')});
+    $('rp-cancel2').addEventListener('click',function(){show(S.main||'today')});
     $('rp-save').addEventListener('click',function(){doSave(false)});
-    $('rp-over').addEventListener('click',function(){$('rp-confirm').hidden=true;$('rp-save').hidden=false;doSave(true)});
-    $('rp-keep').addEventListener('click',function(){$('rp-confirm').hidden=true;$('rp-save').hidden=false;setMsg($('rp-msg'),'')});
+    $('rp-over').addEventListener('click',function(){rpConfirmShow(false);doSave(true)});
+    $('rp-keep').addEventListener('click',function(){rpConfirmShow(false);setMsg($('rp-msg'),'')});
     ['rp-sales','rp-long','rp-a-uber','rp-a-go','rp-a-didi','rp-a-other'].forEach(function(id){$(id).addEventListener('change',function(){var n=Calc.parseAmount(this.value);if(n!==null)this.value=n.toLocaleString('ja-JP')})});
     $('rp-date').addEventListener('input',updPhotoNote);$('rp-date').addEventListener('change',updPhotoNote);
-    ['rp-date','rp-sales','rp-rides','rp-time','rp-long','rp-from','rp-to','rp-a-uber','rp-a-go','rp-a-didi','rp-a-other'].forEach(function(id){$(id).addEventListener('input',function(){$('rp-confirm').hidden=true;$('rp-save').hidden=false})});
   }
 
   // ===== まとめ =====
   function renderAll(){renderHead();renderToday();renderMonth();renderRecords();if(S.view==='rank')renderRank();if(S.view==='compare')renderCompare()}
   function goTab(tab){
-    if(tab==='rank'&&!Calc.tabAccess(S.me).rank)tab='today';
+    if(tab==='rank'&&!Calc.tabAccess(S.me).rank)tab='compare'; // 順位に入れない人は、平均と比べるだけ
+    if(tab==='rank'||tab==='compare'){
+      // 順位と平均と比べるは、同じ範囲（都道府県・営業区域・勤務）と同じ日別・月間で見る（2026-12-01 本人）
+      if(!S.rank.shift)S.rank.shift=S.me.shift||'昼勤';if(!S.rank.pref)S.rank.pref=S.me.pref||'大阪府';
+      S.cmp.pref=S.rank.pref;S.cmp.shift=S.rank.shift;S.cmp.area=!!S.rank.area;
+      if(S.cmp.mode!==S.rank.mode)S.cmp.mode=S.rank.mode;
+    }
     show(tab);renderAll();
-    if(tab==='compare'){if(!S.cmp.shift)S.cmp.shift=S.me.shift||'昼勤';if(!S.cmp.pref)S.cmp.pref=S.me.pref||'大阪府';loadCompare()}
-    if(tab==='rank'){if(!S.rank.shift)S.rank.shift=S.me.shift;if(!S.rank.pref)S.rank.pref=S.me.pref||'大阪府';loadRank()}
+    if(tab==='compare')loadCompare();
+    if(tab==='rank')loadRank();
   }
 
   function applyLoaded(j,first){
@@ -2722,7 +3182,7 @@ var Calc=(function(){
     if(first){
       S.firstTime=!S.me.configured;
       if(!S.rank.shift)S.rank.shift=S.me.shift||'昼勤';if(!S.rank.pref)S.rank.pref=S.me.pref||'大阪府';
-      if(S.firstTime){fillSetup();show('setup')}
+      if(S.firstTime){S.setMode={kind:'first',panel:'self',page:1};S.suMore=false;fillSetup();show('setup')}
       else{show('today');renderAll()} // 開いた時の最初の画面はホーム（2026-11-19 本人）
     }else renderAll();
   }
@@ -2739,33 +3199,39 @@ var Calc=(function(){
     var m=/[?&]k=([^&#]+)/.exec(location.search);
     if(m){try{K=decodeURIComponent(m[1])}catch(e){K=m[1]}}
     if(!K&&!DEMO){try{K=localStorage.getItem('taxi-nippo-k')||''}catch(e){}}
-    if(!K&&!DEMO){fatal('このページは、渡されたアドレス（終わりに ?k= で始まる長い文字が付いたもの）から開いてください。');return}
+    if(!K&&!DEMO){fatal('アドレスが足りません','このページは、渡されたアドレス（終わりに ?k= で始まる長い文字が付いたもの）から開いてください。');return}
     if(DEMO){var dn=Calc.jstNow(Date.now()).iso;try{if(!localStorage.getItem('nippo_haisha_'+dn))saveTaps(dn,[['go','18:27'],['uber','19:40'],['go','21:55']].map(function(x){return {app:x[0],t:Date.parse(dn+'T'+x[1]+':00+09:00')}}))}catch(e){}} // 見本：今日に押した記録（見本の明細の GO 配車の行に合う時刻。2026-11-25 本人）
     setupToday();setupMonth();setupRecords();setupRank();setupCompare();setupSetup();setupReport();
-    [].forEach.call($('seg').querySelectorAll('button'),function(b){b.addEventListener('click',function(){goTab(b.dataset.tab)})});
-    // ホームボタンはホームのタブへ（2026-11-19 本人）。開いたら「今日の売上」の枠が画面の一番上に来るようにする（2026-11-25 本人）
-    $('b-home').addEventListener('click',function(){goTab('today');setTimeout(function(){var c=$('td-card');if(c)window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+window.pageYOffset-8))},0)});
-    $('b-set').addEventListener('click',function(){show('my')});
-    $('my-back').addEventListener('click',function(){goTab(S.tab||'today')}); // マイページを開く前に見ていたタブへ戻る（2026-11-25 本人）
-    $('my-set').addEventListener('click',function(){S.firstTime=false;fillSetup();show('setup')});
-    // 感想・困ったことを送る（2026-11-29 本人。同僚の連絡先が無いので、アプリの中から声を集める）
-    $('fb-open').addEventListener('click',function(){$('fb-open').hidden=true;$('fb-form').hidden=false;$('fb-who').textContent='名前は、ニックネーム（'+(S.me.nick||S.me.name||'')+'）で届きます。';setMsg($('fb-msg'),'');$('fb-text').focus()});
-    $('fb-cancel').addEventListener('click',function(){$('fb-form').hidden=true;$('fb-open').hidden=false});
+    // 下の5つのボタン（2026-12-01 本人が案Bに決めた）。真ん中の大きな丸は「日報を送る」（setupReport で付ける）
+    $('b-home').addEventListener('click',function(){goTab('today')});
+    $('b-rec').addEventListener('click',function(){goTab('records')});
+    $('b-rank').addEventListener('click',function(){goTab('rank')});
+    $('b-my').addEventListener('click',function(){S.myDetail=false;show('my')});
+    $('my-set-self').addEventListener('click',function(){openSetup('self')});
+    $('my-set-calc').addEventListener('click',function(){openSetup('calc')});
+    $('my-set-apps').addEventListener('click',function(){openSetup('apps')});
+    $('my-set-skin').addEventListener('click',function(){openSetup('skin')});
+    function setMyDetail(on){S.myDetail=on;$('my-main').hidden=on;$('my-detail').hidden=!on;renderHead();window.scrollTo(0,0)}
+    $('my-more').addEventListener('click',function(){setMyDetail(true)});
+    $('my-dback').addEventListener('click',function(){setMyDetail(false)});
+    // 感想・困ったことを送る（2026-11-29 本人。同僚の連絡先が無いので、アプリの中から声を集める）。1枚の画面にして、下に「やめる」「送る」（2026-12-01 本人）
+    $('fb-open').addEventListener('click',function(){$('fb-who').textContent='名前は、ニックネーム（'+(S.me.nick||S.me.name||'')+'）で届きます。';setMsg($('fb-msg'),'');show('fb');$('fb-text').focus()});
+    $('fb-back').addEventListener('click',function(){show('my')});
+    $('fb-cancel').addEventListener('click',function(){show('my')});
     $('fb-send').addEventListener('click',function(){
       var t=$('fb-text').value.trim();
       if(!t){setMsg($('fb-msg'),'書く欄に入れてから送ってください。',true);return}
       $('fb-send').disabled=true;setMsg($('fb-msg'),'送っています');
       api('feedback',{text:t}).then(function(){
-        $('fb-send').disabled=false;$('fb-text').value='';$('fb-form').hidden=true;$('fb-open').hidden=false;setMsg($('fb-msg'),'');
+        $('fb-send').disabled=false;$('fb-text').value='';setMsg($('fb-msg'),'');show('my');
         showToast('送りました。ありがとうございます',4000);
       },function(e){$('fb-send').disabled=false;setMsg($('fb-msg'),e.message,true)});
     });
-    $('my-fix').addEventListener('click',function(){openRescue('my')});
     api('load').then(function(j){
       if(!DEMO){try{localStorage.setItem('taxi-nippo-k',K)}catch(e){}}
       applyLoaded(j,true);
     },function(e){
-      fatal(e.code==='auth'?'このアドレスでは開けません。渡された最新のアドレスから開き直してください。':e.message);
+      if(e.code==='auth')fatal('このアドレスでは開けません','渡された最新のアドレスから開き直してください。');else fatal(e.message);
     });
     setInterval(function(){if(S.me&&S.me.configured&&S.view!=='report'&&S.view!=='setup')renderAll()},60000);
     document.addEventListener('visibilitychange',function(){
