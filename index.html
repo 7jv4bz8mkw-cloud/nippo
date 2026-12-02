@@ -609,9 +609,14 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
       <label class="f" for="su-limit">月の乗務時間の上限（時間）</label>
       <input type="text" id="su-limit" inputmode="numeric" autocomplete="off">
       </div>
+      <div class="cw cx" style="order:8">
+      <label class="f" for="su-cut">日付が切り替わる時刻</label>
+      <select id="su-cut"></select>
+      <p class="t" style="margin:6px 0 0">この時刻より前に出庫した日報は、前の日の日報にします（夜勤・隔日勤務の人向け）。今までに送った日報の日付は、変わりません。</p>
+      </div>
     </div>
 
-    <button type="button" class="fold card foldcard" id="su-more" hidden><span><b>ほかの設定も今決める（あとでも直せます）</b><small class="t" style="display:block;font-weight:500">週の始まり・月末の見込みの出し方・乗務時間の上限・アプリ別の売上・見た目</small></span><span id="su-more-ic">▼</span></button>
+    <button type="button" class="fold card foldcard" id="su-more" hidden><span><b>ほかの設定も今決める（あとでも直せます）</b><small class="t" style="display:block;font-weight:500">週の始まり・月末の見込みの出し方・乗務時間の上限・日付が切り替わる時刻・アプリ別の売上・見た目</small></span><span id="su-more-ic">▼</span></button>
 
     <!-- アプリ別の売上 -->
     <div class="card sp" data-p="apps">
@@ -994,7 +999,7 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
           <div class="f-like" style="margin:10px 0 0;font-size:15px;font-weight:700;color:var(--fg)">必ず入れる</div>
           <label class="f" for="rp-date">出庫日</label><input type="date" id="rp-date">
           <div class="warn" id="rp-photonote" hidden style="margin-top:8px"></div>
-          <div class="t" id="rp-night" hidden style="margin-top:4px">夜中（6時より前）の出庫なので、前の日の日報にしています。</div>
+          <div class="t" id="rp-night" hidden style="margin-top:4px">夜中（<span id="rp-night-h">6</span>時より前）の出庫なので、前の日の日報にしています。</div>
           <label class="f" for="rp-sales">税抜売上（円）</label><input type="text" id="rp-sales" inputmode="numeric" autocomplete="off" placeholder="例 55,000">
           <label class="f" for="rp-rides">営業回数（回）</label><input type="text" id="rp-rides" inputmode="numeric" autocomplete="off" placeholder="例 20">
           <label class="f" for="rp-time">乗務時間（時:分）</label><input type="time" id="rp-time">
@@ -1558,16 +1563,17 @@ var Calc=(function(){
     });
     return out;
   }
-  // 配車ボタンと明細の合わせ方（2026-11-25 本人）。ボタンの記録は電話の中だけ。夜中（6時より前）に押した物は前の日の勤務として数える（裏の rowDateOf_ と同じ）
-  function haishaDay(ms){var n=jstNow(ms);return n.min<360?addDays(n.iso,-1):n.iso}
+  // 配車ボタンと明細の合わせ方（2026-11-25 本人）。ボタンの記録は電話の中だけ。夜中（その人の切り替え時刻より前。ふつう6時）に押した物は前の日の勤務として数える（裏の rowDateOf_ と同じ）
+  function dayCutOf(m){var v=m&&m.dayCut;return (typeof v==='number'&&v>=0&&v<=10&&Math.floor(v)===v)?v:6} // その人の「日付が切り替わる時刻」（0〜10時。空・おかしい値は6時）
+  function haishaDay(ms,cut){var n=jstNow(ms),c=cut==null?6:cut;return n.min<c*60?addDays(n.iso,-1):n.iso}
   // 「HH:MM」を分にする。勤務日をまたいだ夜中（6時より前）は24時以降として比べる
   // 明細の行が乗車か。No.が1以上の「乗車」の行だけ。No.が「空」の行（空車で高速などを使った行）は数えない（2026-11-29 本人）
   function isRide(x){return !!x&&x.kind==='乗車'&&Number(x.no)>0}
-  function toMin(s){var m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));if(!m)return null;var v=Number(m[1])*60+Number(m[2]);return Number(m[1])<6?v+1440:v}
+  function toMin(s,cut){var m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));if(!m)return null;var v=Number(m[1])*60+Number(m[2]);return Number(m[1])<(cut==null?6:cut)?v+1440:v}
   // 押した順に古いものから、押した時刻以降で、まだアプリの付いていない最初の乗車の行に付ける。60分以内に迎車があればそちら。60分以内に乗車が無ければ使わない
-  function matchTaps(rows,taps,date){
+  function matchTaps(rows,taps,date,cut){
     var out=(rows||[]).map(function(x){var c={};for(var k in x)c[k]=x[k];return c}),rides=[];
-    out.forEach(function(x,i){if(!isRide(x))return;var b=toMin(x.board);if(b!=null)rides.push({x:x,b:b,i:i})});
+    out.forEach(function(x,i){if(!isRide(x))return;var b=toMin(x.board,cut);if(b!=null)rides.push({x:x,b:b,i:i})});
     rides.sort(function(a,b){return a.b-b.b||a.i-b.i});
     var ts=(taps||[]).filter(function(p){return p&&typeof p.t==='number'&&/^(go|uber|didi|other)$/.test(p.app)}).sort(function(a,b){return a.t-b.t}),used=0;
     ts.forEach(function(p){
@@ -1586,7 +1592,7 @@ var Calc=(function(){
     (rows||[]).forEach(function(x){if(!isRide(x))return;var k=t[x.app]?x.app:'none';t[k].n++;t[k].yen+=Number(x.fare)||0});
     return t;
   }
-  return {AREAS:AREAS,isRide:isRide,haishaDay:haishaDay,matchTaps:matchTaps,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
+  return {AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -2631,7 +2637,7 @@ var Calc=(function(){
     applyType();
     $('su-rate').value=m.rate;$('su-hours').value=m.dayHours;$('su-close').value=m.closeDay;
     $('su-mode-days').checked=m.mode!=='hours';$('su-mode-hours').checked=m.mode==='hours';
-    $('su-plan').value=termDoc(curTerm().id).planDays;$('su-limit').value=m.limitHours;$('su-week').value=String(m.weekStart==null?3:m.weekStart);$('su-apps').checked=!!m.appSales;
+    $('su-plan').value=termDoc(curTerm().id).planDays;$('su-limit').value=m.limitHours;$('su-week').value=String(m.weekStart==null?3:m.weekStart);$('su-cut').value=String(Calc.dayCutOf(m));$('su-apps').checked=!!m.appSales;
     setMsg($('su-msg'),'');clearFieldErr();
     applySetupView();
   }
@@ -2689,6 +2695,7 @@ var Calc=(function(){
   }
   function setupSetup(){
     setupSkins();
+    (function(){var h='';for(var i=0;i<=10;i++)h+='<option value="'+i+'">'+i+'時'+(i===6?'（ふつう）':'')+'</option>';$('su-cut').innerHTML=h})();
     fillPrefs($('su-pref'),false);
     $('su-pref').addEventListener('change',function(){fillAreas('')});
     fillAreas((S.me&&S.me.area)||''); // はじめの設定（まだ乗務員の情報を入れていない時）にも出す
@@ -2723,7 +2730,7 @@ var Calc=(function(){
       if(close==null||isNaN(close)||close<1||close>31||Math.floor(close)!==close)return err('締め日は、1〜31の整数で入れてください（例 15）。','su-close');
       if(plan==null||isNaN(plan)||plan<0||plan>31||Math.floor(plan)!==plan)return err('今月の出勤予定日数は、0〜31の整数で入れてください。','su-plan');
       if(limit==null||isNaN(limit)||limit<1||limit>744)return err('月の乗務時間の上限は、1〜744の数字で入れてください（例 288）。','su-limit');
-      var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,configured:true};
+      var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),dayCut:Number($('su-cut').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,configured:true};
       setMsg($('su-msg'),'保存しています');$('su-go').disabled=true;
       api('saveSettings',{settings:me}).then(function(){
         Object.assign(S.me,me);
@@ -2832,7 +2839,7 @@ var Calc=(function(){
     if(!rr.length)return;
     // 保存した明細にアプリが付いていなくても、その日の配車ボタンの記録があれば、開いた時に合わせて出す（2026-11-25 本人）
     var anyApp=rr.some(function(x){return x.app});
-    if(!anyApp){var tp=loadTaps(date);if(tp.length){rr=Calc.matchTaps(rr,tp,date).rows;anyApp=rr.some(function(x){return x.app})}}
+    if(!anyApp){var tp=loadTaps(date);if(tp.length){rr=Calc.matchTaps(rr,tp,date,Calc.dayCutOf(S.me)).rows;anyApp=rr.some(function(x){return x.app})}}
     RP.mxDate=date;
     $('mx-h').textContent='乗車 '+rr.length+'回';
     var h='';
@@ -2859,7 +2866,7 @@ var Calc=(function(){
   function hsTime(ms){var m=Calc.jstNow(ms).min,h=Math.floor(m/60),n=m%60;return (h<10?'0':'')+h+':'+(n<10?'0':'')+n}
   function renderHaisha(){
     var box=$('td-haisha');box.hidden=!isMaker();if(box.hidden)return;
-    var c={},s=[];loadTaps(Calc.haishaDay(Date.now())).forEach(function(p){c[p.app]=(c[p.app]||0)+1});
+    var c={},s=[];loadTaps(Calc.haishaDay(Date.now(),Calc.dayCutOf(S.me))).forEach(function(p){c[p.app]=(c[p.app]||0)+1});
     ['go','uber','didi','other'].forEach(function(k){if(c[k])s.push(HLAB[k]+' '+c[k]+'回')});
     $('hs-sum').textContent=s.length?'今日：'+s.join('・'):'';
   }
@@ -2870,7 +2877,7 @@ var Calc=(function(){
   }
   function setupHaisha(){
     Array.prototype.forEach.call($('hs-btns').children,function(b){b.addEventListener('click',function(){
-      var now=Date.now(),d=Calc.haishaDay(now),a=b.getAttribute('data-app'),t=loadTaps(d);
+      var now=Date.now(),d=Calc.haishaDay(now,Calc.dayCutOf(S.me)),a=b.getAttribute('data-app'),t=loadTaps(d);
       t.push({app:a,t:now});saveTaps(d,t);HS.last={d:d,t:now};
       hsMsg(hsTime(now)+' '+HLAB[a]+' を記録しました',true);renderHaisha();
     })});
@@ -2889,7 +2896,7 @@ var Calc=(function(){
     // 明細が読めなかった日（手書きの日報など）は、押した回数だけを件数に入れ、金額は手で入れてもらう（2026-11-25）
     if(!RP.rows||!RP.rows.length){var cn={};taps.forEach(function(x){cn[x.app]=(cn[x.app]||0)+1});APPK.forEach(function(a){$('pp-n-'+a[0]).value=cn[a[0]]?String(cn[a[0]]):''});$('pp-appcard').hidden=false;$('pp-autonote').textContent='件数は配車ボタンから入れました。金額は手で入れてください';$('pp-autonote').hidden=false;RP.autoSig=appSig();ppAppSummary();return}
     $('pp-autonote').textContent='配車ボタンと明細から入れました（手で直せます）';
-    var m=Calc.matchTaps(RP.rows,taps,d);if(!m.used)return;
+    var m=Calc.matchTaps(RP.rows,taps,d,Calc.dayCutOf(S.me));if(!m.used)return;
     var t=Calc.tallyApps(m.rows);
     APPK.forEach(function(a){var x=t[a[0]];$('pp-a-'+a[0]).value=x.n?x.yen.toLocaleString('ja-JP'):'';$('pp-n-'+a[0]).value=x.n?String(x.n):''});
     $('pp-tax-in').checked=true;$('pp-appcard').hidden=false;$('pp-autonote').hidden=false;RP.autoSig=appSig();ppAppSummary();
@@ -2983,7 +2990,7 @@ var Calc=(function(){
     var anyApp=APPK.some(function(a){return r[a[2]]>0||r[a[3]]>0}); // 手で入れるアプリ別は、「入れる」を押すか、もう入っている時だけ開く
     $('rp-appgrid').hidden=!anyApp;$('rp-appopen').hidden=anyApp;
     setCrowd('rp',r.crowd||'');
-    $('rp-night').hidden=!r.night;
+    $('rp-night').hidden=!r.night;$('rp-night-h').textContent=Calc.dayCutOf(S.me);
     var w=(warns||[]).slice();if(note)w.push('読み取りの時のメモ：'+note);
     var wb=$('rp-warn');wb.hidden=!w.length;wb.innerHTML=w.map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
     var th=$('rp-thumb');if(RP.thumb){th.src=RP.thumb;th.hidden=false}else{th.removeAttribute('src');th.hidden=true}
@@ -3002,7 +3009,7 @@ var Calc=(function(){
     }).then(function(j){
       if(j.notReport){RP.held=false;rpStage('pick');setMsg($('rp-pickmsg'),'日報の写真ではないようです。日報全体が写った写真を選び直すか、手で入れてください。',true);return}
       RP.ticket=j.ticket;
-      var wl=(j.plan.warnings||[]).slice();if(j.plan.night)wl.push('夜中（6時より前）の出庫なので、前の日の日報にしています。');if(j.report.note)wl.push('読み取りの時のメモ：'+j.report.note);
+      var wl=(j.plan.warnings||[]).slice();if(j.plan.night)wl.push('夜中（'+Calc.dayCutOf(S.me)+'時より前）の出庫なので、前の日の日報にしています。');if(j.report.note)wl.push('読み取りの時のメモ：'+j.report.note);
       var r0={date:j.plan.date,sales:j.report.sales,rides:j.report.rides,minutes:j.report.minutes,longFare:j.report.longFare,longFrom:j.report.longFrom,longTo:j.report.longTo,manual:false};
       RP.cur=r0;RP.curWarn=wl;RP.rows=Array.isArray(j.report.rows)?j.report.rows:null;RP.inTax=j.report.salesInTax==null?null:Number(j.report.salesInTax);
       showPhoto('photo',r0,wl);
@@ -3027,7 +3034,7 @@ var Calc=(function(){
       var j=x.j;
       if(j.notReport){showPhoto('photo',RP.cur,RP.curWarn);Object.keys(keep).forEach(function(id){$(id).value=keep[id]});setMsg($('pp-msg'),'2枚目を読み取れませんでした。写真を撮り直してください。',true);return}
       RP.img2=x.img2;RP.ticket=j.ticket;
-      var wl=(j.plan.warnings||[]).slice();if(j.plan.night)wl.push('夜中（6時より前）の出庫なので、前の日の日報にしています。');if(j.report.note)wl.push('読み取りの時のメモ：'+j.report.note);
+      var wl=(j.plan.warnings||[]).slice();if(j.plan.night)wl.push('夜中（'+Calc.dayCutOf(S.me)+'時より前）の出庫なので、前の日の日報にしています。');if(j.report.note)wl.push('読み取りの時のメモ：'+j.report.note);
       var r0={date:j.plan.date,sales:j.report.sales,rides:j.report.rides,minutes:j.report.minutes,longFare:j.report.longFare,longFrom:j.report.longFrom,longTo:j.report.longTo,manual:false};
       RP.cur=r0;RP.curWarn=wl;RP.rows=Array.isArray(j.report.rows)?j.report.rows:null;RP.inTax=j.report.salesInTax==null?null:Number(j.report.salesInTax);
       showPhoto('photo',r0,wl);
@@ -3137,7 +3144,7 @@ var Calc=(function(){
           $('pp-confirm-t').textContent=dlabel(j.report.date)+'は、もう入っています。新しい写真の数字で置き換えますか？「置き換える」を押すまで、まだ保存されていません。';
           fillConfirm('pp-confirm-rows',j.existing,RP.cur);ppConfirmShow(true);return; // 見落とさないよう、確かめの画面に切り替える（2026-11-29 本人）
         }
-        if(RP.rows&&j.report&&j.report.date)saveMeisai(j.report.date,Calc.matchTaps(RP.rows,loadTaps(j.report.date),j.report.date).rows); // 乗車の行にアプリを付けて残す
+        if(RP.rows&&j.report&&j.report.date)saveMeisai(j.report.date,Calc.matchTaps(RP.rows,loadTaps(j.report.date),j.report.date,Calc.dayCutOf(S.me)).rows); // 乗車の行にアプリを付けて残す
         RP.ticket='';done();finishSave(j.report);
       },function(e){
         done();
@@ -3186,8 +3193,10 @@ var Calc=(function(){
       else{show('today');renderAll()} // 開いた時の最初の画面はホーム（2026-11-19 本人）
     }else renderAll();
   }
+  // 使っている電話の種類を1語だけ（iPhone・Android・その他）。userAgent の文字列そのものは送らない
+  function deviceKind(){var u='';try{u=navigator.userAgent||''}catch(e){}return /iPhone|iPad|iPod/.test(u)?'iPhone':/Android/.test(u)?'Android':'その他'}
   function reload(){
-    api('load').then(function(j){
+    api('load',{device:deviceKind()}).then(function(j){
       if(S.view==='report'||S.view==='setup')return;
       // 入力の途中の欄は触らない
       var f=document.activeElement;if(f&&f.tagName==='INPUT')return;
@@ -3227,7 +3236,7 @@ var Calc=(function(){
         showToast('送りました。ありがとうございます',4000);
       },function(e){$('fb-send').disabled=false;setMsg($('fb-msg'),e.message,true)});
     });
-    api('load').then(function(j){
+    api('load',{device:deviceKind()}).then(function(j){
       if(!DEMO){try{localStorage.setItem('taxi-nippo-k',K)}catch(e){}}
       applyLoaded(j,true);
     },function(e){
@@ -3242,7 +3251,7 @@ var Calc=(function(){
 
   // ===== 見本（?demo=1）：裏を呼ばずに、見本のデータで全部の画面を動かす =====
   var Demo=(function(){
-    var me={kind:'法人タクシー',reportType:'自動日報',contract:'正社員',appSales:false,pref:'大阪府',area:'大阪市域交通圏',shift:'',name:'',rankJoin:false,nick:'',rate:0.6,dayHours:12.5,closeDay:15,weekStart:3,mode:'days',limitHours:288,configured:false};
+    var me={kind:'法人タクシー',reportType:'自動日報',contract:'正社員',appSales:false,pref:'大阪府',area:'大阪市域交通圏',shift:'',name:'',rankJoin:false,nick:'',rate:0.6,dayHours:12.5,closeDay:15,weekStart:3,dayCut:6,mode:'days',limitHours:288,configured:false};
     var terms={},today=null,reports=[],tickets={},tkn=0;
     var PL_FROM=['大阪府北区','大阪府中央区','大阪府浪速区','大阪府天王寺区'];
     var PL_TO=['京都府向日市','大阪府泉佐野市','大阪府吹田市','大阪府堺市','大阪府守口市','兵庫県西宮市'];
