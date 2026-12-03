@@ -898,6 +898,7 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
       <div class="card" id="rp-main">
         <h2 id="rp-h" style="font-size:18px">日報の写真を送る</h2>
         <p class="t" id="rp-pickintro" style="margin:0 0 12px">日報全体が写るように撮ってください。読み取った数字は、次の画面で確かめてから保存します。</p>
+        <div class="warn" id="rp-linenote" hidden style="margin:0 0 12px">LINEの中で開いています。この時は「写真を撮る」でカメラが開かず、アルバムが出ることがあります。Chromeで開くと、カメラで撮れます。<button type="button" class="btn sub wide" id="rp-chrome" style="margin-top:8px">Chromeで開く</button></div>
         <button type="button" class="btn xl" id="rp-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>写真を撮る</button>
         <button type="button" class="btn sub wide" id="rp-file">アルバムから選ぶ</button>
         <div id="rp-nophoto" style="margin-top:20px">
@@ -3090,6 +3091,12 @@ var Calc=(function(){
   function setupReport(){
     $('b-send').addEventListener('click',openReport);
     // 写真の扱いの確かめは、初めて「写真を撮る」「アルバムから選ぶ」を押した時に1回だけ出す（2026-12-01 本人）。同意するまでは写真を読み取らない
+    // AndroidのLINEの中のブラウザは、カメラの指定を無視してアルバムを出すことがある（2026-12-03 ダイヤ交通の人の報告）。Chromeで開き直す案内を出す
+    if(inLineAndroid()){$('rp-linenote').hidden=false}
+    $('rp-chrome').addEventListener('click',function(){
+      var q=location.search||'';if(!/[?&]k=/.test(q)&&K)q=(q?q+'&':'?')+'k='+encodeURIComponent(K);
+      location.href='intent://'+location.host+location.pathname+q+'#Intent;scheme=https;package=com.android.chrome;end';
+    });
     $('rp-cam').addEventListener('click',function(){if(!consented()){showConsent('cam');return}$('in-cam').click()});
     $('rp-file').addEventListener('click',function(){if(!consented()){showConsent('file');return}$('in-file').click()});
     $('rp-privacy').addEventListener('click',function(){showConsent(null)});
@@ -3194,6 +3201,7 @@ var Calc=(function(){
     }else renderAll();
   }
   // 使っている電話の種類を1語だけ（iPhone・Android・その他）。userAgent の文字列そのものは送らない
+  function inLineAndroid(){var u='';try{u=navigator.userAgent||''}catch(e){}return /Android/.test(u)&&/ Line\//i.test(u)}
   function deviceKind(){var u='';try{u=navigator.userAgent||''}catch(e){}return /iPhone|iPad|iPod/.test(u)?'iPhone':/Android/.test(u)?'Android':'その他'}
   function reload(){
     api('load',{device:deviceKind()}).then(function(j){
