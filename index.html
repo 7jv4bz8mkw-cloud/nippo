@@ -89,6 +89,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--bar);outline-of
 .chips button{font:inherit;font-size:13px;font-weight:700;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--fg);cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.srword{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg)}
+.srword:focus{outline:2px solid var(--accent);outline-offset:1px}
 .srsum{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
 #pp-meisai{margin-top:10px}
 #pp-meisai .chk{display:block;font-size:13px;margin-top:2px;font-weight:500}
@@ -390,6 +392,7 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .rrow .d.sun{color:var(--bad)}.rrow .d.sat{color:var(--sat)}
 .rrow .a{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rrow .r3{font-size:13px;margin-top:4px;padding:3px 8px;background:var(--accent-soft);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .r3{box-sizing:border-box;width:0;min-width:100%} /* 長いメモで画面が横に広がらないように（幅の計算に入れない。2026-12-05） */
 .memo textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;min-height:96px;resize:vertical;background:var(--panel);color:var(--fg)}
 .memo .cnt{text-align:right;font-size:11px;color:var(--muted)}
 .memo .mtext{white-space:pre-wrap;word-break:break-all;font-size:15px}
@@ -792,7 +795,9 @@ img.thumb{cursor:zoom-in}
       <div class="srg"><div class="srl">日にちの区切り</div><div class="chips" id="sr-per"><button type="button" data-v="p1">1〜10日</button><button type="button" data-v="p2">11〜20日</button><button type="button" data-v="p3">21日〜月末</button></div>
         <div class="chips" id="sr-per2"><button type="button" data-v="p25">25日〜月末（給料日のあと）</button></div></div>
       <div class="srg"><div class="srl">街の人の多さ</div><div class="chips" id="sr-crowd"><button type="button" data-v="多い">多い</button><button type="button" data-v="普通">普通</button><button type="button" data-v="少ない">少ない</button></div></div>
-      <p class="t" id="sr-hint" style="margin:6px 0 0">条件を押すと、当てはまる日を出します。組み合わせもできます（例：金曜で、25日〜月末で、人が多い日）。</p>
+      <!-- メモのキーワード（2026-12-05 本人）。空白で区切ると、全部の言葉が入っている日を出す -->
+      <div class="srg"><label class="srl" for="sr-word" style="display:block">メモのキーワード</label><input type="search" id="sr-word" class="srword" maxlength="40" placeholder="例：梅田　雨" autocomplete="off" enterkeyhint="search"></div>
+      <p class="t" id="sr-hint" style="margin:6px 0 0">条件を押すか、メモのキーワードを入れると、当てはまる日を出します。組み合わせもできます（例：金曜で、25日〜月末で、メモに「雨」がある日）。</p>
     </div>
     <div id="sr-res" class="stack" hidden>
       <div class="srsum"><div class="row"><div id="sr-count" style="font-weight:700"></div><button type="button" class="mini" id="sr-clear">条件を消す</button></div><div class="t" id="sr-avg"></div><div class="t" id="sr-diff"></div></div>
@@ -2138,13 +2143,26 @@ var Calc=(function(){
   // 記録の日を開く（記録の表と、過去の日を探すの両方から使う）。backScroll は「戻る」で戻った時に見せる枠（2026-11-25 本人）
   function openDay(r,backScroll){RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
   // ===== 過去の日を探す =====
-  var SR={dow:[],per:[],crowd:[]};
+  var SR={dow:[],per:[],crowd:[],word:''};
+  // 全角・半角、大文字・小文字の違いは同じに見る
+  function srNorm(t){t=String(t||'');try{t=t.normalize('NFKC')}catch(e){}return t.toLowerCase()}
+  function srWords(){return srNorm(SR.word).split(/\s+/).filter(Boolean)}
   function inPer(iso,p){var d=+iso.slice(8,10);return p==='p1'?d<=10:p==='p2'?(d>=11&&d<=20):p==='p3'?d>=21:p==='p25'?d>=25:false}
   function srMatch(r){
     if(SR.dow.length&&SR.dow.indexOf(String(Calc.dow(r.date)))<0)return false;
     if(SR.per.length&&!SR.per.some(function(p){return inPer(r.date,p)}))return false;
     if(SR.crowd.length&&SR.crowd.indexOf(r.crowd||'')<0)return false;
+    var ws=srWords();if(ws.length){var m=srNorm(r.memo);if(!ws.every(function(w){return m.indexOf(w)>=0}))return false}
     return true;
+  }
+  // 結果の行のメモ：キーワードで探した時は、最初に当たった所の前後を出す（1行目に無い言葉でも見えるように）
+  function srMemoLine(m){
+    var ws=srWords();if(!ws.length)return memoLine(m);
+    m=String(m||'').replace(/\s+/g,' ').trim();if(!m)return '';
+    var n=srNorm(m),i=-1;ws.forEach(function(w){var j=n.indexOf(w);if(j>=0&&(i<0||j<i))i=j});
+    if(i<=12||n.length!==m.length)return m;
+    var st=Math.max(m.lastIndexOf('。',i-1),m.lastIndexOf(' ',i-1))+1;if(i-st>15)st=i-8; // 文の頭から出す（遠い時は8字前から）
+    return '…'+m.slice(st);
   }
   function hourOf(list){var s=0,m=0;list.forEach(function(r){if(r.minutes>0){s+=r.sales;m+=r.minutes}});return m>0?s/(m/60):null}
   function renderSearch(){
@@ -2152,7 +2170,7 @@ var Calc=(function(){
     [['sr-dow','dow'],['sr-per','per'],['sr-per2','per'],['sr-crowd','crowd']].forEach(function(g){
       Array.prototype.forEach.call($(g[0]).children,function(b){b.setAttribute('aria-pressed',String(SR[g[1]].indexOf(b.getAttribute('data-v'))>=0))});
     });
-    var any=SR.dow.length||SR.per.length||SR.crowd.length;
+    var any=SR.dow.length||SR.per.length||SR.crowd.length||srWords().length;
     $('sr-res').hidden=!any;$('sr-hint').hidden=!!any;
     if(!any)return;
     var all=S.reports.filter(function(r){return r.sales!=null}),hit=all.filter(srMatch).sort(function(a,b){return a.date<b.date?1:-1});
@@ -2160,6 +2178,7 @@ var Calc=(function(){
     if(SR.dow.length)labels.push(SR.dow.map(function(v){return '日月火水木金土'[+v]}).join('・')+'曜');
     SR.per.forEach(function(p){labels.push({p1:'1〜10日',p2:'11〜20日',p3:'21日〜月末',p25:'25日〜月末'}[p])});
     if(SR.crowd.length)labels.push('人が'+SR.crowd.join('・'));
+    if(srWords().length)labels.push('メモに「'+SR.word.trim().split(/\s+/).join('」「')+'」');
     $('sr-count').textContent=hit.length?hit.length+'日 見つかりました（'+labels.join('・')+'）':'当てはまる日がありません（'+labels.join('・')+'）';
     var h=hourOf(hit),ha=hourOf(all),avgS=hit.length?hit.reduce(function(a,r){return a+r.sales},0)/hit.length:null;
     $('sr-avg').textContent=hit.length?'平均：売上 '+yen(avgS)+(h!=null?'・時間あたり '+yen(h):''):'';
@@ -2169,14 +2188,15 @@ var Calc=(function(){
     hit.slice(0,200).forEach(function(r){
       // 押すとその日の画面へ。「戻る」で、この探す枠に戻る（2026-11-25 本人）
       var sa=[];if(r.rides!=null)sa.push(r.rides+'回');if(r.minutes)sa.push('1時間 '+yenC(r.sales/(r.minutes/60)));if(r.crowd)sa.push('人：'+r.crowd);
-      tb.appendChild(bigRow({head:dlabel2(r.date),cls:rcCls(r.date),big:yenC(r.sales),sub:sa.join('・'),label:dlabel2(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
+      tb.appendChild(bigRow({head:dlabel2(r.date),cls:rcCls(r.date),big:yenC(r.sales),sub:sa.join('・'),memo:srMemoLine(r.memo),label:dlabel2(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
     });
   }
   function setupSearch(){
     [['sr-dow','dow'],['sr-per','per'],['sr-per2','per'],['sr-crowd','crowd']].forEach(function(g){
       Array.prototype.forEach.call($(g[0]).children,function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-v'),a=SR[g[1]],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);renderSearch()})});
     });
-    $('sr-clear').addEventListener('click',function(){SR={dow:[],per:[],crowd:[]};renderSearch()});
+    $('sr-word').addEventListener('input',function(){SR.word=this.value;renderSearch()});
+    $('sr-clear').addEventListener('click',function(){SR={dow:[],per:[],crowd:[],word:''};$('sr-word').value='';renderSearch()});
   }
   function setupRecords(){
     setupSearch();
@@ -3333,6 +3353,9 @@ var Calc=(function(){
         // アプリ別の売上（チェックした時に見える見本）：4日に3日は入っている。Uberが多く、DiDiは入らない日がある
         if(i%4!==0){rep.appUber=r10(rep.sales*0.42);rep.appGo=r10(rep.sales*0.25);rep.appDidi=i%2?r10(rep.sales*0.1):null;rep.appOther=r10(rep.sales*0.06);rep.appTax='税抜';rep.cntUber=6+(n%5);rep.cntGo=3+(n%4);rep.cntDidi=i%2?2:null;rep.cntOther=1}
         rep.sentAt=Calc.addDays(d,1)+' 21:00:00'; // 送った時刻（出庫日の翌日の夜。締め切りの前）
+        // 日別メモの見本（メモのキーワードで探す試し用。2026-12-05）：5日に1日くらい
+        var MEMO_EX=['梅田で15分待ち。昼から雨で、駅の乗り場がずっと空いていた。','北新地 22時台に3本続いた','雨。なんばは長い列。','新大阪で40分待ち。出張の客が多かった。\n帰りに梅田で1本。','USJのイベント帰りで夜が忙しかった'];
+        if(i%5===1)rep.memo=MEMO_EX[(i/5|0)%MEMO_EX.length];
         reports.push(rep);
       }
       reports.sort(function(a,b){return a.date<b.date?-1:1});
