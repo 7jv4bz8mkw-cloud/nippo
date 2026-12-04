@@ -424,6 +424,10 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .cmp3 td:first-child{font-weight:500;color:var(--muted)}
 .mx{font-size:13px}
 #rp-wthumb{max-height:110px}
+img.thumb{cursor:zoom-in}
+.zoomv{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.zoomv img{max-width:100vw;max-height:calc(100vh - 60px);transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.zoomv p{color:#fff;font-size:13px;margin:10px 0 calc(10px + env(safe-area-inset-bottom,0px));text-align:center;opacity:.85}
 #rp-privacy{border-bottom:0}
 .mx th,.mx td{white-space:normal;vertical-align:top;padding:7px 4px}
 .mx td.n,.mx td.tm,.mx td.yen{white-space:nowrap}
@@ -899,6 +903,7 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
         <h2 id="rp-h" style="font-size:18px">日報の写真を送る</h2>
         <p class="t" id="rp-pickintro" style="margin:0 0 12px">日報全体が写るように撮ってください。読み取った数字は、次の画面で確かめてから保存します。</p>
         <div class="warn" id="rp-linenote" hidden style="margin:0 0 12px">LINEの中で開いています。この時は「写真を撮る」でカメラが開かず、アルバムが出ることがあります。Chromeで開くと、カメラで撮れます。<button type="button" class="btn sub wide" id="rp-chrome" style="margin-top:8px">Chromeで開く</button></div>
+        <div class="warn" id="rp-straight" style="margin:0 0 12px;border:2px solid var(--accent)"><b style="display:block;font-size:14px;margin-bottom:2px">まっすぐ撮ってください</b>日報を真上から、傾けずに撮ってください。斜めだと金額が1行ずれて読まれ、まちがいの元になります。アルバムから選ぶ時も、まっすぐな写真を選んでください。</div><!-- 傾いた写真で金額が1行ずれる読み違いが出たため（2026-12-04 本人） -->
         <button type="button" class="btn xl" id="rp-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>写真を撮る</button>
         <button type="button" class="btn sub wide" id="rp-file">アルバムから選ぶ</button>
         <div id="rp-nophoto" style="margin-top:20px">
@@ -2949,7 +2954,7 @@ var Calc=(function(){
     setMsg($('rp-pickmsg'),'');showPickMain();rpStage('pick');$('in-cam').value='';$('in-file').value='';
     RP.ticket='';RP.img1=null;RP.img2=null;RP.cur=null; // 写真は残さない
     var hand=!Calc.tabAccess(S.me).photo; // 手書き日報の人は「手で入れる」だけ
-    $('rp-cam').hidden=hand;$('rp-file').hidden=hand;$('rp-privacy').hidden=hand;$('rp-nophoto-h').hidden=hand;
+    $('rp-cam').hidden=hand;$('rp-file').hidden=hand;$('rp-straight').hidden=hand;$('rp-privacy').hidden=hand;$('rp-nophoto-h').hidden=hand;
     $('rp-old').hidden=!!hand; /* 写真を送る人だけに出す（2026-11-20 本人） */
     $('rp-nophoto').style.marginTop=hand?'0':'20px';
     $('rp-h').textContent=hand?'日報を手で入れる':'日報の写真を送る';$('rp-hand').textContent=hand?'日報の数字を入れる':'手で入れる';$('rp-hand').className=hand?'btn xl':'btn sub wide';/* 手書き日報の人の見出しとボタン（2026-11-20） */
@@ -3409,6 +3414,31 @@ var Calc=(function(){
   })();
 
   boot();
+})();
+</script>
+<div class="zoomv" id="zoomv" hidden role="dialog" aria-label="写真を大きく見る"><img id="zoomimg" alt="送った写真（大きく）"><p>指2本で広げると拡大します。押すと閉じます</p></div>
+<script>
+/* 小さな写真を押すと画面いっぱいに出す。指2本で拡大・1本で動かす・押すと閉じる（2026-12-04 本人） */
+(function(){
+  var v=document.getElementById('zoomv'),im=document.getElementById('zoomimg');
+  var sc=1,tx=0,ty=0,st=null,moved=false;
+  function ap(){im.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'}
+  function open(src){im.src=src;sc=1;tx=0;ty=0;ap();v.hidden=false;document.body.style.overflow='hidden'}
+  function close(){v.hidden=true;im.removeAttribute('src');document.body.style.overflow=''}
+  ['rp-wthumb','pp-thumb','rp-thumb'].forEach(function(id){var t=document.getElementById(id);if(t)t.addEventListener('click',function(){if(t.src)open(t.src)})});
+  function d(a,b){return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+  function mid(a,b){return{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}}
+  v.addEventListener('touchstart',function(e){var t=e.touches;
+    if(t.length===2){var m=mid(t[0],t[1]);st={two:true,d:d(t[0],t[1]),sc:sc,tx:tx,ty:ty,mx:m.x,my:m.y};moved=true}
+    else if(t.length===1){st={two:false,x:t[0].clientX,y:t[0].clientY,tx:tx,ty:ty};moved=false}},{passive:true});
+  v.addEventListener('touchmove',function(e){e.preventDefault();var t=e.touches;if(!st)return;
+    if(st.two&&t.length===2){var r=im.getBoundingClientRect(),m=mid(t[0],t[1]);var ns=Math.min(6,Math.max(1,st.sc*d(t[0],t[1])/st.d));
+      var ox=r.left-tx,oy=r.top-ty; /* 拡大前の左上 */
+      var px=(st.mx-ox-st.tx)/st.sc,py=(st.my-oy-st.ty)/st.sc;sc=ns;tx=m.x-ox-px*ns;ty=m.y-oy-py*ns;if(sc===1){tx=0;ty=0}ap()}
+    else if(!st.two&&t.length===1){var dx=t[0].clientX-st.x,dy=t[0].clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>8)moved=true;if(sc>1){tx=st.tx+dx;ty=st.ty+dy;ap()}}},{passive:false});
+  v.addEventListener('touchend',function(e){if(e.touches.length===0){if(st&&!st.two&&!moved){e.preventDefault();close()}st=null}},{passive:false});
+  v.addEventListener('click',function(){close()}); /* パソコンのマウス用 */
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!v.hidden)close()});
 })();
 </script>
 </body>
