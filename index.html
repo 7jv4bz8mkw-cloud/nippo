@@ -389,6 +389,10 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .rrow .d{font-size:18px;font-weight:700}
 .rrow .d.sun{color:var(--bad)}.rrow .d.sat{color:var(--sat)}
 .rrow .a{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rrow .r3{font-size:13px;margin-top:4px;padding:3px 8px;background:var(--accent-soft);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.memo textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;min-height:96px;resize:vertical;background:var(--panel);color:var(--fg)}
+.memo .cnt{text-align:right;font-size:11px;color:var(--muted)}
+.memo .mtext{white-space:pre-wrap;word-break:break-all;font-size:15px}
 .rrow .a i{font-style:normal;color:var(--muted);font-weight:500;margin-left:6px}
 .rrow .r2{font-size:13px;color:var(--muted);margin-top:2px}
 .rrow.off{background:transparent;border-style:dashed;cursor:default}
@@ -974,6 +978,14 @@ img.thumb{cursor:zoom-in}
           <div class="crowd" id="pp-crowd" role="group" aria-label="この日の街の人の多さ"><button type="button" class="btn sub" data-v="多い" aria-pressed="false">多い</button><button type="button" class="btn sub" data-v="普通" aria-pressed="false">普通</button><button type="button" class="btn sub" data-v="少ない" aria-pressed="false">少ない</button></div>
           <p class="t" style="margin:6px 0 0">選ばなくても送れます。もう一度押すと消えます。</p>
         </div>
+        <div class="card">
+          <div class="memo" id="pp-memo">
+            <label class="f-like" for="pp-memo-in" style="display:block;margin:0 0 6px">この日のメモ</label>
+            <div id="pp-memo-view" hidden><div class="mtext" id="pp-memo-text"></div><button type="button" class="btn sub wide" id="pp-memo-edit" style="margin-top:8px">メモを書く</button></div>
+            <div id="pp-memo-box"><textarea id="pp-memo-in" maxlength="300" placeholder="例：梅田で15分待ち。昼から雨で忙しかった。"></textarea><div class="cnt" id="pp-memo-cnt">0 / 300字</div>
+            <p class="t" style="margin:2px 0 0" id="pp-memo-note">書かなくても送れます。キーボードのマイクを押すと、話して入れられます。あとから記録の画面でも書けます。</p></div>
+          </div>
+        </div>
         <p class="t" id="pp-fixnote" hidden style="margin:0">売上などが違う時は、下の「この日の写真を送り直す」から送ってください。</p>
         <div class="card" id="pp-appcard" hidden>
           <h2 style="font-size:15px">アプリ別の売上・件数</h2>
@@ -1025,6 +1037,12 @@ img.thumb{cursor:zoom-in}
           <span class="f-like" style="display:block;margin:14px 0 6px">この日の街の人の多さ</span>
           <div class="crowd" id="rp-crowd" role="group" aria-label="この日の街の人の多さ"><button type="button" class="btn sub" data-v="多い" aria-pressed="false">多い</button><button type="button" class="btn sub" data-v="普通" aria-pressed="false">普通</button><button type="button" class="btn sub" data-v="少ない" aria-pressed="false">少ない</button></div>
           <p class="t" style="margin:6px 0 0">選ばなくても保存できます。もう一度押すと消えます。</p>
+          <div style="margin-top:14px"><div class="memo" id="rp-memo">
+            <label class="f-like" for="rp-memo-in" style="display:block;margin:0 0 6px">この日のメモ</label>
+            <div id="rp-memo-view" hidden><div class="mtext" id="rp-memo-text"></div><button type="button" class="btn sub wide" id="rp-memo-edit" style="margin-top:8px">メモを書く</button></div>
+            <div id="rp-memo-box"><textarea id="rp-memo-in" maxlength="300" placeholder="例：梅田で15分待ち。昼から雨で忙しかった。"></textarea><div class="cnt" id="rp-memo-cnt">0 / 300字</div>
+            <p class="t" style="margin:2px 0 0" id="rp-memo-note">書かなくても保存できます。キーボードのマイクを押すと、話して入れられます。</p></div>
+          </div></div>
           <div id="rp-apps" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
             <div class="row"><span><b>アプリ別の売上・件数</b><span class="t" style="display:block">入れなくてもかまいません。各アプリの売上の画面を見て入れてください。</span></span><button type="button" class="mini" id="rp-appopen">入れる</button></div>
             <div id="rp-appgrid" style="margin-top:8px" hidden></div>
@@ -2004,9 +2022,19 @@ var Calc=(function(){
     var el=document.createElement(o.fn?'button':'div');
     el.className='rrow'+(o.off?' off':'')+(o.avg?' avg':'');
     if(o.fn){el.type='button';el.setAttribute('aria-label',o.label||'');el.addEventListener('click',o.fn)}
-    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+esc(o.sub||'')+'</div>';
+    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+esc(o.sub||'')+'</div>'+(o.memo?'<div class="r3">メモ：'+esc(o.memo)+'</div>':'');
     return el;
   }
+  // メモの1行目（記録の一覧に出す。2026-12-05 本人）
+  function memoLine(m){m=String(m||'').trim();return m?m.split('\n')[0]:''}
+  // メモの欄：pre は pp／rp。v を入れ、open が偽なら読むだけ（「メモを書く・直す」で開く）
+  function setMemo(pre,v,open){
+    v=String(v||'');$(pre+'-memo-in').value=v;memoCount(pre);
+    $(pre+'-memo-text').textContent=v;$(pre+'-memo-edit').textContent=v?'メモを直す':'メモを書く';
+    $(pre+'-memo-view').hidden=open;$(pre+'-memo-box').hidden=!open;$(pre+'-memo-text').hidden=!v;
+  }
+  function memoCount(pre){$(pre+'-memo-cnt').textContent=$(pre+'-memo-in').value.length+' / 300字'}
+  function memoOf(pre){return $(pre+'-memo-in').value.replace(/\r\n?/g,'\n').trim().slice(0,300)}
   var yenC=function(n){return Math.round(n).toLocaleString('ja-JP')+'円'};
   // 1日分の細かい数字の行
   function daySub(r){
@@ -2042,7 +2070,7 @@ var Calc=(function(){
       var lastIso=t.end<todayI?t.end:todayI,n=Math.round((Calc.parseD(lastIso)-Calc.parseD(t.start))/Calc.DAY)+1;
       for(var k=n-1;k>=0;k--){
         var iso=Calc.addDays(t.start,k),rec=byDate[iso];
-        list.appendChild(rec?bigRow({head:dlabel2(iso),cls:rcCls(iso),big:yenC(rec.sales),sub:daySub(rec),label:dlabel2(iso)+' の日報を開く',fn:(function(r){return function(){openDay(r,'')}})(rec)})
+        list.appendChild(rec?bigRow({head:dlabel2(iso),cls:rcCls(iso),big:yenC(rec.sales),sub:daySub(rec),memo:memoLine(rec.memo),label:dlabel2(iso)+' の日報を開く',fn:(function(r){return function(){openDay(r,'')}})(rec)})
           :bigRow({head:dlabel2(iso),cls:rcCls(iso),big:'—',sub:iso===todayI?'日報はまだです':'日報なし',off:true}));
       }
     }else{
@@ -2108,7 +2136,7 @@ var Calc=(function(){
     $('rc-mnote').textContent='平均は、終わった月度の数字で出しています。月度を押すと、その月度の「日ごと」が開きます。';
   }
   // 記録の日を開く（記録の表と、過去の日を探すの両方から使う）。backScroll は「戻る」で戻った時に見せる枠（2026-11-25 本人）
-  function openDay(r,backScroll){RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
+  function openDay(r,backScroll){RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
   // ===== 過去の日を探す =====
   var SR={dow:[],per:[],crowd:[]};
   function inPer(iso,p){var d=+iso.slice(8,10);return p==='p1'?d<=10:p==='p2'?(d>=11&&d<=20):p==='p3'?d>=21:p==='p25'?d>=25:false}
@@ -2935,6 +2963,7 @@ var Calc=(function(){
     $('pp-okwrap').hidden=apps;$('pp-ok').checked=false;$('pp-retakewrap').hidden=apps;$('pp-retakeask').hidden=true;
     $('pp-second').hidden=apps;$('pp-add2pick').hidden=true;
     $('pp-crowdcard').hidden=apps;if(!apps)setCrowd('pp',RP.crowd_pp);
+    if(apps){RP.memo0=r.memo||'';setMemo('pp',RP.memo0,false)}else{$('pp-memo-view').hidden=true;$('pp-memo-box').hidden=false} // 送る時は書く欄を開く（中身は写真を選び直す時に消す）
     $('pp-add2note').hidden=!RP.img2;$('pp-add2').textContent=RP.img2?'2枚目を撮り直す':'2枚目（営業の続き）を足す';
     $('pp-fixnote').hidden=!apps||!!r.manual;$('pp-resend').hidden=!apps; // 数字が違う時は、この画面から写真を送り直せる（2026-12-01 本人）
     var hasApps=!!S.me.appSales;
@@ -2946,7 +2975,7 @@ var Calc=(function(){
     $('pp-appnote').textContent=apps?'ここだけ直せます。入れなくてもかまいません。':'どちらも入れなくても送信できます。';
     ppAppSummary();
     $('pp-send').textContent=apps?'保存する':'送信する';
-    $('pp-send').hidden=apps&&!hasApps;
+    $('pp-send').hidden=false; // 記録の日の画面でも、メモを保存するのでいつも出す
     $('pp-send').disabled=!apps;$('pp-hint').hidden=apps;
     ppConfirmShow(false);$('pp-msg').hidden=false;setMsg($('pp-msg'),'');clearFieldErr();
     rpStage('photo');
@@ -2964,6 +2993,7 @@ var Calc=(function(){
   function openReport(){
     // 読み取り中・読み取った日報が送っていないまま残っている時は、その画面に戻すだけ（読み取り直さない。2026-11-21 本人）
     if(RP.held){var was=S.view==='report';show('report');showToast(was?'読み取った日報は、この画面のままです':'読み取った日報の画面に戻りました');return}
+    setMemo('pp','',true); // 新しく送る時はメモを空にする（読み取った日報の画面に戻すだけの時は残す）
     setMsg($('rp-pickmsg'),'');showPickMain();rpStage('pick');$('in-cam').value='';$('in-file').value='';
     RP.ticket='';RP.img1=null;RP.img2=null;RP.cur=null; // 写真は残さない
     var hand=!Calc.tabAccess(S.me).photo; // 手書き日報の人は「手で入れる」だけ
@@ -3008,7 +3038,7 @@ var Calc=(function(){
     writeApps('rp',r);
     var anyApp=APPK.some(function(a){return r[a[2]]>0||r[a[3]]>0}); // 手で入れるアプリ別は、「入れる」を押すか、もう入っている時だけ開く
     $('rp-appgrid').hidden=!anyApp;$('rp-appopen').hidden=anyApp;
-    setCrowd('rp',r.crowd||'');
+    setCrowd('rp',r.crowd||'');setMemo('rp',r.memo||'',true);
     $('rp-night').hidden=!r.night;$('rp-night-h').textContent=Calc.dayCutOf(S.me);
     var w=(warns||[]).slice();if(note)w.push('読み取りの時のメモ：'+note);
     var wb=$('rp-warn');wb.hidden=!w.length;wb.innerHTML=w.map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
@@ -3079,6 +3109,7 @@ var Calc=(function(){
     var ap=S.me.appSales?readApps('rp'):{apps:{}};
     if(ap.err)return ap;
     var rep0={date:date,sales:Math.round(sales),rides:rides,minutes:minutes,longFare:lf?Math.round(lf):null,longFrom:$('rp-from').value.trim().slice(0,30),longTo:$('rp-to').value.trim().slice(0,30),crowd:RP.crowd_rp||''};
+    var rm=memoOf('rp');if(rm||RP.edit)rep0.memo=rm; // 新しく入れる時の空のメモは送らない（もう入っている日のメモを消さないため）
     Object.keys(ap.apps).forEach(function(k){rep0[k]=ap.apps[k]});
     return {report:rep0};
   }
@@ -3143,6 +3174,10 @@ var Calc=(function(){
     $('pp-resend').addEventListener('click',function(){RP.held=false;RP.ticket='';RP.thumb='';openReport()});
     $('rp-back').addEventListener('click',function(){if(RP.mode==='apps'){show(RP.backTo||'records')}else{show('records')}window.scrollTo(0,0);var bs=RP.backScroll&&$(RP.backScroll);if(bs)window.scrollTo(0,Math.max(0,bs.getBoundingClientRect().top+window.pageYOffset-8))}); // 過去の日を探すから開いた時は、探す枠に戻る（2026-11-25 本人）
     setupCrowd('pp');setupCrowd('rp');
+    ['pp','rp'].forEach(function(pre){
+      $(pre+'-memo-in').addEventListener('input',function(){memoCount(pre)});
+      $(pre+'-memo-edit').addEventListener('click',function(){$(pre+'-memo-view').hidden=true;$(pre+'-memo-box').hidden=false;$(pre+'-memo-in').focus()});
+    });
     $('pp-ok').addEventListener('change',function(){$('pp-send').disabled=!$('pp-ok').checked;$('pp-hint').hidden=$('pp-ok').checked});
     $('pp-retake').addEventListener('click',function(){$('pp-retakeask').hidden=false;$('pp-retakeask').scrollIntoView({block:'center'})});
     $('pp-retakeno').addEventListener('click',function(){$('pp-retakeask').hidden=true});
@@ -3156,14 +3191,19 @@ var Calc=(function(){
       RP.saving=true;$('pp-send').disabled=true;setMsg($('pp-msg'),'保存しています');
       var done=function(){RP.saving=false;$('pp-send').disabled=RP.mode!=='apps'&&!$('pp-ok').checked};
       if(RP.mode==='apps'){
-        api('saveApps',{date:RP.date,apps:a.apps}).then(function(){
+        // アプリ別（入れる人だけ）とメモ（変えた時だけ）を保存する
+        var memo=memoOf('pp'),memoChg=memo!==(RP.memo0||''),hasA=!!S.me.appSales;
+        (hasA?api('saveApps',{date:RP.date,apps:a.apps}):Promise.resolve()).then(function(){
+          return memoChg?api('saveMemo',{date:RP.date,memo:memo}):null;
+        }).then(function(){
           var i=S.reports.findIndex(function(d){return d.date===RP.date});
-          if(i>=0)Object.assign(S.reports[i],a.apps);
-          done();renderAll();show(RP.backTo||'records');showBanner(mdLabel(RP.date)+' のアプリ別を保存しました');
+          if(i>=0){if(hasA)Object.assign(S.reports[i],a.apps);if(memoChg)S.reports[i].memo=memo}
+          done();renderAll();show(RP.backTo||'records');showBanner(mdLabel(RP.date)+(hasA?'の日報を保存しました':'のメモを保存しました'));
         },function(e){done();setMsg($('pp-msg'),e.message,true)});
         return;
       }
-      api('submitReport',{ticket:RP.ticket,overwrite:!!overwrite,apps:a.apps,crowd:RP.crowd_pp||''}).then(function(j){
+      var pm=memoOf('pp');
+      api('submitReport',{ticket:RP.ticket,overwrite:!!overwrite,apps:a.apps,crowd:RP.crowd_pp||'',memo:pm||undefined}).then(function(j){
         if(j.status==='conflict'){
           done();setMsg($('pp-msg'),'');
           $('pp-confirm-t').textContent=dlabel(j.report.date)+'は、もう入っています。新しい写真の数字で置き換えますか？「置き換える」を押すまで、まだ保存されていません。';
@@ -3360,6 +3400,7 @@ var Calc=(function(){
       if(a==='saveReport'){
         // 手で入れた日報：「手入力」の印を付けて保存する。写真で送った日報は、手では直せない
         var r=d.report,i=reports.findIndex(function(x){return x.date===r.date});
+        if(r.memo===undefined&&i>=0)r.memo=reports[i].memo||'';
         if(i>=0&&!reports[i].manual)return Promise.reject(new Error('写真で送った日報は、手では直せません。写真を送り直してください。'));
         if(i>=0&&!d.overwrite)return delay({ok:true,status:'conflict',existing:copy(reports[i])});
         var nr=copy(r);nr.manual=true;var hs=Calc.jstStamp(Date.now()),hu=Calc.rankUpdate(i>=0?reports[i]:null,nr,hs,nr.date,true);nr.sentAt=hs;nr.rankIn=hu.inRank;nr.rank=hu.rank; // 平均に使う数字（締め切りまでの数字）を別に持つ
@@ -3370,13 +3411,19 @@ var Calc=(function(){
         // 写真の日報：保存するのは、読み取りの結果（番号で引く）だけ。画面から来た売上などは使わない
         var tk=tickets[d.ticket];
         if(!tk)return Promise.reject(Object.assign(new Error('読み取りの結果が古くなりました。もう一度写真を送ってください。'),{code:'ticket'}));
-        var rp=Calc.reportFromTicket(tk,d.apps),k=reports.findIndex(function(x){return x.date===rp.date});rp.crowd=d.crowd||'';
+        var rp=Calc.reportFromTicket(tk,d.apps),k=reports.findIndex(function(x){return x.date===rp.date});rp.crowd=d.crowd||'';rp.memo=d.memo!==undefined?d.memo:(k>=0?reports[k].memo||'':'');
         if(k>=0&&!d.overwrite)return delay({ok:true,status:'conflict',existing:copy(reports[k]),report:copy(rp)});
         var stamp=Calc.jstStamp(Date.now()),ru=Calc.rankUpdate(k>=0?reports[k]:null,rp,stamp,rp.date);
         rp.sentAt=stamp;rp.rankIn=ru.inRank;rp.rank=ru.rank; // 順位に使う数字は、日報とは別に持つ
         if(k>=0)reports[k]=rp;else{reports.push(rp);reports.sort(function(x,y){return x.date<y.date?-1:1})}
         delete tickets[d.ticket];
         return delay({ok:true,status:'ok',report:copy(rp)});
+      }
+      if(a==='saveMemo'){
+        var qm=reports.findIndex(function(x){return x.date===d.date});
+        if(qm<0)return Promise.reject(new Error('この日の日報がありません。'));
+        reports[qm].memo=String(d.memo||'').trim().slice(0,300);
+        return delay({ok:true,memo:reports[qm].memo});
       }
       if(a==='saveApps'){
         var q=reports.findIndex(function(x){return x.date===d.date});
