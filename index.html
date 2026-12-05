@@ -91,6 +91,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--bar);outline-of
 .chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .srword{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg)}
 .srword:focus{outline:2px solid var(--accent);outline-offset:1px}
+.srtw{display:flex;gap:6px;align-items:center}.srtw select{flex:1;padding:8px}
+.rrow .r4{font-size:13px;margin-top:4px;padding:3px 8px;background:var(--accent-soft);border-radius:6px;font-weight:700}
 .srsum{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
 #pp-meisai{margin-top:10px}
 #pp-meisai .chk{display:block;font-size:13px;margin-top:2px;font-weight:500}
@@ -797,10 +799,16 @@ img.thumb{cursor:zoom-in}
       <div class="srg"><div class="srl">街の人の多さ</div><div class="chips" id="sr-crowd"><button type="button" data-v="多い">多い</button><button type="button" data-v="普通">普通</button><button type="button" data-v="少ない">少ない</button></div></div>
       <!-- メモのキーワード（2026-12-05 本人）。空白で区切ると、全部の言葉が入っている日を出す -->
       <div class="srg"><label class="srl" for="sr-word" style="display:block">メモのキーワード</label><input type="search" id="sr-word" class="srword" maxlength="40" placeholder="例：梅田　雨" autocomplete="off" enterkeyhint="search"></div>
+      <!-- 時間帯の売上（2026-12-05 本人）。全乗車明細（この電話の中だけにある）で、その時間に乗せた運賃（税抜）を足し、時間の長さで割る -->
+      <div class="srg"><div class="srl">時間帯の売上</div>
+        <div class="srtw"><select id="sr-ts" class="srword" aria-label="時間帯の始まり"></select><span>〜</span><select id="sr-te" class="srword" aria-label="時間帯の終わり"></select></div>
+        <div class="srtw" style="margin-top:6px"><label for="sr-tmin" style="white-space:nowrap">1時間あたり</label><input type="text" id="sr-tmin" class="srword" inputmode="numeric" maxlength="7" placeholder="例 5,000" autocomplete="off"><span style="white-space:nowrap">円以上</span></div>
+        <p class="t" id="sr-terr" style="margin:4px 0 0;color:var(--bad);font-weight:700" hidden>終わりの時刻は、始まりより後にしてください。</p>
+        <p class="t" style="margin:4px 0 0">その時間に乗せたお客さんの運賃（税抜）を足して、時間の長さで割ります。金額を入れないと、その時間帯の売上を出すだけです。全乗車明細がこの電話にある日だけ探せます。</p></div>
       <p class="t" id="sr-hint" style="margin:6px 0 0">条件を押すか、メモのキーワードを入れると、当てはまる日を出します。組み合わせもできます（例：金曜で、25日〜月末で、メモに「雨」がある日）。</p>
     </div>
     <div id="sr-res" class="stack" hidden>
-      <div class="srsum"><div class="row"><div id="sr-count" style="font-weight:700"></div><button type="button" class="mini" id="sr-clear">条件を消す</button></div><div class="t" id="sr-avg"></div><div class="t" id="sr-diff"></div></div>
+      <div class="srsum"><div class="row"><div id="sr-count" style="font-weight:700"></div><button type="button" class="mini" id="sr-clear">条件を消す</button></div><div class="t" id="sr-avg"></div><div class="t" id="sr-tnote"></div><div class="t" id="sr-diff"></div></div>
       <div id="sr-rows" class="rlist"></div>
     </div>
     </div>
@@ -2027,7 +2035,7 @@ var Calc=(function(){
     var el=document.createElement(o.fn?'button':'div');
     el.className='rrow'+(o.off?' off':'')+(o.avg?' avg':'');
     if(o.fn){el.type='button';el.setAttribute('aria-label',o.label||'');el.addEventListener('click',o.fn)}
-    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+esc(o.sub||'')+'</div>'+(o.memo?'<div class="r3">メモ：'+esc(o.memo)+'</div>':'');
+    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+esc(o.sub||'')+'</div>'+(o.win?'<div class="r4">'+esc(o.win)+'</div>':'')+(o.memo?'<div class="r3">メモ：'+esc(o.memo)+'</div>':'');
     return el;
   }
   // メモの1行目（記録の一覧に出す。2026-12-05 本人）
@@ -2143,7 +2151,18 @@ var Calc=(function(){
   // 記録の日を開く（記録の表と、過去の日を探すの両方から使う）。backScroll は「戻る」で戻った時に見せる枠（2026-11-25 本人）
   function openDay(r,backScroll){RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
   // ===== 過去の日を探す =====
-  var SR={dow:[],per:[],crowd:[],word:''};
+  var SR={dow:[],per:[],crowd:[],word:'',ts:'',te:'',tmin:''};
+  // 時間帯：選べる時刻は「日付が切り替わる時刻」から1日分（例 6時〜翌6時）。値は 6〜30 の数（24以上は翌日）
+  function hLabel(h){return h===24?'24時':(h>24?'翌'+(h-24):h)+'時'}
+  function srTime(){var c=Calc.dayCutOf(S.me),a=SR.ts===''?null:+SR.ts,b=SR.te===''?null:+SR.te;if(a==null||b==null||b<=a)return null;var m=Number(String(SR.tmin).replace(/[^0-9]/g,''));return {a:a,b:b,c:c,min:m>0?m:0}}
+  // その日の時間帯の売上（税抜）と乗車の数。明細がこの電話に無い日は null
+  function winOf(r,tw){var rows=loadMeisai(r.date);if(!rows)return null;var s=0,n=0,any=false;
+    rows.forEach(function(x){if(!Calc.isRide(x))return;var m=/^(\d{1,2}):(\d{2})/.exec(String(x.board||''));if(!m)return;any=true;var h=+m[1],v=h*60+(+m[2]);if(h<tw.c)v+=1440;if(v>=tw.a*60&&v<tw.b*60){s+=(Number(x.fare)||0)/1.1;n++}});
+    if(!any)return null;var hr=s/(tw.b-tw.a);return {sales:s,rides:n,hour:hr}}
+  function fillTimeSel(){var c=Calc.dayCutOf(S.me),a=$('sr-ts'),b=$('sr-te'),o1='<option value="">選ばない</option>',o2=o1;
+    for(var h=c;h<c+24;h++)o1+='<option value="'+h+'">'+hLabel(h)+'</option>';
+    for(var k=c+1;k<=c+24;k++)o2+='<option value="'+k+'">'+hLabel(k)+'</option>';
+    if(a.getAttribute('data-c')!==String(c)){a.innerHTML=o1;b.innerHTML=o2;a.setAttribute('data-c',String(c));a.value=SR.ts;b.value=SR.te}}
   // 全角・半角、大文字・小文字の違いは同じに見る
   function srNorm(t){t=String(t||'');try{t=t.normalize('NFKC')}catch(e){}return t.toLowerCase()}
   function srWords(){return srNorm(SR.word).split(/\s+/).filter(Boolean)}
@@ -2154,6 +2173,9 @@ var Calc=(function(){
     if(SR.crowd.length&&SR.crowd.indexOf(r.crowd||'')<0)return false;
     var ws=srWords();if(ws.length){var m=srNorm(r.memo);if(!ws.every(function(w){return m.indexOf(w)>=0}))return false}
     return true;
+  }
+  // 時間帯の条件：明細の無い日は外して数える。金額が入っている時は、1時間あたりがそれ以上の日だけ
+  function srTimeMatch(r,tw,cnt){var w=winOf(r,tw);r._win=w;if(!w){cnt.none++;return false}return !tw.min||w.hour>=tw.min
   }
   // 結果の行のメモ：キーワードで探した時は、最初に当たった所の前後を出す（1行目に無い言葉でも見えるように）
   function srMemoLine(m){
@@ -2170,25 +2192,32 @@ var Calc=(function(){
     [['sr-dow','dow'],['sr-per','per'],['sr-per2','per'],['sr-crowd','crowd']].forEach(function(g){
       Array.prototype.forEach.call($(g[0]).children,function(b){b.setAttribute('aria-pressed',String(SR[g[1]].indexOf(b.getAttribute('data-v'))>=0))});
     });
-    var any=SR.dow.length||SR.per.length||SR.crowd.length||srWords().length;
+    fillTimeSel();var tw=srTime(),cnt={none:0};$('sr-terr').hidden=!(SR.ts!==''&&SR.te!==''&&!tw);
+    var any=SR.dow.length||SR.per.length||SR.crowd.length||srWords().length||tw;
     $('sr-res').hidden=!any;$('sr-hint').hidden=!!any;
     if(!any)return;
-    var all=S.reports.filter(function(r){return r.sales!=null}),hit=all.filter(srMatch).sort(function(a,b){return a.date<b.date?1:-1});
+    var all=S.reports.filter(function(r){return r.sales!=null}),hit=all.filter(srMatch).filter(function(r){return !tw||srTimeMatch(r,tw,cnt)}).sort(function(a,b){return a.date<b.date?1:-1});
     var labels=[];
     if(SR.dow.length)labels.push(SR.dow.map(function(v){return '日月火水木金土'[+v]}).join('・')+'曜');
     SR.per.forEach(function(p){labels.push({p1:'1〜10日',p2:'11〜20日',p3:'21日〜月末',p25:'25日〜月末'}[p])});
     if(SR.crowd.length)labels.push('人が'+SR.crowd.join('・'));
+    if(tw)labels.push(hLabel(tw.a)+'〜'+hLabel(tw.b)+(tw.min?'・1時間あたり'+yen(tw.min)+'以上':''));
     if(srWords().length)labels.push('メモに「'+SR.word.trim().split(/\s+/).join('」「')+'」');
     $('sr-count').textContent=hit.length?hit.length+'日 見つかりました（'+labels.join('・')+'）':'当てはまる日がありません（'+labels.join('・')+'）';
     var h=hourOf(hit),ha=hourOf(all),avgS=hit.length?hit.reduce(function(a,r){return a+r.sales},0)/hit.length:null;
     $('sr-avg').textContent=hit.length?'平均：売上 '+yen(avgS)+(h!=null?'・時間あたり '+yen(h):''):'';
+    if(tw&&hit.length){var ts=0;hit.forEach(function(r){ts+=r._win.sales});$('sr-avg').textContent+='・この時間帯 1時間あたり '+yen(ts/hit.length/(tw.b-tw.a))}
+    $('sr-tnote').textContent=tw&&cnt.none?'全乗車明細がこの電話に無いので探せなかった日：'+cnt.none+'日':'';
     var df=$('sr-diff');df.textContent='';df.style.color='';
-    if(h!=null&&ha!=null&&hit.length<all.length){var d=Math.round(h-ha),pc=Math.round((h-ha)/ha*100);df.textContent='全部の日の平均より、時間あたり '+(d>=0?'+':'−')+yen(Math.abs(d))+'（'+(pc>=0?'+':'−')+Math.abs(pc)+'%）';df.style.color=d>=0?'var(--good)':'var(--bad)'}
+    if(tw){ // 時間帯で探した時は、同じ時間帯どうしで比べる（明細のある全部の日のこの時間帯の平均と）
+      var ws=0,wn=0;all.forEach(function(r){var w=winOf(r,tw);if(w){ws+=w.sales;wn++}});
+      if(hit.length&&wn&&hit.length<wn){var hs=0;hit.forEach(function(r){hs+=r._win.sales});var hw=hs/hit.length/(tw.b-tw.a),aw=ws/wn/(tw.b-tw.a),d2=Math.round(hw-aw),p2=Math.round((hw-aw)/aw*100);df.textContent='明細のある全部の日の、この時間帯の平均より、1時間あたり '+(d2>=0?'+':'−')+yen(Math.abs(d2))+'（'+(p2>=0?'+':'−')+Math.abs(p2)+'%）';df.style.color=d2>=0?'var(--good)':'var(--bad)'}
+    }else if(h!=null&&ha!=null&&hit.length<all.length){var d=Math.round(h-ha),pc=Math.round((h-ha)/ha*100);df.textContent='全部の日の平均より、時間あたり '+(d>=0?'+':'−')+yen(Math.abs(d))+'（'+(pc>=0?'+':'−')+Math.abs(pc)+'%）';df.style.color=d>=0?'var(--good)':'var(--bad)'}
     var tb=$('sr-rows');tb.replaceChildren();
     hit.slice(0,200).forEach(function(r){
       // 押すとその日の画面へ。「戻る」で、この探す枠に戻る（2026-11-25 本人）
       var sa=[];if(r.rides!=null)sa.push(r.rides+'回');if(r.minutes)sa.push('1時間 '+yenC(r.sales/(r.minutes/60)));if(r.crowd)sa.push('人：'+r.crowd);
-      tb.appendChild(bigRow({head:dlabel2(r.date),cls:rcCls(r.date),big:yenC(r.sales),sub:sa.join('・'),memo:srMemoLine(r.memo),label:dlabel2(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
+      tb.appendChild(bigRow({head:dlabel2(r.date),cls:rcCls(r.date),big:yenC(r.sales),sub:sa.join('・'),win:tw&&r._win?hLabel(tw.a)+'〜'+hLabel(tw.b)+'：'+yenC(r._win.sales)+'（1時間 '+yenC(r._win.hour)+'・'+r._win.rides+'回）':'',memo:srMemoLine(r.memo),label:dlabel2(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
     });
   }
   function setupSearch(){
@@ -2196,7 +2225,10 @@ var Calc=(function(){
       Array.prototype.forEach.call($(g[0]).children,function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-v'),a=SR[g[1]],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);renderSearch()})});
     });
     $('sr-word').addEventListener('input',function(){SR.word=this.value;renderSearch()});
-    $('sr-clear').addEventListener('click',function(){SR={dow:[],per:[],crowd:[],word:''};$('sr-word').value='';renderSearch()});
+    $('sr-ts').addEventListener('change',function(){SR.ts=this.value;renderSearch()});
+    $('sr-te').addEventListener('change',function(){SR.te=this.value;renderSearch()});
+    $('sr-tmin').addEventListener('input',function(){SR.tmin=this.value;renderSearch()});
+    $('sr-clear').addEventListener('click',function(){SR={dow:[],per:[],crowd:[],word:'',ts:'',te:'',tmin:''};$('sr-word').value='';$('sr-ts').value='';$('sr-te').value='';$('sr-tmin').value='';renderSearch()});
   }
   function setupRecords(){
     setupSearch();
@@ -3359,6 +3391,8 @@ var Calc=(function(){
         reports.push(rep);
       }
       reports.sort(function(a,b){return a.date<b.date?-1:1});
+      // 見本：3日に2日くらいは、この電話に全乗車明細が残っていることにする（時間帯の売上を探す試し用。2026-12-05）
+      reports.forEach(function(r,i){if(i%3===2)return;try{if(!localStorage.getItem('nippo_meisai_'+r.date))localStorage.setItem('nippo_meisai_'+r.date,JSON.stringify({v:1,savedAt:Date.now(),rows:demoRows(24,Math.round(r.sales*1.1)).map(function(x,k){if(x.kind==='乗車')x.fare=Math.round(x.fare*(0.6+((k*7+i*13)%9)/10));return x})}))}catch(e){}});
     })();
     // ほかの人：昼勤5人・夜勤3人・隔日勤務3人。やはり昨日から100日ぶん。休みの日・ロングが空の日がある
     var others=[['昼勤','タク太郎','大阪府'],['昼勤','なにわ号','大阪府'],['昼勤','しんちゃん','京都府'],['昼勤','ベテランK','兵庫県'],['昼勤','まーくん','大阪府'],['夜勤','ナイト山','東京都'],['夜勤','ふくちゃん','大阪府'],['夜勤','月夜のヒロ','京都府'],['隔日勤務','ぎんちゃん','大阪府'],['隔日勤務','ひとし','京都府'],['隔日勤務','ミドリ','大阪府'],
