@@ -111,6 +111,24 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--bar);outline-of
 .msg.err{color:var(--bad)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid2 .wide{grid-column:span 2}
+/* 給料の計算（段階の歩合・手数料・手当。2026-12-05 本人） */
+.trow,.prow{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:14px}
+.trow input,.prow input{min-width:0;padding:8px 8px}
+.trow .tf{flex:1}.trow .tp{width:58px;flex:none}.trow .tf0{flex:1;padding:8px 8px;font-weight:700}
+.tr2 .tt{font-size:12px;color:var(--muted);margin:-2px 0 4px 2px}
+.prow .pn,.prow .en{flex:1}.prow .pp{width:58px;flex:none}.prow .kn{width:70px;flex:none}.prow .ky,.prow .ey{flex:1}
+.tx{flex:none;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:16px;cursor:pointer}
+.tx0{flex:none;width:32px}
+.albox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.albox .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.paysec{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.paybox{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.paybox table{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+.paybox td:first-child{overflow-wrap:anywhere}.paybox td:last-child{width:112px}
+.paybox td{padding:3px 0;vertical-align:top}.paybox td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:8px}
+.paybox tr.sub td{border-top:1px solid var(--line);padding-top:5px}
+.paybox tr.tot td{border-top:2px solid var(--line);padding-top:6px;font-size:15.5px}
+.paybox .nt{font-size:12px;color:var(--muted);font-weight:500}
 .rv{font-size:22px;font-weight:700;line-height:1.3;text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);white-space:nowrap;overflow:hidden}
 .withmic{display:flex;gap:6px}
 #mic{flex:0 0 44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);cursor:pointer;padding:0;width:44px;height:44px;align-self:center}
@@ -601,8 +619,20 @@ img.thumb{cursor:zoom-in}
     <!-- 売上の計算 -->
     <div class="card sp" data-p="calc">
       <div class="cw" style="order:1" id="su-rate-wrap">
-      <label class="f" for="su-rate" style="margin-top:0">歩合の割合（売上 × この数字）</label>
+      <label class="f" style="margin-top:0">歩合</label>
+      <div class="seg" id="su-tseg" role="tablist" aria-label="歩合のかけ方" style="margin:0 0 4px"><button type="button" role="tab" data-t="flat" aria-selected="true">一律</button><button type="button" role="tab" data-t="tier" aria-selected="false">段階で分ける</button></div>
+      <div id="su-flat">
+      <label class="f" for="su-rate">歩合の割合（売上 × この数字）</label>
       <input type="text" id="su-rate" inputmode="decimal" autocomplete="off">
+      </div>
+      <div id="su-tier" hidden>
+      <p class="t" style="margin:6px 0 2px">1か月の税抜売上（決済の手数料を引いた後）で分けます。段の終わりは、次の段の始まりと同じになります。</p>
+      <div id="su-tier-rows"></div>
+      <button type="button" class="mini" id="su-tier-add" style="margin-top:4px">＋ 段階を足す</button>
+      <label class="f">割合のかけ方</label>
+      <label class="chk"><input type="radio" name="su-thow" id="su-thow-over" checked><span>超えた分だけ、その段の割合<small>例：40万円までは55%、超えた分は60%</small></span></label>
+      <label class="chk"><input type="radio" name="su-thow" id="su-thow-all"><span>売上の全部に、届いた段の割合<small>例：50万円なら、50万円全部に60%</small></span></label>
+      </div>
       </div>
       <div class="cw" style="order:2">
       <label class="f" for="su-hours">1日の乗務時間（時間）</label>
@@ -633,6 +663,43 @@ img.thumb{cursor:zoom-in}
       <label class="f" for="su-cut">日付が切り替わる時刻</label>
       <select id="su-cut"></select>
       <p class="t" style="margin:6px 0 0">この時刻より前に出庫した日報は、前の日の日報にします（夜勤・隔日勤務の人向け）。今までに送った日報の日付は、変わりません。</p>
+      </div>
+    </div>
+
+    <!-- 決済の手数料・手当（2026-12-05 本人） -->
+    <div class="card sp" data-p="pay">
+      <div class="f-like" style="margin-top:0;font-weight:700">決済の手数料</div>
+      <label class="chk"><input type="checkbox" id="su-fee-on"><span>歩合から決済の手数料を引く<small>会社がカードやアプリ決済の手数料を引いてから歩合をかける時にチェックします</small></span></label>
+      <div id="su-fee-box" hidden>
+        <label class="f" for="su-fee-app">アプリ決済の手数料（%）</label>
+        <input type="text" id="su-fee-app" inputmode="decimal" autocomplete="off" placeholder="例 5">
+        <p class="t" style="margin:4px 0 0">ホームの配車ボタン（GO・Uber・DiDi・その他アプリ）で記録した乗車の金額にかけます。</p>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="su-rec-on"><span>支払い方法を毎日記録する<small>チェックすると、ホームの配車ボタンの下に、ここで入れた支払い方法のボタンが出ます（4つまで）</small></span></label>
+        <div id="su-rec-box" hidden>
+          <div class="prow t" style="margin-bottom:0"><span style="flex:1">支払い方法の名前</span><span style="width:78px">手数料</span></div>
+          <div id="su-rec-rows"></div>
+          <p class="t" style="margin:4px 0 0">ボタンを押した時刻の前後3分以内に降りた乗車の金額を、全乗車明細から取って数えます。</p>
+        </div>
+      </div>
+      <div class="paysec" id="su-al-sec">
+        <div class="f-like" style="font-weight:700">手当</div>
+        <label class="chk"><input type="checkbox" id="su-al-on"><span>手当を給料の見込みに入れる</span></label>
+        <div id="su-al-box" hidden>
+          <div class="albox" id="su-kk"><div class="hd"><span>皆勤手当</span><button type="button" class="tx" data-del="kk" aria-label="皆勤手当を消す">×</button></div>
+            <div class="prow"><span>月の出勤日数が</span><input type="text" id="su-kk-days" class="kn" inputmode="numeric" autocomplete="off" placeholder="例 13"><span>日以上で</span></div>
+            <div class="prow"><input type="text" id="su-kk-yen" class="ky" inputmode="numeric" autocomplete="off" placeholder="例 10,000"><span>円</span></div></div>
+          <div class="albox" id="su-mj"><div class="hd"><span>無事故手当</span><button type="button" class="tx" data-del="mj" aria-label="無事故手当を消す">×</button></div>
+            <div class="prow"><span>毎月</span><input type="text" id="su-mj-yen" class="ky" inputmode="numeric" autocomplete="off" placeholder="例 5,000"><span>円</span></div>
+            <p class="t" style="margin:0">事故があった月は、ホームの「今月」で外せます。</p></div>
+          <div class="albox" id="su-ks"><div class="hd"><span>乗車回数手当</span><button type="button" class="tx" data-del="ks" aria-label="乗車回数手当を消す">×</button></div>
+            <div id="su-ks-rows"></div>
+            <button type="button" class="mini" id="su-ks-add">＋ 段を足す</button>
+            <p class="t" style="margin:4px 0 0">上の段に届いたら、上の段の金額だけがつきます。</p></div>
+          <div id="su-ex-rows"></div>
+          <div id="su-al-back"></div>
+          <button type="button" class="mini" id="su-ex-add" style="margin-top:6px">＋ 手当を足す</button>
+          <p class="t" style="margin:4px 0 0">足した手当は、名前と毎月の金額を入れます。出勤日数と乗車回数は、送った日報から数えます。</p>
+        </div>
       </div>
     </div>
 
@@ -694,6 +761,10 @@ img.thumb{cursor:zoom-in}
         <div id="td-haisha" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
           <p class="t" style="margin:0 0 8px;font-weight:700;color:var(--fg)">アプリで配車を受け乗車したら押す</p>
           <div class="grid2" id="hs-btns"><button type="button" class="btn sub hbtn" data-app="go">GO</button><button type="button" class="btn sub hbtn" data-app="uber">Uber</button><button type="button" class="btn sub hbtn" data-app="didi">DiDi</button><button type="button" class="btn sub hbtn" data-app="other">その他アプリ</button></div>
+          <div id="hs-pay" hidden style="margin-top:14px">
+            <p class="t" style="margin:0 0 8px;font-weight:700;color:var(--fg)">現金以外で支払われたら決済時に押す</p>
+            <div id="hs-pbtns" style="display:grid;gap:12px"></div>
+          </div>
           <p class="msg" id="hs-msg" role="status" hidden style="margin:8px 0 0"><span id="hs-msgt"></span> <button type="button" class="mini" id="hs-undo" hidden>取り消す</button></p>
           <p class="t" id="hs-sum" style="margin:8px 0 0"></p>
         </div>
@@ -746,6 +817,7 @@ img.thumb{cursor:zoom-in}
         <div><span class="k">1日平均</span><span class="v num" id="ms-avg">—</span></div>
         <div><span class="k">時間平均単価</span><span class="v num" id="ms-hour">—</span></div>
       </div>
+      <div class="paybox" id="ms-paybox" hidden></div>
       <div id="mo-more" hidden>
         <div class="kv">
           <div><span class="k" id="ms-13-k">1日の乗務時間あたり</span><span class="v num" id="ms-13">—</span></div>
@@ -876,6 +948,7 @@ img.thumb{cursor:zoom-in}
       <div class="card" style="padding-top:4px;padding-bottom:4px">
         <button type="button" class="linkrow" id="my-set-self"><span>自分のこと<small>働き方・都道府県・勤務・ニックネーム</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-calc"><span>売上の計算<small>歩合・締め日・乗務時間・目標の出し方</small></span><span>›</span></button>
+        <button type="button" class="linkrow" id="my-set-pay"><span>決済の手数料・手当<small>給料の見込みに入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-apps"><span>アプリ別の売上<small>Uber・GO・DiDi を分けて入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-skin"><span>見た目を変える<small>色の着せ替え</small></span><span>›</span></button>
       </div>
@@ -1059,6 +1132,10 @@ img.thumb{cursor:zoom-in}
           <div id="rp-apps" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
             <div class="row"><span><b>アプリ別の売上・件数</b><span class="t" style="display:block">入れなくてもかまいません。各アプリの売上の画面を見て入れてください。</span></span><button type="button" class="mini" id="rp-appopen">入れる</button></div>
             <div id="rp-appgrid" style="margin-top:8px" hidden></div>
+          </div>
+          <div id="rp-pays" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+            <b>現金以外で支払われた金額（税込）</b><span class="t" style="display:block">決済の手数料の計算に使います。全乗車明細が無い日に入れてください。空でもかまいません。</span>
+            <div id="rp-paygrid" style="margin-top:8px"></div>
           </div>
         </div>
         <p class="msg" id="rp-msg" role="status"></p>
@@ -1630,13 +1707,26 @@ var Calc=(function(){
     });
     return {rows:out,used:used,taps:ts.length};
   }
+  // 支払いのボタン（カード・QRなど）と明細の合わせ方（2026-12-05 本人）：押した時刻の前後3分以内に「降車」の時刻がある乗車のうち、一番近い物。1つの乗車には1回だけ。
+  // 前後3分に乗車が無い押した記録は、回数だけ数える（miss）
+  function matchPays(rows,taps,date,cut){
+    var rides=[],t={};
+    (rows||[]).forEach(function(x){if(!isRide(x))return;var a=toMin(x.alight,cut);if(a!=null)rides.push({x:x,a:a,used:false})});
+    (taps||[]).filter(function(p){return p&&typeof p.t==='number'&&p.m}).sort(function(a,b){return a.t-b.t}).forEach(function(p){
+      var j=jstNow(p.t),m=j.min+(j.iso>date?1440:0),best=null;
+      rides.forEach(function(r){var d=Math.abs(r.a-m);if(!r.used&&d<=3&&(!best||d<best.d))best={r:r,d:d}});
+      var o=t[p.m]||(t[p.m]={n:0,yen:0,miss:0});o.n++;
+      if(best){best.r.used=true;o.yen+=Number(best.r.x.fare)||0}else o.miss++;
+    });
+    return t;
+  }
   // 乗車の行をアプリごとに足す（金額は明細の税込の金額）。app の無い行は none
   function tallyApps(rows){
     var t={go:{n:0,yen:0},uber:{n:0,yen:0},didi:{n:0,yen:0},other:{n:0,yen:0},none:{n:0,yen:0}};
     (rows||[]).forEach(function(x){if(!isRide(x))return;var k=t[x.app]?x.app:'none';t[k].n++;t[k].yen+=Number(x.fare)||0});
     return t;
   }
-  return {AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
+  return {AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -1779,7 +1869,7 @@ var Calc=(function(){
       else if(v==='rank'||v==='compare'){title='みんなと比べる';subt=t.label}
       else if(v==='my'||v==='fb')title='マイページ';
       else if(v==='meisai'){title='全乗車明細';subt=RP.mxDate?dlabel(RP.mxDate):''}
-      else if(v==='setup'){title=S.firstTime?'はじめの設定':{self:'自分のこと',calc:'売上の計算',apps:'アプリ別の売上',skin:'見た目を変える'}[S.setMode.panel];subt=S.firstTime?'あとで直せます':'設定'}
+      else if(v==='setup'){title=S.firstTime?'はじめの設定':{self:'自分のこと',calc:'売上の計算',pay:'決済の手数料・手当',apps:'アプリ別の売上',skin:'見た目を変える'}[S.setMode.panel];subt=S.firstTime?'あとで直せます':'設定'}
       else if(v==='report'){
         var st=RP.stage;
         if(st==='photo')title=RP.mode==='apps'&&RP.date?dlabel(RP.date)+'の日報':'数字を確かめる';
@@ -1862,7 +1952,7 @@ var Calc=(function(){
     },500);
   }
   function setupToday(){
-    setupHaisha();
+    setupHaisha();setupPay();
     $('td-goalfold').addEventListener('click',function(){S.tdGoalOpen=!S.tdGoalOpen;renderToday();if(S.tdGoalOpen&&!$('td-goalbox').hidden)$('td-goal').focus()});
     $('td-reopen').addEventListener('click',function(){S.tdOpen=true;renderToday()});
     $('td-todo-btn').addEventListener('click',function(){var r=todayReport();if(r)openDay(r,'');else openReport()});
@@ -1981,6 +2071,7 @@ var Calc=(function(){
     if(at){$('ms-ap-uber').textContent=yen(at.uber);$('ms-ap-go').textContent=yen(at.go);$('ms-ap-didi').textContent=yen(at.didi);$('ms-ap-other').textContent=yen(at.other);[['uber','nUber'],['go','nGo'],['didi','nDidi'],['other','nOther']].forEach(function(p){var c=$('ms-ac-'+p[0]);c.hidden=!at.hasCount;c.textContent=at[p[1]]+'件'})}
     $('ms-pay-k').textContent='歩合（'+me.rate+'掛け）';
     $('ms-pay').textContent=yen(s.pay);
+    renderPay(me,s,t); // 段階の歩合・決済の手数料・手当（使う人だけ。2026-12-05 本人）
     $('ms-avg').textContent=s.avgDay!=null?yen(s.avgDay):'—';
     $('ms-hour').textContent=s.hourAvg!=null?yen(s.hourAvg):'—';
     // 設定の「1日の乗務時間」で乗った時の目安売上（時間平均単価 × 1日の乗務時間。2026-11-20 本人）
@@ -2695,6 +2786,7 @@ var Calc=(function(){
   function applyKind(){
     var kojin=$('su-kojin').checked;
     $('su-contract-wrap').hidden=kojin;$('su-rate-wrap').hidden=kojin; // 個人タクシーは、雇用形態と歩合の割合を使わない（2026-11-24 本人）
+    $('su-al-sec').hidden=kojin; // 個人タクシーは手当も使わない。決済の手数料だけ（2026-12-05）
   }
   function applyType(){
     var hand=$('su-hand').checked;
@@ -2737,12 +2829,13 @@ var Calc=(function(){
     $('su-rate').value=m.rate;$('su-hours').value=m.dayHours;$('su-close').value=m.closeDay;
     $('su-mode-days').checked=m.mode!=='hours';$('su-mode-hours').checked=m.mode==='hours';
     $('su-plan').value=termDoc(curTerm().id).planDays;$('su-limit').value=m.limitHours;$('su-week').value=String(m.weekStart==null?3:m.weekStart);$('su-cut').value=String(Calc.dayCutOf(m));$('su-apps').checked=!!m.appSales;
+    fillPay(m);
     setMsg($('su-msg'),'');clearFieldErr();
     applySetupView();
   }
   // はじめの設定は2枚（自分のこと→売上の計算）。あとからの設定は4つ（自分のこと・売上の計算・アプリ別の売上・見た目を変える）。同じ欄を場面に合わせて見せ分ける（2026-12-01 本人）
   function applySetupView(){
-    var ft=S.firstTime,m=S.setMode,panel=m.panel,page=m.page,vis={self:false,calc:false,apps:false,skin:false};
+    var ft=S.firstTime,m=S.setMode,panel=m.panel,page=m.page,vis={self:false,calc:false,pay:false,apps:false,skin:false};
     if(ft){vis.self=page===1;vis.calc=page===2;if(page===2&&S.suMore){vis.apps=true;vis.skin=true}}
     else vis[panel]=true;
     [].forEach.call(document.querySelectorAll('#v-setup .sp'),function(c){c.hidden=!vis[c.dataset.p]});
@@ -2829,7 +2922,8 @@ var Calc=(function(){
       if(close==null||isNaN(close)||close<1||close>31||Math.floor(close)!==close)return err('締め日は、1〜31の整数で入れてください（例 15）。','su-close');
       if(plan==null||isNaN(plan)||plan<0||plan>31||Math.floor(plan)!==plan)return err('今月の出勤予定日数は、0〜31の整数で入れてください。','su-plan');
       if(limit==null||isNaN(limit)||limit<1||limit>744)return err('月の乗務時間の上限は、1〜744の数字で入れてください（例 288）。','su-limit');
-      var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),dayCut:Number($('su-cut').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,configured:true};
+      var pc=payCollect(kojin);if(pc.err)return err(pc.err,pc.id);
+      var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),dayCut:Number($('su-cut').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,configured:true};me.pay=pc.pay;
       setMsg($('su-msg'),'保存しています');$('su-go').disabled=true;
       api('saveSettings',{settings:me}).then(function(){
         Object.assign(S.me,me);
@@ -2955,6 +3049,208 @@ var Calc=(function(){
     show('meisai');
   }
   function saveMeisai(date,rows){try{localStorage.setItem('nippo_meisai_'+date,JSON.stringify({v:1,savedAt:Date.now(),rows:rows}))}catch(e){}}
+  // ===== 給料の計算（段階の歩合・決済の手数料・手当。2026-12-05 本人） =====
+  // 設定は裏の乗務員シートに1つ（pay）。支払いのボタンの記録と、明細の無い日に手で入れた金額は、電話の中だけ
+  function payOf(m){
+    var p=(m&&m.pay)||{},t=p.tier||{},f=p.fee||{},a=p.allow||{},arr=function(v){return Array.isArray(v)?v:[]};
+    return {tier:{on:!!t.on,how:t.how==='all'?'all':'over',rows:arr(t.rows)},
+      fee:{on:!!f.on,app:Number(f.app)||0,rec:!!f.rec,methods:arr(f.methods)},
+      allow:{on:!!a.on,kaikin:a.kaikin||{on:true,days:0,yen:0},mujiko:a.mujiko||{on:true,yen:0},kaisu:a.kaisu||{on:true,rows:[]},extra:arr(a.extra)}};
+  }
+  function fmtIn(v){return v==null||v===''||v===0?'':Number(v).toLocaleString('ja-JP')}
+  var PAYNAMES=['カード','QR決済','チケット','交通系IC'];
+  // 段階の歩合の行
+  function tierRowHtml(r,i){
+    return '<div class="tr2"><div class="trow">'+(i===0?'<span class="tf0 num">0</span>':'<input class="tf" type="text" inputmode="numeric" autocomplete="off" aria-label="'+(i+1)+'段目の始まりの金額" placeholder="例 400,000" value="'+esc(fmtIn(r.from))+'">')
+      +'<span>円から</span><input class="tp" type="text" inputmode="decimal" autocomplete="off" aria-label="'+(i+1)+'段目の割合" placeholder="例 60" value="'+esc(r.pct==null?'':String(r.pct))+'"><span>%</span>'
+      +(i===0?'<span class="tx0"></span>':'<button type="button" class="tx" aria-label="この段を消す">×</button>')+'</div><div class="tt"></div></div>';
+  }
+  function tierRead(){return [].map.call($('su-tier-rows').children,function(d,i){var f=d.querySelector('.tf');return {from:i===0?0:toNum(f.value),pct:toNum(d.querySelector('.tp').value)}})}
+  function tierLabels(){var rs=$('su-tier-rows').children,v=tierRead();[].forEach.call(rs,function(d,i){var nx=v[i+1];d.querySelector('.tt').textContent=i===rs.length-1?'（これより上）':(nx&&nx.from!=null&&!isNaN(nx.from)?'（'+Number(nx.from).toLocaleString('ja-JP')+'円まで）':'')})}
+  function tierRender(rows){$('su-tier-rows').innerHTML=rows.map(tierRowHtml).join('');tierLabels()}
+  function tierOn(){return $('su-tseg').querySelector('[data-t="tier"]').getAttribute('aria-selected')==='true'}
+  function tierSeg(on){[].forEach.call($('su-tseg').children,function(b){b.setAttribute('aria-selected',String((b.getAttribute('data-t')==='tier')===on))});$('su-flat').hidden=on;$('su-tier').hidden=!on;if(on&&!$('su-tier-rows').children.length)tierRender([{from:0,pct:null},{from:null,pct:null}])}
+  // 決済の手数料
+  function recRender(ms){$('su-rec-rows').innerHTML=[0,1,2,3].map(function(i){var m=ms[i]||{};return '<div class="prow"><input class="pn" type="text" maxlength="12" autocomplete="off" aria-label="'+(i+1)+'つ目の支払い方法の名前" placeholder="例 '+PAYNAMES[i]+'" value="'+esc(m.name||'')+'"><input class="pp" type="text" inputmode="decimal" autocomplete="off" aria-label="'+(i+1)+'つ目の手数料" placeholder="例 5" value="'+esc(m.pct==null?'':String(m.pct))+'"><span>%</span></div>'}).join('')}
+  function feeShow(){$('su-fee-box').hidden=!$('su-fee-on').checked;$('su-rec-box').hidden=!$('su-rec-on').checked}
+  // 手当
+  function ksRowHtml(r){return '<div class="ksr"><div class="prow"><span>月</span><input class="kn" type="text" inputmode="numeric" autocomplete="off" aria-label="乗車回数" placeholder="例 250" value="'+esc(fmtIn(r.n))+'"><span style="flex:1">回以上で</span><button type="button" class="tx" aria-label="この段を消す">×</button></div><div class="prow"><input class="ky" type="text" inputmode="numeric" autocomplete="off" aria-label="手当の金額" placeholder="例 5,000" value="'+esc(fmtIn(r.yen))+'"><span>円</span><span class="tx0"></span></div></div>'}
+  function exRowHtml(x){return '<div class="albox"><div class="prow" style="margin:0"><input class="en" type="text" maxlength="12" autocomplete="off" aria-label="手当の名前" placeholder="手当の名前" value="'+esc(x.name||'')+'"><button type="button" class="tx" aria-label="この手当を消す">×</button></div><div class="prow"><span>毎月</span><input class="ey" type="text" inputmode="numeric" autocomplete="off" aria-label="毎月の金額" placeholder="例 3,000" value="'+esc(fmtIn(x.yen))+'"><span>円</span></div></div>'}
+  var ALFIX=[['kk','皆勤手当'],['mj','無事故手当'],['ks','乗車回数手当']];
+  function alShow(){
+    $('su-al-box').hidden=!$('su-al-on').checked;
+    $('su-al-back').innerHTML=ALFIX.filter(function(x){return $('su-'+x[0]).hidden}).map(function(x){return '<button type="button" class="mini" data-back="'+x[0]+'" style="margin:6px 6px 0 0">＋ '+x[1]+'</button>'}).join('');
+  }
+  function fillPay(m){
+    var c=payOf(m);
+    $('su-thow-all').checked=c.tier.how==='all';$('su-thow-over').checked=c.tier.how!=='all';
+    tierRender(c.tier.rows.length?c.tier.rows:[]);tierSeg(c.tier.on);
+    $('su-fee-on').checked=c.fee.on;$('su-fee-app').value=c.fee.app?String(c.fee.app):'';$('su-rec-on').checked=c.fee.rec;recRender(c.fee.methods);feeShow();
+    var a=c.allow;$('su-al-on').checked=a.on;
+    $('su-kk').hidden=a.kaikin.on===false;$('su-kk-days').value=fmtIn(a.kaikin.days);$('su-kk-yen').value=fmtIn(a.kaikin.yen);
+    $('su-mj').hidden=a.mujiko.on===false;$('su-mj-yen').value=fmtIn(a.mujiko.yen);
+    $('su-ks').hidden=a.kaisu.on===false;$('su-ks-rows').innerHTML=(a.kaisu.rows&&a.kaisu.rows.length?a.kaisu.rows:[{}]).map(ksRowHtml).join('');
+    $('su-ex-rows').innerHTML=a.extra.map(exRowHtml).join('');
+    alShow();
+  }
+  // 画面の欄から設定を作る。おかしい所は {err,id}
+  function payCollect(kojin){
+    var bad=function(v,lo,hi){return v==null||isNaN(v)||v<lo||v>hi};
+    var tier={on:!kojin&&tierOn(),how:$('su-thow-all').checked?'all':'over',rows:[]};
+    if(tier.on){
+      var v=tierRead().filter(function(r,i){return i===0||r.from!=null||r.pct!=null});
+      for(var i=0;i<v.length;i++){var r=v[i];
+        if(i>0&&bad(r.from,1,100000000))return {err:(i+1)+'段目の始まりの金額を、数字で入れてください（例 400,000）。',id:'su-tier-rows'};
+        if(i>0&&r.from<=v[i-1].from)return {err:(i+1)+'段目の金額は、上の段より大きくしてください。',id:'su-tier-rows'};
+        if(bad(r.pct,0,100))return {err:(i+1)+'段目の割合を、0〜100の数字で入れてください（例 60）。',id:'su-tier-rows'}}
+      tier.rows=v;
+    }
+    var fee={on:$('su-fee-on').checked,app:0,rec:false,methods:[]};
+    if(fee.on){
+      var ap=toNum($('su-fee-app').value);if(ap!=null&&bad(ap,0,100))return {err:'アプリ決済の手数料は、0〜100の数字で入れてください（例 5）。',id:'su-fee-app'};fee.app=ap||0;
+      fee.rec=$('su-rec-on').checked;
+      if(fee.rec){
+        var seen={};
+        [].forEach.call($('su-rec-rows').children,function(d){var n=d.querySelector('.pn').value.trim(),q=toNum(d.querySelector('.pp').value);if(n||q!=null)fee.methods.push({name:n,pct:q})});
+        if(!fee.methods.length)return {err:'記録する支払い方法を1つ以上入れてください（例 カード）。',id:'su-rec-rows'};
+        for(var j=0;j<fee.methods.length;j++){var m=fee.methods[j];
+          if(!m.name)return {err:'支払い方法の名前を入れてください（例 カード）。',id:'su-rec-rows'};
+          if(seen[m.name])return {err:'同じ名前の支払い方法が2つあります（'+m.name+'）。',id:'su-rec-rows'};seen[m.name]=1;
+          if(bad(m.pct,0,100))return {err:m.name+' の手数料を、0〜100の数字で入れてください（無い時は 0）。',id:'su-rec-rows'}}
+      }
+    }
+    var al={on:!kojin&&$('su-al-on').checked,kaikin:{on:!$('su-kk').hidden,days:0,yen:0},mujiko:{on:!$('su-mj').hidden,yen:0},kaisu:{on:!$('su-ks').hidden,rows:[]},extra:[]};
+    if(al.on){
+      if(al.kaikin.on){var kd=toNum($('su-kk-days').value),ky=toNum($('su-kk-yen').value);
+        if(bad(kd,1,31))return {err:'皆勤手当の出勤日数を、1〜31の数字で入れてください（使わない時は×で消す）。',id:'su-kk-days'};
+        if(bad(ky,1,10000000))return {err:'皆勤手当の金額を入れてください。',id:'su-kk-yen'};al.kaikin.days=kd;al.kaikin.yen=ky}
+      if(al.mujiko.on){var my=toNum($('su-mj-yen').value);if(bad(my,1,10000000))return {err:'無事故手当の金額を入れてください（使わない時は×で消す）。',id:'su-mj-yen'};al.mujiko.yen=my}
+      if(al.kaisu.on){
+        [].forEach.call($('su-ks-rows').children,function(d){var n=toNum(d.querySelector('.kn').value),y=toNum(d.querySelector('.ky').value);if(n!=null||y!=null)al.kaisu.rows.push({n:n,yen:y})});
+        if(!al.kaisu.rows.length)return {err:'乗車回数手当の回数と金額を入れてください（使わない時は×で消す）。',id:'su-ks-rows'};
+        for(var k=0;k<al.kaisu.rows.length;k++){var q2=al.kaisu.rows[k];if(bad(q2.n,1,100000)||bad(q2.yen,1,10000000))return {err:'乗車回数手当の、回数と金額を数字で入れてください。',id:'su-ks-rows'}}
+      }
+      var exErr=null;
+      [].forEach.call($('su-ex-rows').children,function(d){var n=d.querySelector('.en').value.trim(),y=toNum(d.querySelector('.ey').value);if(!n&&y==null)return;if(!n||bad(y,1,10000000)){exErr=exErr||'足した手当の、名前と毎月の金額を入れてください。';return}al.extra.push({name:n,yen:y})});
+      if(exErr)return {err:exErr,id:'su-ex-rows'};
+    }
+    return {pay:{tier:tier,fee:fee,allow:al}};
+  }
+  function setupPay(){
+    [].forEach.call($('su-tseg').children,function(b){b.addEventListener('click',function(){tierSeg(b.getAttribute('data-t')==='tier')})});
+    $('su-tier-add').addEventListener('click',function(){var v=tierRead();v.push({from:null,pct:null});tierRender(v);var l=$('su-tier-rows').lastChild.querySelector('.tf');if(l)l.focus()});
+    $('su-tier-rows').addEventListener('input',tierLabels);
+    $('su-tier-rows').addEventListener('focusout',function(e){var t=e.target;if(t.classList&&t.classList.contains('tf')){var v=toNum(t.value);if(v!=null&&!isNaN(v))t.value=v.toLocaleString('ja-JP')}});
+    $('su-tier-rows').addEventListener('click',function(e){var b=e.target.closest('.tx');if(!b)return;var rs=[].slice.call($('su-tier-rows').children),i=rs.indexOf(b.closest('.tr2')),v=tierRead();v.splice(i,1);tierRender(v)});
+    $('su-fee-on').addEventListener('change',feeShow);$('su-rec-on').addEventListener('change',feeShow);
+    $('su-al-on').addEventListener('change',alShow);
+    $('su-al-box').addEventListener('click',function(e){
+      var d=e.target.closest('[data-del]');if(d){$('su-'+d.getAttribute('data-del')).hidden=true;alShow();return}
+      var b=e.target.closest('[data-back]');if(b){$('su-'+b.getAttribute('data-back')).hidden=false;alShow();return}
+      var x=e.target.closest('.tx');
+      if(x&&x.closest('#su-ks-rows')){var row=x.closest('.ksr');if($('su-ks-rows').children.length>1)row.remove();else{row.querySelector('.kn').value='';row.querySelector('.ky').value=''}return}
+      if(x&&x.closest('#su-ex-rows')){x.closest('.albox').remove();return}
+    });
+    $('su-ks-add').addEventListener('click',function(){$('su-ks-rows').insertAdjacentHTML('beforeend',ksRowHtml({}))});
+    $('su-ex-add').addEventListener('click',function(){$('su-ex-rows').insertAdjacentHTML('beforeend',exRowHtml({}));var l=$('su-ex-rows').lastChild.querySelector('.en');if(l)l.focus()});
+    $('ms-paybox').addEventListener('click',function(e){var b=e.target.closest('[data-mj]');if(!b)return;var k='nippo_mujiko_off_'+b.getAttribute('data-mj');try{if(localStorage.getItem(k))localStorage.removeItem(k);else localStorage.setItem(k,'1')}catch(x){}renderMonth()});
+  }
+  // 支払いのボタンの記録（電話の中だけ）。taps:[{m:名前,t:時刻}]、yen:{名前:円}＝明細の無い日に手で入れた金額（税込）
+  function loadPays(date){try{var o=JSON.parse(localStorage.getItem('nippo_shiharai_'+date)||'null');if(o&&typeof o==='object')return {taps:Array.isArray(o.taps)?o.taps:[],yen:o.yen&&typeof o.yen==='object'?o.yen:null}}catch(e){}return {taps:[],yen:null}}
+  function savePays(date,o){try{localStorage.setItem('nippo_shiharai_'+date,JSON.stringify({v:1,taps:o.taps||[],yen:o.yen||null}))}catch(e){}}
+  // 1日の支払い方法ごとの回数と金額。手で入れた金額があればそれ、無ければ明細と合わせる。明細も無ければ回数だけ（none）
+  function payDay(date){
+    var o=loadPays(date),t={},add=function(k){return t[k]||(t[k]={n:0,yen:0,miss:0})};
+    if(o.yen){Object.keys(o.yen).forEach(function(k){add(k).yen=Number(o.yen[k])||0});o.taps.forEach(function(p){if(p&&p.m)add(p.m).n++});return {t:t}}
+    var rows=loadMeisai(date);
+    if(rows&&rows.length)return {t:Calc.matchPays(rows,o.taps,date,Calc.dayCutOf(S.me))};
+    o.taps.forEach(function(p){if(p&&p.m)add(p.m).n++});return {t:t,none:o.taps.length>0};
+  }
+  // 給料の見込み。p:{sales,rides,worked,rate,kojin,c(設定),appYen(税込),meth:{名前:{n,yen,miss}},mujikoOff}
+  function payCalc(p){
+    var c=p.c,fees=[],feeSum=0,man=function(v){return (Math.round(v/100)/100)+'万'};
+    if(c.fee.on){
+      if(c.fee.app>0&&p.appYen>0){var v=Math.round(p.appYen*c.fee.app/100);fees.push({k:'アプリ決済',base:p.appYen,pct:c.fee.app,v:v});feeSum+=v}
+      if(c.fee.rec)c.fee.methods.forEach(function(m){var o=p.meth[m.name];if(!o||!o.yen||!(m.pct>0))return;var v2=Math.round(o.yen*m.pct/100);fees.push({k:m.name,base:o.yen,pct:m.pct,v:v2});feeSum+=v2});
+    }
+    var base=Math.max(0,p.sales-feeSum),parts=[],bu;
+    if(p.kojin)bu=base;
+    else if(c.tier.on&&c.tier.rows.length){
+      var rs=c.tier.rows.slice().sort(function(a,b){return a.from-b.from});bu=0;
+      if(c.tier.how==='all'){var hit=rs[0];rs.forEach(function(r){if(base>=r.from)hit=r});bu=base*hit.pct/100;parts.push({k:'売上の全部に '+hit.pct+'%',v:bu})}
+      else rs.forEach(function(r,i){var top=i+1<rs.length?rs[i+1].from:Infinity,amt=Math.max(0,Math.min(base,top)-r.from);if(amt<=0)return;var v3=amt*r.pct/100;bu+=v3;parts.push({k:(i===0&&i+1<rs.length?man(top)+'まで':i+1<rs.length?man(r.from)+'〜'+man(top):man(r.from)+'を超えた分')+'は'+r.pct+'%',v:v3})});
+    }else bu=base*p.rate;
+    bu=Math.round(bu);
+    var al=[],alSum=0,a=c.allow;
+    if(a.on&&!p.kojin){
+      if(a.kaikin.on&&a.kaikin.yen>0){var ok=p.worked>=a.kaikin.days;al.push({k:'皆勤手当',note:'出勤 '+p.worked+'日／'+a.kaikin.days+'日以上',v:ok?a.kaikin.yen:0,need:ok?'':'あと'+(a.kaikin.days-p.worked)+'日で'+yen(a.kaikin.yen)})}
+      if(a.mujiko.on&&a.mujiko.yen>0)al.push({k:'無事故手当',v:p.mujikoOff?0:a.mujiko.yen,mj:true,off:!!p.mujikoOff});
+      if(a.kaisu.on&&a.kaisu.rows.length){var kr=a.kaisu.rows.slice().sort(function(x,y){return x.n-y.n}),got=null,nx=null;kr.forEach(function(r){if(p.rides>=r.n)got=r;else if(!nx)nx=r});al.push({k:'乗車回数手当',note:p.rides+'回'+(got?'／'+got.n+'回以上':''),v:got?got.yen:0,need:nx?'あと'+(nx.n-p.rides)+'回で'+yen(nx.yen):''})}
+      a.extra.forEach(function(x){if(x.yen>0)al.push({k:x.name,v:x.yen})});
+      al.forEach(function(x){alSum+=x.v});
+    }
+    return {fees:fees,feeSum:feeSum,base:base,parts:parts,bu:bu,al:al,alSum:alSum,total:bu+alSum};
+  }
+  // 月の画面の「給料の見込み」。段階・手数料・手当のどれも使わない人は、今までどおり歩合の1行だけ
+  function renderPay(me,s,t){
+    var c=payOf(me),kojin=me.kind==='個人タクシー',box=$('ms-paybox');
+    var use=(!kojin&&c.tier.on&&c.tier.rows.length)||c.fee.on||(!kojin&&c.allow.on);
+    if(!use){box.hidden=true;box.innerHTML='';return}
+    var appYen=0,meth={},none=0,miss=0;
+    S.reports.forEach(function(r){
+      if(r.date<t.start||r.date>t.end)return;
+      var f=r.appTax==='税込'?1:1.1;['appUber','appGo','appDidi','appOther'].forEach(function(k){appYen+=Math.round((Number(r[k])||0)*f)});
+      if(!(c.fee.on&&c.fee.rec))return;
+      var d=payDay(r.date);if(d.none)none++;
+      Object.keys(d.t).forEach(function(k){var x=meth[k]||(meth[k]={n:0,yen:0,miss:0});x.n+=d.t[k].n;x.yen+=d.t[k].yen;if(!d.none){x.miss+=d.t[k].miss;miss+=d.t[k].miss}});
+    });
+    var mjKey=t.start,mjOff=false;try{mjOff=!!localStorage.getItem('nippo_mujiko_off_'+mjKey)}catch(e){}
+    var R=payCalc({sales:s.sales,rides:s.rides,worked:s.worked,rate:me.rate,kojin:kojin,c:c,appYen:appYen,meth:meth,mujikoOff:mjOff});
+    var tr=function(k,v,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+k+'</td><td class="num">'+v+'</td></tr>'};
+    var h='<div class="t" style="font-weight:700;color:var(--fg);margin-bottom:4px">'+(kojin?'今月の手取りの見込み':'今月の給料の見込み')+'</div><table>';
+    h+=tr('税抜売上',yen(s.sales));
+    R.fees.forEach(function(f){h+=tr('− '+esc(f.k)+' '+yen(f.base)+' × '+f.pct+'%','−'+yen(f.v))});
+    if(R.fees.length)h+=tr(kojin?'手数料を引いた売上':'歩合をかける売上',yen(R.base),'sub');
+    if(!kojin){
+      if(R.parts.length>1||c.tier.how==='all'&&R.parts.length)R.parts.forEach(function(x){h+=tr(esc(x.k),yen(x.v))});
+      h+=tr(c.tier.on&&c.tier.rows.length?'歩合（段階）':'歩合（'+me.rate+'掛け）',yen(R.bu),R.al.length?'sub':'tot');
+      R.al.forEach(function(x){
+        var k='＋ '+esc(x.k)+(x.note?' <span class="nt">（'+esc(x.note)+'）</span>':'')+(x.need?'<br><span class="nt">'+esc(x.need)+'</span>':'');
+        if(x.mj)k+=' <button type="button" class="mini" data-mj="'+esc(mjKey)+'" style="padding:0 8px;font-size:11.5px">'+(x.off?'今月はつく':'今月はつかない')+'</button>';
+        h+=tr(k,(x.off?'0円':yen(x.v)));
+      });
+      if(R.al.length)h+=tr('給料の見込み<br><span class="nt">税金・社会保険を引く前</span>',yen(R.total),'tot');
+    }
+    h+='</table>';
+    var notes=[];
+    if(none)notes.push('全乗車明細がこの電話に無いので、カードなどの金額が分からない日：'+none+'日（その日の手数料は引いていません。手で入れる日報の画面で金額を入れられます）');
+    if(miss)notes.push('押した時刻の前後3分に降りた乗車が見つからなかった記録：'+miss+'回（手数料に入れていません）');
+    if(c.fee.on&&c.fee.app>0)notes.push('アプリ決済の金額は、アプリ別の売上（配車ボタンの記録）から数えています。');
+    if(notes.length)h+='<p class="t" style="margin:6px 0 0">'+notes.map(esc).join('<br>')+'</p>';
+    box.innerHTML=h;box.hidden=false;
+    $('ms-pay').textContent=yen(R.bu);
+    $('ms-pay-k').textContent=kojin?'手数料を引いた売上':(c.tier.on&&c.tier.rows.length?'歩合（段階）':'歩合（'+me.rate+'掛け）');
+  }
+  // ホーム：支払いのボタン（設定で「支払い方法を毎日記録する」にした人だけ）
+  function renderPayBtns(){
+    var c=S.me?payOf(S.me):null,on=!!(c&&c.fee.on&&c.fee.rec&&c.fee.methods.length),box=$('hs-pbtns');
+    $('hs-pay').hidden=!on;if(!on)return;
+    var ms=c.fee.methods,key=ms.map(function(m){return m.name}).join('\n');
+    if(box.getAttribute('data-key')!==key){box.setAttribute('data-key',key);box.style.gridTemplateColumns='repeat('+(ms.length===4?2:ms.length)+',minmax(0,1fr))';box.innerHTML=ms.map(function(m){return '<button type="button" class="btn sub hbtn" data-m="'+esc(m.name)+'">'+esc(m.name)+'</button>'}).join('')}
+  }
+  // 手で入れる日報：支払い方法ごとの金額（明細の無い日のため）
+  function fillPayInputs(r,mode){
+    var c=S.me?payOf(S.me):null,on=!!(c&&c.fee.on&&c.fee.rec&&c.fee.methods.length)&&(mode==='hand'||mode==='edit');
+    $('rp-pays').hidden=!on;if(!on){$('rp-paygrid').innerHTML='';return}
+    var o=r&&r.date?loadPays(r.date):{taps:[],yen:null},y=o.yen||{};
+    $('rp-paygrid').innerHTML=c.fee.methods.map(function(m,i){return '<div class="prow"><span style="flex:1">'+esc(m.name)+'</span><input id="rp-pay-'+i+'" class="ky" style="flex:none;width:130px" type="text" inputmode="numeric" autocomplete="off" aria-label="'+esc(m.name)+'の金額" value="'+esc(fmtIn(y[m.name]))+'"><span>円</span></div>'}).join('');
+  }
+  function readPayInputs(){
+    if($('rp-pays').hidden)return {skip:true};
+    var c=payOf(S.me),y={},any=false;
+    for(var i=0;i<c.fee.methods.length;i++){var el=$('rp-pay-'+i);if(!el)continue;var v=toNum(el.value);if(v==null)continue;if(isNaN(v)||v<0)return {err:c.fee.methods[i].name+'の金額を、数字で入れてください（空でもかまいません）。',id:'rp-pay-'+i};y[c.fee.methods[i].name]=Math.round(v);any=true}
+    return {yen:any?y:null};
+  }
   // 配車ボタンの記録（アプリで配車を受けた時に押す）。電話の中だけに残し、裏には送らない（2026-11-25 本人）
   var HLAB={go:'GO',uber:'Uber',didi:'DiDi',other:'その他アプリ'},HS={last:null,tm:null};
   function loadTaps(date){try{var o=JSON.parse(localStorage.getItem('nippo_haisha_'+date)||'null');return o&&Array.isArray(o.taps)?o.taps:[]}catch(e){return []}}
@@ -2967,6 +3263,8 @@ var Calc=(function(){
     var box=$('td-haisha');box.hidden=!isMaker();if(box.hidden)return;
     var c={},s=[];loadTaps(Calc.haishaDay(Date.now(),Calc.dayCutOf(S.me))).forEach(function(p){c[p.app]=(c[p.app]||0)+1});
     ['go','uber','didi','other'].forEach(function(k){if(c[k])s.push(HLAB[k]+' '+c[k]+'回')});
+    renderPayBtns();
+    if(!$('hs-pay').hidden){var pc={},po=[];loadPays(Calc.haishaDay(Date.now(),Calc.dayCutOf(S.me))).taps.forEach(function(p){if(!pc[p.m]){pc[p.m]=0;po.push(p.m)}pc[p.m]++});po.forEach(function(k){s.push(k+' '+pc[k]+'回')})}
     $('hs-sum').textContent=s.length?'今日：'+s.join('・'):'';
   }
   // 押した直後の知らせ。取り消すは60秒だけ出す
@@ -2980,8 +3278,15 @@ var Calc=(function(){
       t.push({app:a,t:now});saveTaps(d,t);HS.last={d:d,t:now};
       hsMsg(hsTime(now)+' '+HLAB[a]+' を記録しました',true);renderHaisha();
     })});
+    $('hs-pbtns').addEventListener('click',function(e){
+      var b=e.target.closest('[data-m]');if(!b)return;
+      var now=Date.now(),d=Calc.haishaDay(now,Calc.dayCutOf(S.me)),m=b.getAttribute('data-m'),o=loadPays(d);
+      o.taps.push({m:m,t:now});savePays(d,o);HS.last={d:d,t:now,pay:true};
+      hsMsg(hsTime(now)+' '+m+' を記録しました',true);renderHaisha();
+    });
     $('hs-undo').addEventListener('click',function(){
       if(!HS.last)return;
+      if(HS.last.pay){var o=loadPays(HS.last.d),lt=HS.last.t;o.taps=o.taps.filter(function(p){return p.t!==lt});savePays(HS.last.d,o);HS.last=null;hsMsg('取り消しました',false);renderHaisha();return}
       var t=loadTaps(HS.last.d),i=-1;for(var k=0;k<t.length;k++)if(t[k].t===HS.last.t)i=k;
       if(i>=0){t.splice(i,1);saveTaps(HS.last.d,t)}
       HS.last=null;hsMsg('取り消しました',false);renderHaisha();
@@ -3087,7 +3392,7 @@ var Calc=(function(){
     $('rp-time').value=r.minutes?pad2(Math.floor(r.minutes/60))+':'+pad2(r.minutes%60):'';
     $('rp-long').value=r.longFare>0?Number(r.longFare).toLocaleString('ja-JP'):'';$('rp-from').value=r.longFrom||'';$('rp-to').value=r.longTo||'';
     $('rp-apps').hidden=!S.me.appSales;$('rp-manualnote').hidden=false;
-    writeApps('rp',r);
+    writeApps('rp',r);fillPayInputs(r,mode);
     var anyApp=APPK.some(function(a){return r[a[2]]>0||r[a[3]]>0}); // 手で入れるアプリ別は、「入れる」を押すか、もう入っている時だけ開く
     $('rp-appgrid').hidden=!anyApp;$('rp-appopen').hidden=anyApp;
     setCrowd('rp',r.crowd||'');setMemo('rp',r.memo||'',true);
@@ -3160,10 +3465,11 @@ var Calc=(function(){
     if(minutes<=0)return {err:'乗務時間が0です。入れ直してください。',id:'rp-time'};
     var ap=S.me.appSales?readApps('rp'):{apps:{}};
     if(ap.err)return ap;
+    var py=readPayInputs();if(py.err)return py;
     var rep0={date:date,sales:Math.round(sales),rides:rides,minutes:minutes,longFare:lf?Math.round(lf):null,longFrom:$('rp-from').value.trim().slice(0,30),longTo:$('rp-to').value.trim().slice(0,30),crowd:RP.crowd_rp||''};
     var rm=memoOf('rp');if(rm||RP.edit)rep0.memo=rm; // 新しく入れる時の空のメモは送らない（もう入っている日のメモを消さないため）
     Object.keys(ap.apps).forEach(function(k){rep0[k]=ap.apps[k]});
-    return {report:rep0};
+    return {report:rep0,pay:py};
   }
   function finishSave(rep){
     var i=S.reports.findIndex(function(d){return d.date===rep.date});
@@ -3186,6 +3492,7 @@ var Calc=(function(){
         fillConfirm('rp-confirm-rows',j.existing,c.report);rpConfirmShow(true);return;
       }
       c.report.manual=true;
+      if(c.pay&&!c.pay.skip){var po=loadPays(c.report.date);po.yen=c.pay.yen;savePays(c.report.date,po)} // 支払い方法ごとの金額は電話の中だけに残す
       finishSave(c.report);
     },function(e){RP.saving=false;$('rp-save').disabled=false;setMsg($('rp-msg'),e.message,true)});
   }
@@ -3339,6 +3646,7 @@ var Calc=(function(){
     $('my-set-self').addEventListener('click',function(){openSetup('self')});
     $('my-set-calc').addEventListener('click',function(){openSetup('calc')});
     $('my-set-apps').addEventListener('click',function(){openSetup('apps')});
+    $('my-set-pay').addEventListener('click',function(){openSetup('pay')});
     $('my-set-skin').addEventListener('click',function(){openSetup('skin')});
     function setMyDetail(on){S.myDetail=on;$('my-main').hidden=on;$('my-detail').hidden=!on;renderHead();window.scrollTo(0,0)}
     $('my-more').addEventListener('click',function(){setMyDetail(true)});
