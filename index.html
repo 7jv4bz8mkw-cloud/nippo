@@ -3327,6 +3327,8 @@ var Calc=(function(){
     if(m){try{K=decodeURIComponent(m[1])}catch(e){K=m[1]}}
     if(!K&&!DEMO){try{K=localStorage.getItem('taxi-nippo-k')||''}catch(e){}}
     if(!K&&!DEMO){fatal('アドレスが足りません','このページは、渡されたアドレス（終わりに ?k= で始まる長い文字が付いたもの）から開いてください。');return}
+    // 2026-12-05 の公開（数分だけ）で、見本の全乗車明細が本物の画面にも入ってしまった。見本の明細（出庫が 15:52・城東区今福東1）だけを消す
+    if(!DEMO){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nippo_meisai_')!==0)return;var o=JSON.parse(localStorage.getItem(k)||'null'),r=o&&o.rows;if(r&&r[0]&&r[0].kind==='出庫'&&r[0].board==='15:52'&&r[0].from==='城東区今福東1'&&r[1]&&r[1].from==='中央区難波3'&&r[1].board==='16:30')localStorage.removeItem(k)})}catch(e){}}
     if(DEMO){var dn=Calc.jstNow(Date.now()).iso;try{if(!localStorage.getItem('nippo_haisha_'+dn))saveTaps(dn,[['go','18:27'],['uber','19:40'],['go','21:55']].map(function(x){return {app:x[0],t:Date.parse(dn+'T'+x[1]+':00+09:00')}}))}catch(e){}} // 見本：今日に押した記録（見本の明細の GO 配車の行に合う時刻。2026-11-25 本人）
     setupToday();setupMonth();setupRecords();setupRank();setupCompare();setupSetup();setupReport();
     // 下の5つのボタン（2026-12-01 本人が案Bに決めた）。真ん中の大きな丸は「日報を送る」（setupReport で付ける）
@@ -3392,7 +3394,7 @@ var Calc=(function(){
       }
       reports.sort(function(a,b){return a.date<b.date?-1:1});
       // 見本：3日に2日くらいは、この電話に全乗車明細が残っていることにする（時間帯の売上を探す試し用。2026-12-05）
-      reports.forEach(function(r,i){if(i%3===2)return;try{if(!localStorage.getItem('nippo_meisai_'+r.date))localStorage.setItem('nippo_meisai_'+r.date,JSON.stringify({v:1,savedAt:Date.now(),rows:demoRows(24,Math.round(r.sales*1.1)).map(function(x,k){if(x.kind==='乗車')x.fare=Math.round(x.fare*(0.6+((k*7+i*13)%9)/10));return x})}))}catch(e){}});
+      if(DEMO)reports.forEach(function(r,i){if(i%3===2)return;try{if(!localStorage.getItem('nippo_meisai_'+r.date))localStorage.setItem('nippo_meisai_'+r.date,JSON.stringify({v:1,savedAt:Date.now(),rows:demoRows(24,Math.round(r.sales*1.1)).map(function(x,k){if(x.kind==='乗車')x.fare=Math.round(x.fare*(0.6+((k*7+i*13)%9)/10));return x})}))}catch(e){}});
     })();
     // ほかの人：昼勤5人・夜勤3人・隔日勤務3人。やはり昨日から100日ぶん。休みの日・ロングが空の日がある
     var others=[['昼勤','タク太郎','大阪府'],['昼勤','なにわ号','大阪府'],['昼勤','しんちゃん','京都府'],['昼勤','ベテランK','兵庫県'],['昼勤','まーくん','大阪府'],['夜勤','ナイト山','東京都'],['夜勤','ふくちゃん','大阪府'],['夜勤','月夜のヒロ','京都府'],['隔日勤務','ぎんちゃん','大阪府'],['隔日勤務','ひとし','京都府'],['隔日勤務','ミドリ','大阪府'],
