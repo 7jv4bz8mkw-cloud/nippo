@@ -142,6 +142,17 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--bar);outline-of
 .chk input:checked::after{content:"✓";color:var(--on-accent);font-size:15px;line-height:1;font-weight:800}
 .chk small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
 .chkrow{display:flex;gap:18px;flex-wrap:wrap}
+/* Googleドライブと連携（gd-） */
+.gd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;padding:9px 0;border-top:1px solid var(--line)}
+.gd-row b{color:var(--good)}.gd-row span:last-child{text-align:right;overflow-wrap:anywhere}
+.gd-sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;margin:0;border:0}
+.gd-sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.gd-sw:checked{background:var(--accent)}.gd-sw:checked::after{left:21px}
+.gd-sw:disabled{opacity:.5}
+.gd-go{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+.gd-dot{width:18px;height:18px;border-radius:50%;background:conic-gradient(#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0)}
+.gd-open{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:8px}
+.gd-link{display:block;margin:6px 0 0 auto;background:none;border:0;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;cursor:pointer;padding:8px 0}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .sw button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:4px 16px;cursor:pointer}
 /* 順位：都道府県（左半分）と勤務（右半分）を1行に並べる（2026-11-18 本人） */
@@ -430,6 +441,18 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .wxlb>div,.wxc>div{height:20px;line-height:20px;font-size:12px;white-space:nowrap}.wxlb>.wbar,.wxc>.wbar{height:42px;display:flex;align-items:flex-end;justify-content:center}
 .wxc .wsky{font-size:16px}.wxc .wmm{color:var(--muted)}.wxc.wet .wmm{color:#1d4f91;font-weight:700}.wxc .wyen{font-weight:700;font-size:11px}.wxc .wn{color:var(--muted);font-size:11px}
 .wxc .wbar i{display:block;width:14px;background:#8a8f98;border-radius:3px 3px 0 0}
+.rk-card{margin-top:10px;padding:12px}.rk-h{font-size:15px;margin:0 0 6px}.rk-big{display:flex;align-items:baseline;gap:6px}.rk-big b{font-size:28px;font-variant-numeric:tabular-nums}
+.rk-band{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0 2px;background:var(--line)}.rk-band i{display:block;height:100%}
+.rk-band .j,.rk-leg .j{background:var(--bar)}.rk-band .k,.rk-leg .k{background:var(--line)}.rk-band .r,.rk-leg .r{background:var(--accent);opacity:.75}
+.rk-ticks{position:relative;height:16px;font-size:11px;color:var(--muted)}.rk-ticks span{position:absolute;top:0;white-space:nowrap}
+.rk-leg{display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 8px;font-size:14px;margin-top:8px;align-items:center}.rk-leg .sw{width:12px;height:12px;border-radius:3px}.rk-leg .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk-p{margin:8px 0 0}
+.rk-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}.rk-stat div{background:var(--bg);border-radius:8px;padding:6px;text-align:center}.rk-stat b{display:block;font-size:18px}.rk-stat span{font-size:11px;color:var(--muted)}
+.rk-gap{border-top:1px solid var(--line);padding:7px 0;font-size:13.5px}.rk-gap .l{display:flex;justify-content:space-between;gap:8px}.rk-gap .m{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk-gap.long{background:rgba(179,54,44,.12);margin:0 -12px;padding:7px 12px}.rk-gap.long .m{color:var(--bad)}.rk-gap .p{color:var(--muted);font-size:12.5px}
+.rk-rest{border-top:1px solid var(--line);padding:6px 0;font-size:12.5px;color:var(--muted);text-align:center;background:var(--accent-soft);margin:0 -12px}
+.rk-pill{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:0 6px;background:var(--bad);color:#fff;margin-left:4px}
+.rk-morebtn{margin-top:6px}
 .wxcmp{margin-top:8px;padding:6px 8px;background:#e3efff;color:#1d4f91;border-radius:8px;font-size:13px;font-weight:600}
 .rrow.off{background:transparent;border-style:dashed;cursor:default}
 .rrow.off .d{color:var(--muted);font-weight:600}
@@ -974,6 +997,7 @@ img.thumb{cursor:zoom-in}
         <button type="button" class="linkrow" id="my-set-apps"><span>アプリ別の売上<small>Uber・GO・DiDi を分けて入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-skin"><span>見た目を変える<small>色の着せ替え</small></span><span>›</span></button>
       </div>
+      <div class="card" id="gd-card" hidden><h4>Googleドライブと連携</h4><div id="gd-body"></div><p class="msg" id="gd-msg" aria-live="polite"></p></div>
       <div class="card"><h4>これまでの記録</h4>
         <div class="kv"><div><span class="k">日報を送った日数</span><span class="v num" id="my-days">—</span></div><div id="my-first-w"><span class="k">1位になった回数</span><span class="v num" id="my-first">—</span></div></div>
         <button type="button" class="fold" id="my-more"><span>1・2・3位の回数と自己ベストを見る</span><span>▼</span></button>
@@ -1067,6 +1091,7 @@ img.thumb{cursor:zoom-in}
           <div class="warn" id="pp-warn" hidden></div>
           <div id="pp-ro"></div>
           <div class="wxbox" id="pp-wx" hidden></div>
+          <div id="pp-ride" hidden></div>
           <div class="ro" id="pp-mrow" hidden><span>全乗車明細<small id="pp-mrow-s"></small></span><span class="rowr"><b id="pp-mrow-n"></b><button type="button" class="mini" id="pp-mopen">見る</button></span></div>
           <div id="pp-meisai" hidden></div>
         </div>
@@ -1144,6 +1169,7 @@ img.thumb{cursor:zoom-in}
           <input type="text" id="rp-long" inputmode="numeric" autocomplete="off" placeholder="金額（円）">
           <div class="grid2" style="margin-top:8px"><input type="text" id="rp-from" autocomplete="off" maxlength="30" placeholder="乗車地 例 北区" aria-label="乗車地"><input type="text" id="rp-to" autocomplete="off" maxlength="30" placeholder="降車地 例 向日市" aria-label="降車地"></div>
           <div class="wxbox" id="rp-wx" hidden></div>
+          <div id="rp-ride" hidden></div>
           <span class="f-like" style="display:block;margin:14px 0 6px">この日の街の人の多さ</span>
           <div class="crowd" id="rp-crowd" role="group" aria-label="この日の街の人の多さ"><button type="button" class="btn sub" data-v="多い" aria-pressed="false">多い</button><button type="button" class="btn sub" data-v="普通" aria-pressed="false">普通</button><button type="button" class="btn sub" data-v="少ない" aria-pressed="false">少ない</button></div>
           <p class="t" style="margin:6px 0 0">選ばなくても保存できます。もう一度押すと消えます。</p>
@@ -2181,6 +2207,89 @@ var Calc=(function(){
   }
   function wxBox(id,w,date){var el=$(id);if(!w||!w.kind){el.hidden=true;el.innerHTML='';return}
     el.innerHTML='<b>天気：'+esc(w.kind)+'</b><div class="t">'+esc(wxWhy(w))+'</div>'+wxStrip(w,date)+'<div class="wxsrc"> Weather（Apple の天気）・<a href="'+WX_URL+'" target="_blank" rel="noopener">データの出どころ</a></div>';el.hidden=false}
+  // 実車と空車・次のお客さんまで（全乗車明細がある日だけ。明細の時刻だけで出す。2026-12-06）
+  // 実車の割合・次のお客さんまでの計算（rideBox と、Googleドライブの同期の「日ごと」が同じ数を使う）。明細が足りない日は null
+  function rideCalc(r,date){
+    var rows=date?loadMeisai(date):null;if(!rows||!rows.length)return null;
+    var cut=Calc.dayCutOf(S.me),kojin=!!S.me&&S.me.kind==='個人タクシー';
+    var tm=function(s){var m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));if(!m)return null;var v=Number(m[1])*60+Number(m[2]);return Number(m[1])<cut?v+1440:v};
+    var rides=[],rests=[],start=null,ret=null;
+    rows.forEach(function(x){
+      if(!x)return;
+      if(x.kind==='出庫'){var s=tm(x.board);if(s!=null&&start==null)start=s;return}
+      if(x.kind==='入庫'){var q=tm(x.board);if(q!=null)ret=q;return}
+      var b=tm(x.board),a=tm(x.alight);if(b==null||a==null)return;
+      if(a<b)a+=1440;if(a-b>300)return;
+      if(Calc.isRide(x))rides.push({x:x,b:b,a:a});
+      else if(x.kind==='休憩'&&kojin&&a>b)rests.push({x:x,b:b,a:a});
+    });
+    if(rides.length<2)return null;
+    rides.sort(function(p,q){return p.b-q.b});rests.sort(function(p,q){return p.b-q.b});
+    if(r){var rv=tm(r.retTime||r.ret||r.inTime||r.returnTime);if(rv!=null&&ret==null)ret=rv}
+    // 入庫の時刻は日報に無いので、明細の出庫の時刻＋日報の乗務時間（r.minutes）で出す（2026-12-06）
+    if(ret==null&&start!=null&&r&&Number(r.minutes)>0)ret=start+Number(r.minutes);
+    if(start==null||start>rides[0].b)start=rides[0].b;
+    var lastA=rides.reduce(function(m,z){return z.a>m?z.a:m},0),end=ret!=null&&ret>lastA?ret:lastA;
+    if(end<=start)return null;
+    var clip=function(a,b){return Math.max(0,Math.min(b,end)-Math.max(a,start))};
+    var jm=0,rm=0,sales=0;
+    rides.forEach(function(z){jm+=clip(z.b,z.a);sales+=Number(z.x.fare)||0});
+    rests.forEach(function(z){rm+=clip(z.b,z.a)});
+    var total=end-start,km=Math.max(0,total-jm-rm),base=total-rm;if(base<=0)return null;
+    var pct=Math.round(jm/base*100),net=Math.round(sales/1.1);
+    var gs=[];
+    for(var k=0;k+1<rides.length;k++){
+      var u=rides[k],v=rides[k+1],g=v.b-u.a;if(g<0)continue;
+      var rl=[],cut2=0;
+      rests.forEach(function(z){var o=Math.min(z.a,v.b)-Math.max(z.b,u.a);if(o>0){cut2+=o;rl.push(z)}});
+      gs.push({u:u,v:v,m:Math.max(0,g-cut2),rl:rl});
+    }
+    var gsum=0;gs.forEach(function(g){gsum+=g.m});
+    return {rides:rides,rests:rests,start:start,end:end,jm:jm,rm:rm,sales:sales,total:total,km:km,base:base,pct:pct,net:net,kojin:kojin,gs:gs,gavg:gs.length?Math.round(gsum/gs.length):null};
+  }
+  function rideBox(id,r,date){
+    var el=$(id);if(!el)return;el.hidden=true;el.innerHTML='';
+    var C=rideCalc(r,date);if(!C)return;
+    var rides=C.rides,rests=C.rests,start=C.start,end=C.end,jm=C.jm,rm=C.rm,sales=C.sales,total=C.total,km=C.km,base=C.base,pct=C.pct,net=C.net,kojin=C.kojin,gs=C.gs;
+    var hm=function(n){n=Math.round(n);return Math.floor(n/60)+'時間'+pad2(n%60)+'分'};
+    var seg=[];rides.forEach(function(z){seg.push([z.b,z.a,'j'])});rests.forEach(function(z){seg.push([z.b,z.a,'r'])});
+    seg.sort(function(p,q){return p[0]-q[0]});
+    var bh='',p=start;
+    seg.forEach(function(s){var a=Math.max(s[0],p),b=Math.min(s[1],end);if(b<=a)return;
+      if(a>p)bh+='<i class="k" style="width:'+((a-p)/total*100).toFixed(2)+'%"></i>';
+      bh+='<i class="'+s[2]+'" style="width:'+((b-a)/total*100).toFixed(2)+'%"></i>';p=b});
+    if(p<end)bh+='<i class="k" style="width:'+((end-p)/total*100).toFixed(2)+'%"></i>';
+    var hr=function(v){return (Math.floor(v/60)%24)+'時'};
+    var ticks=[[start,0]],ins=[];
+    for(var h=Math.ceil((start+30)/60)*60;h<=end-30;h+=60)ins.push(h);
+    var want=Math.min(3,ins.length);
+    for(var i=0;i<want;i++)ticks.push([ins[Math.round((i+1)*(ins.length+1)/(want+1))-1]||ins[i],1]);
+    ticks.push([end,2]);
+    var th=ticks.map(function(t){var l=((t[0]-start)/total*100).toFixed(2);
+      return '<span style="left:'+l+'%;'+(t[1]===0?'':t[1]===2?'transform:translateX(-100%)':'transform:translateX(-50%)')+'">'+hr(t[0])+'</span>'}).join('');
+    var leg='<span class="sw j"></span><span>実車（お客さんが乗っている）</span><span class="n">'+hm(jm)+'</span><span class="n t">'+pct+'%</span>'+
+      '<span class="sw k"></span><span>空車（迎車を含む）</span><span class="n">'+hm(km)+'</span><span class="n t">'+Math.round(km/base*100)+'%</span>'+
+      (kojin?'<span class="sw r"></span><span>休憩</span><span class="n">'+hm(rm)+'</span><span class="n t"></span>':'');
+    var per='実車1時間あたり '+(jm>0?yenC(net/(jm/60)):'—')+' ／ 乗務1時間あたり '+yenC(net/(total/60));
+    var html='<div class="card rk-card"><h2 class="rk-h">実車と空車</h2><div class="rk-big"><b>'+pct+'%</b><span class="t">実車の割合'+(kojin?'（休憩を除いた時間のうち）':'')+'</span></div>'+
+      '<div class="rk-band">'+bh+'</div><div class="rk-ticks">'+th+'</div><div class="rk-leg">'+leg+'</div><p class="t rk-p">'+per+'</p>'+(r&&Number(r.rides)>rides.length?'<p class="t rk-p">明細は'+rides.length+'回分だけ読めています（営業回数は'+Number(r.rides)+'回）。読めていない乗車は空車に数えています。</p>':'')+'</div>';
+    // ② 次のお客さんまで
+    if(gs.length){
+      var sum=0,n5=0,n30=0;gs.forEach(function(g){sum+=g.m;if(g.m<=5)n5++;if(g.m>=30)n30++});
+      var one=function(g){
+        var f=String(g.u.x.to||'').trim(),t=String(g.v.x.from||'').trim(),lg=(Number(g.u.x.fare)||0)>=5000;
+        var s=g.rl.map(function(z){return '<div class="rk-rest">'+esc(z.x.board)+'〜'+esc(z.x.alight)+' 休憩（数えない）</div>'}).join('');
+        return '<div class="rk-gap'+(g.m>=30?' long':'')+'"><div class="l"><span>'+esc(g.u.x.alight)+' 降ろす → '+esc(g.v.x.board)+' 乗せる'+(lg?'<span class="rk-pill">ロングの後</span>':'')+'</span><span class="m">'+g.m+'分</span></div>'+
+          '<div class="p">'+(f&&f===t?esc(f)+'（同じ所）':esc(f)+' → '+esc(t))+'</div></div>'+s};
+      var first=gs.slice(0,10).map(one).join(''),more=gs.slice(10);
+      html+='<div class="card rk-card"><h2 class="rk-h">次のお客さんまで</h2><div class="rk-stat"><div><b>'+Math.round(sum/gs.length)+'分</b><span>平均</span></div><div><b>'+n5+'回</b><span>5分以内</span></div><div><b>'+n30+'回</b><span>30分以上</span></div></div>'+
+        '<div>'+first+'</div>'+(more.length?'<div class="rk-more" hidden>'+more.map(one).join('')+'</div><button type="button" class="mini rk-morebtn">ほか'+more.length+'回を出す</button>':'')+
+        '<p class="t rk-p">「同じ所」は、降ろした町と次に乗せた町が同じ時。赤は30分以上空いた所。</p></div>';
+    }
+    el.innerHTML=html;el.hidden=false;
+    var bt=el.querySelector('.rk-morebtn');
+    if(bt)bt.addEventListener('click',function(){el.querySelector('.rk-more').hidden=false;bt.hidden=true});
+  }
   // メモの1行目（記録の一覧に出す。2026-12-05 本人）
   function memoLine(m){m=String(m||'').trim();return m?m.split('\n')[0]:''}
   // メモの欄：pre は pp／rp。v を入れ、open が偽なら読むだけ（「メモを書く・直す」で開く）
@@ -2795,10 +2904,259 @@ var Calc=(function(){
     note.textContent=(avg>0?'点線は、'+per+'の平均の時間平均単価（'+yen(avg)+'）です。点線より上の人は、平均より1時間あたりで多く売っています。':'')+(meP&&meP.out?' 「あなた」は、ランキングには出ていません（平均にも入っていません）。':'');
   }
 
+  // ===== Googleドライブと連携（乗務員の電話から、本人のドライブのシートへ直接書く。こちらの裏は通らない。2026-12-07） =====
+  // 権限は drive.file（このアプリが作ったファイルだけ）と email だけ。トークンは1時間で切れ、電話の中（メモリ）にだけ持つ
+  var GDRIVE_CLIENT_ID='770944715726-8i5m1q1259gim09liet1tekfmqfv5srl.apps.googleusercontent.com'; // Google Cloud で作ったクライアントID。空の間は、カードを出さない
+  var GD_KEY='nippo_gdrive',GD={tok:null,exp:0,tc:null,wait:null,pre:null,q:Promise.resolve(),busy:false,msg:'',err:false,libP:null};
+  var GD_H1=['日付','曜日','勤務','出庫','乗務時間','税抜売上','回数','1時間あたり','ロング','天気','雨の時間','人の多さ','実車の割合','次まで平均','メモ'];
+  var GD_H2=['日付','番号','乗った時刻','降りた時刻','乗った所','降りた所','距離km','運賃（税込）','迎車','配車アプリ','次まで（分）'];
+  var GD_HOWTO=[['項目','意味'],
+    ['このシートについて','タクシーの日報アプリ（Taxi Labo）が、乗務員本人のGoogleドライブに作ったシートです。日報を送るたびに、「日ごと」のタブに1日1行が書かれます。AIに成績を聞く時は、このシートを読ませてください。'],
+    ['タブ「日ごと」','1日1行。日付の列（A列）が同じ日は、1行だけです（日報を直すと、その行が書き換わります）。'],
+    ['タブ「明細」','お客さんを乗せた1回ごとの行。「全乗車明細も入れる」をオンにした人だけにできます。オフにしても、もう書いた行は消えません。'],
+    ['日付','出庫した日（YYYY-MM-DD）。夜勤で日付をまたいで乗務した日も、出庫した日の日付です（0時を過ぎた乗車も、出庫した日の続きです）。'],
+    ['曜日','出庫した日の曜日（日・月・火・水・木・金・土）。'],
+    ['勤務','昼勤・夜勤・隔日勤務のどれか（本人が設定した勤務）。'],
+    ['出庫','出庫した時刻。24時間の時:分（例 15:52）、日本時間。全乗車明細を読んだ日だけ入ります。無い日は空です。'],
+    ['乗務時間','出庫から入庫までの時間。時:分の文字（例 11:40 は11時間40分）。'],
+    ['税抜売上','その日の売上。単位は円。消費税を含まない金額（税抜）です。'],
+    ['回数','営業回数（お客さんを乗せた回数）。'],
+    ['1時間あたり','税抜売上 ÷ 乗務時間（時間）。単位は円。'],
+    ['ロング','その日、1回の乗車で一番高かった運賃。単位は円。日報に入れた金額のままです。空の日は、ロングの記録がありません。'],
+    ['天気','乗務の間の天気（Appleの天気）。雨なし／弱い雨（1時間に0.5mm以上の雨があった）／強い雨（1時間に3mm以上の雨があった）／雪。取れていない日は空です。'],
+    ['雨の時間','乗務の間で、1時間に0.5mm以上の雨だった時間の、最初から最後まで（日本時間、例 20:00-23:00）。雨なしの日と、取れていない日は空です。'],
+    ['人の多さ','本人がその日の街の人の多さとして選んだ答え。多い／普通／少ない。選んでいない日は空です。'],
+    ['実車の割合','全乗車明細を読んだ日だけ入ります。乗務時間のうち、お客さんが乗っていた時間の割合。0〜100の数（%）。個人タクシーの人は、休憩の時間を除いて割っています。'],
+    ['次まで平均','全乗車明細を読んだ日だけ入ります。お客さんを降ろしてから、次のお客さんを乗せるまでの時間の平均。単位は分。個人タクシーの人は、休憩の時間を除いています。'],
+    ['メモ','本人がその日に書いたメモ。'],
+    ['明細の運賃（税込）','メーターの運賃。消費税を含む金額（税込）です。日ごとの「税抜売上」とそろえたい時は、運賃 ÷ 1.1 です。'],
+    ['明細の時刻','24時間の時:分、日本時間。降りた時刻が日付をまたいでも、日付の列は出庫した日です。'],
+    ['明細の迎車','迎車の乗車だけ「迎車」と入ります。'],
+    ['明細の配車アプリ','GO・Uber・DiDi・その他アプリのどれか。空は、アプリ以外か、まだ記録していない乗車です。'],
+    ['明細の次まで（分）','その乗車で降ろしてから、次の乗車で乗せるまでの時間（分）。その日の最後の乗車は空です。個人タクシーの休憩は除いています。']];
+  var GD_EMPTY=function(){};
+  function gdLoad(){try{var o=JSON.parse(localStorage.getItem(GD_KEY)||'null');return o&&o.id?o:null}catch(e){return null}}
+  function gdSave(o){try{localStorage.setItem(GD_KEY,JSON.stringify(o))}catch(e){}}
+  function gdMsg(e){return e&&e.gm?e.gm:'Googleドライブに書けませんでした。もう一度お試しください。'}
+  function gdLib(){
+    if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+    if(GD.libP)return GD.libP;
+    GD.libP=new Promise(function(ok,ng){var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=function(){GD.libP=null;var e=new Error('lib');e.gm='Googleにつながりませんでした。電波のよい所でもう一度お試しください。';ng(e)};document.head.appendChild(s)});
+    return GD.libP;
+  }
+  function gdReady(){return !!(window.google&&google.accounts&&google.accounts.oauth2)}
+  // トークンを取る。ボタンを押した、その場の中で呼ぶこと（Googleの画面がブロックされないため）。prompt は 'consent'（初めて）か ''
+  function gdAsk(prompt){
+    if(GD.tok&&Date.now()<GD.exp-60000)return Promise.resolve(GD.tok);
+    if(GD.wait&&Date.now()-GD.wait.t<120000)return GD.wait.p;
+    var w={t:Date.now()};w.p=new Promise(function(a,b){w.a=a;w.b=b});GD.wait=w;
+    var fail=function(code,gm){if(GD.wait===w)GD.wait=null;var e=new Error(code);e.gm=gm;w.b(e)};
+    var go=function(){
+      try{
+        if(!GD.tc)GD.tc=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file email',
+          callback:function(r){var x=GD.wait;GD.wait=null;if(r&&r.access_token){GD.tok=r.access_token;GD.exp=Date.now()+(Number(r.expires_in)||3600)*1000;if(x)x.a(r.access_token)}else if(x){var e=new Error('denied');e.gm='Googleでの許可がありませんでした。もう一度お試しください。';x.b(e)}},
+          error_callback:function(er){var x=GD.wait;GD.wait=null;if(x){var e=new Error('popup');e.gm=er&&er.type==='popup_closed'?'Googleのログインの画面が閉じられました。もう一度お試しください。':'Googleのログインの画面を開けませんでした。もう一度押してください。';x.b(e)}}});
+        GD.tc.requestAccessToken({prompt:prompt});
+      }catch(e){fail('init','Googleのログインを始められませんでした。もう一度お試しください。')}
+    };
+    if(gdReady())go();else gdLib().then(go,function(e){fail('lib',e.gm)});
+    return w.p;
+  }
+  // Googleへの問い合わせ。失敗は、乗務員に分かる日本語の一言にする
+  function gdFetch(url,method,body){
+    var o={method:method||'GET',headers:{'Authorization':'Bearer '+GD.tok}};
+    if(body!==undefined){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+    return fetch(url,o).then(function(r){
+      return r.text().then(function(t){
+        var j=null;try{j=t?JSON.parse(t):{}}catch(e){}
+        if(r.ok)return j||{};
+        var e=new Error('http '+r.status);e.status=r.status;
+        e.gm=r.status===401?'Googleのログインが切れました。もう一度ログインしてください。':
+          r.status===403?'このシートに書く許可がありません。連携をやめて、もう一度連携してください。':
+          r.status===404?'シートが見つかりません。Googleドライブで消した可能性があります。連携をやめて、もう一度連携してください。':
+          r.status===429?'Googleが混み合っています。少し待ってから、もう一度お試しください。':
+          r.status>=500?'Googleの調子が悪いようです。少し待ってから、もう一度お試しください。':
+          'Googleドライブに書けませんでした。もう一度お試しください。';
+        if(r.status===401){GD.tok=null;GD.exp=0}
+        throw e;
+      });
+    },function(){var e=new Error('net');e.gm='Googleにつながりませんでした。電波のよい所でもう一度お試しください。';throw e});
+  }
+  var GD_API='https://sheets.googleapis.com/v4/spreadsheets';
+  var gdRange=function(tab,a){return encodeURIComponent("'"+tab+"'!"+a)};
+  var gdHead=function(sid){return {repeatCell:{range:{sheetId:sid,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true},backgroundColor:{red:0.91,green:0.94,blue:0.91}}},fields:'userEnteredFormat(textFormat,backgroundColor)'}}};
+  function gdCreate(email){
+    return gdFetch(GD_API,'POST',{properties:{title:'Taxi Labo の記録',locale:'ja_JP',timeZone:'Asia/Tokyo'},
+      sheets:[{properties:{title:'日ごと',gridProperties:{frozenRowCount:1}}},{properties:{title:'読み方',gridProperties:{frozenRowCount:1}}}]}).then(function(j){
+      var id=j.spreadsheetId,ids={};(j.sheets||[]).forEach(function(s){ids[s.properties.title]=s.properties.sheetId});
+      if(!id)throw Object.assign(new Error('nocreate'),{gm:'シートを作れませんでした。もう一度お試しください。'});
+      return gdFetch(GD_API+'/'+id+'/values:batchUpdate','POST',{valueInputOption:'RAW',data:[{range:"'日ごと'!A1",values:[GD_H1]},{range:"'読み方'!A1",values:GD_HOWTO}]}).then(function(){
+        return gdFetch(GD_API+'/'+id+':batchUpdate','POST',{requests:[gdHead(ids['日ごと']),gdHead(ids['読み方']),{updateDimensionProperties:{range:{sheetId:ids['読み方'],dimension:'COLUMNS',startIndex:0,endIndex:1},properties:{pixelSize:170},fields:'pixelSize'}},{updateDimensionProperties:{range:{sheetId:ids['読み方'],dimension:'COLUMNS',startIndex:1,endIndex:2},properties:{pixelSize:620},fields:'pixelSize'}}]});
+      }).then(function(){return {id:id,email:email||'',meisai:false,last:'',pend:[]}});
+    });
+  }
+  function gdMeta(id){return gdFetch(GD_API+'/'+id+'?fields='+encodeURIComponent('sheets.properties(sheetId,title)')).then(function(j){var m={};(j.sheets||[]).forEach(function(s){m[s.properties.title]=s.properties.sheetId});return m})}
+  function gdAddTabs(id,need){
+    if(!need.length)return Promise.resolve({});
+    return gdFetch(GD_API+'/'+id+':batchUpdate','POST',{requests:need.map(function(n){return {addSheet:{properties:{title:n[0],gridProperties:{frozenRowCount:1}}}}})}).then(function(j){
+      var add={};(j.replies||[]).forEach(function(r,i){add[need[i][0]]=r.addSheet.properties.sheetId});
+      return gdFetch(GD_API+'/'+id+'/values:batchUpdate','POST',{valueInputOption:'RAW',data:need.map(function(n){return {range:"'"+n[0]+"'!A1",values:[n[1]]}})}).then(function(){
+        return gdFetch(GD_API+'/'+id+':batchUpdate','POST',{requests:need.map(function(n){return gdHead(add[n[0]])})});
+      }).then(function(){return add});
+    });
+  }
+  // 日報1日分の「日ごと」の行
+  function gdWetSpan(w){
+    var hs=w&&w.hours;if(!hs||!hs.length)return '';
+    var a=-1,b=-1;hs.forEach(function(x,i){if(x&&x.mm>=0.5){if(a<0)a=i;b=i}});
+    return a<0?'':pad2(hs[a].h)+':00-'+pad2((hs[b].h+1)%24)+':00';
+  }
+  function gdDayRow(r){
+    var d=r.date,p=Calc.parseD(d),dep='',rows=loadMeisai(d);
+    if(rows)rows.some(function(x){if(x&&x.kind==='出庫'&&x.board){dep=String(x.board);return true}return false});
+    var mins=Number(r.minutes)||0,sales=r.sales==null?'':Number(r.sales),C=rideCalc(r,d),w=r.weather;
+    return [d,WD[p.getUTCDay()],(S.me&&S.me.shift)||'',dep,mins>0?Math.floor(mins/60)+':'+pad2(mins%60):'',sales,r.rides==null?'':Number(r.rides),
+      (mins>0&&sales!==''&&isFinite(sales))?Math.round(sales/(mins/60)):'',r.longFare?Number(r.longFare):'',(w&&w.kind)||'',gdWetSpan(w),r.crowd||'',C?C.pct:'',C&&C.gavg!=null?C.gavg:'',r.memo||''];
+  }
+  // その日の明細の乗車の行（休憩・出庫・入庫は入れない）
+  function gdMeisaiRows(d){
+    var rows=loadMeisai(d);if(!rows)return [];
+    var r=S.reports.find(function(x){return x.date===d})||null,C=rideCalc(r,d),gap={};
+    if(C)C.gs.forEach(function(g){gap[g.u.x.no]=g.m});
+    return rows.filter(function(x){return Calc.isRide(x)}).map(function(x){
+      var km=Number(x.km);
+      return [d,Number(x.no),x.board||'',x.alight||'',x.from||'',x.to||'',(x.km!==''&&x.km!=null&&isFinite(km))?km:'',Number(x.fare)||0,x.pickup?'迎車':'',HLAB[x.app]||'',gap[x.no]!=null?gap[x.no]:''];
+    });
+  }
+  function gdColA(id,tab){return gdFetch(GD_API+'/'+id+'/values/'+gdRange(tab,'A:A')).then(function(j){return (j.values||[]).map(function(v){return v&&v[0]!=null?String(v[0]):''})})}
+  function gdDays(id,dates){
+    return gdColA(id,'日ごと').then(function(col){
+      var at={};col.forEach(function(v,i){if(at[v]==null)at[v]=i+1});
+      var upd=[],add=[];
+      dates.forEach(function(d){var r=S.reports.find(function(x){return x.date===d});if(!r)return;var row=gdDayRow(r);if(at[d]!=null)upd.push({range:"'日ごと'!A"+at[d]+':O'+at[d],values:[row]});else add.push(row)});
+      var p=upd.length?gdFetch(GD_API+'/'+id+'/values:batchUpdate','POST',{valueInputOption:'RAW',data:upd}):Promise.resolve();
+      return p.then(function(){return add.length?gdFetch(GD_API+'/'+id+'/values/'+gdRange('日ごと','A1')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values:add}):null});
+    });
+  }
+  // 明細：その日の行を全部消してから、乗車の行を足す
+  function gdMeisai(id,sid,dates){
+    var set={};dates.forEach(function(d){set[d]=1});
+    return gdColA(id,'明細').then(function(col){
+      var idx=[];col.forEach(function(v,i){if(set[v])idx.push(i)});
+      var reqs=[],i=idx.length-1;
+      while(i>=0){var e=idx[i],s=e;while(i>0&&idx[i-1]===s-1){s--;i--}reqs.push({deleteDimension:{range:{sheetId:sid,dimension:'ROWS',startIndex:s,endIndex:e+1}}});i--}
+      return reqs.length?gdFetch(GD_API+'/'+id+':batchUpdate','POST',{requests:reqs}):null;
+    }).then(function(){
+      var add=[];dates.forEach(function(d){gdMeisaiRows(d).forEach(function(r){add.push(r)})});
+      return add.length?gdFetch(GD_API+'/'+id+'/values/'+gdRange('明細','A1')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values:add}):null;
+    });
+  }
+  // 書き込みは1つずつ順番に（同じ日が2行にならないように）。o:{days:false で日ごとを書かない, meisai:true で明細も書く}
+  function gdSync(g,dates,o){
+    var run=function(){
+      var wantM=!!o.meisai,wantD=o.days!==false;
+      return gdMeta(g.id).then(function(meta){
+        var need=[];if(wantD&&meta['日ごと']==null)need.push(['日ごと',GD_H1]);if(wantM&&meta['明細']==null)need.push(['明細',GD_H2]);
+        return gdAddTabs(g.id,need).then(function(add){for(var k in add)meta[k]=add[k];return meta});
+      }).then(function(meta){
+        return (wantD?gdDays(g.id,dates):Promise.resolve()).then(function(){return wantM?gdMeisai(g.id,meta['明細'],dates):null});
+      });
+    };
+    var p=GD.q.catch(GD_EMPTY).then(run);GD.q=p;return p;
+  }
+  function gdMeisaiDates(){var a=[];try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nippo_meisai_')===0&&loadMeisai(k.slice(13)))a.push(k.slice(13))})}catch(e){}return a.sort()}
+  function gdAllDates(){return S.reports.filter(function(r){return r.sales!=null}).map(function(r){return r.date})}
+  // 書いた結果を、保存した記録（まだ書けていない日・最後に書いた日）に反映する
+  function gdDone(dates,ok){
+    var g=gdLoad();if(!g)return;
+    var pend=(g.pend||[]).filter(function(d){return dates.indexOf(d)<0});
+    if(ok){var mx=g.last||'';dates.forEach(function(d){if(d>mx&&S.reports.some(function(r){return r.date===d}))mx=d});g.last=mx}
+    else dates.forEach(function(d){if(pend.indexOf(d)<0)pend.push(d)});
+    g.pend=pend.sort();gdSave(g);
+  }
+  // 送信ボタンを押したその場で、トークンを用意しておく（保存の後に書くため）
+  function gdPre(){
+    if(DEMO||!GDRIVE_CLIENT_ID||!gdLoad())return;
+    GD.pre=gdAsk('');GD.pre.catch(GD_EMPTY);
+  }
+  // 日報の保存が成功した後：連携していれば、その日の行を書く。失敗しても日報の保存は止めない
+  function gdAfterSave(date){
+    var g=gdLoad();if(DEMO||!g||!GDRIVE_CLIENT_ID)return;
+    var pre=GD.pre||Promise.reject(new Error('nopre'));GD.pre=null;
+    pre.then(function(){return gdSync(g,[date],{meisai:!!g.meisai})}).then(function(){gdDone([date],true);gdRender()},function(e){
+      gdDone([date],false);GD.msg=e&&e.message==='nopre'?'ログインが必要です。「今書く」を押してください。':gdMsg(e);GD.err=true;gdRender();
+      showToast('Googleドライブに書けませんでした。マイページの「今書く」で、もう一度書けます',4200);
+    });
+  }
+  function gdSet(msg,err){GD.msg=msg||'';GD.err=!!err;gdRender()}
+  function gdRender(){
+    var card=$('gd-card');if(!card)return;
+    var on=DEMO||!!GDRIVE_CLIENT_ID;card.hidden=!on;if(!on)return;
+    var g=DEMO?null:gdLoad(),dis=GD.busy?' disabled':'',h;
+    if(!g){
+      h='<p class="t" style="margin:0">あなたのGoogleドライブに「Taxi Labo の記録」というシートを作り、日報を送るたびに書き足します。ChatGPT・Gemini・Claude にGoogleドライブをつなぐと、AIにあなたの成績を聞けます。</p>'+
+        '<button type="button" class="btn sub wide gd-go" id="gd-go"'+dis+'><span class="gd-dot"></span>Googleでログインして連携</button>'+
+        '<p class="t" style="margin:0">このアプリが作ったシートだけを触ります。あなたのほかのファイルは見えません。</p>';
+    }else{
+      var pn=(g.pend||[]).length;
+      h='<div class="gd-row"><span>連携しているアカウント</span><span>'+esc(g.email||'（確認できません）')+'</span></div>'+
+        '<div class="gd-row"><span>最後に書いた日</span>'+(g.last?'<b>'+esc(mdLabel(g.last))+' の日報 ✓</b>':'<span>まだありません</span>')+'</div>'+
+        (pn?'<div class="gd-row"><span>まだ書いていない日 '+pn+'日</span><button type="button" class="mini" id="gd-now"'+dis+'>今書く</button></div>':'')+
+        '<div class="gd-row"><label for="gd-meisai">全乗車明細も入れる</label><input type="checkbox" class="gd-sw" id="gd-meisai" role="switch"'+(g.meisai?' checked':'')+dis+'></div>'+
+        '<p class="t" style="margin:6px 0">明細にはお客さんの乗り降りの町と時刻が入ります。入れると、AIに「どこで次のお客さんが取れたか」も聞けます。オンにすると、この電話にある今までの明細も全部入れます。オフにしても、もう書いた明細はシートに残ります。</p>'+
+        '<a class="btn sub wide gd-open" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(g.id)+'" target="_blank" rel="noopener">シートを開く</a>'+
+        '<button type="button" class="gd-link" id="gd-off"'+dis+'>連携をやめる（シートは消えません）</button>';
+    }
+    $('gd-body').innerHTML=h;
+    setMsg($('gd-msg'),GD.msg,GD.err);
+  }
+  function gdBusy(on,msg){GD.busy=on;GD.msg=on?(msg||''):GD.msg;if(on)GD.err=false;gdRender()}
+  function gdInit(){
+    var card=$('gd-card');if(!card)return;
+    if(!DEMO&&GDRIVE_CLIENT_ID&&gdLoad())gdLib().catch(GD_EMPTY); // 送信ボタンを押した時にすぐ使えるよう、先に読み込んでおく
+    card.addEventListener('click',function(ev){
+      var t=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!t||GD.busy)return;
+      if(t.id==='gd-go'){
+        if(DEMO){gdSet('見本では連携できません。',true);return}
+        gdBusy(true,'Googleにつないでいます');
+        var tk=gdAsk('consent'); // 押したその場で呼ぶ
+        tk.then(function(tok){
+          return fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{'Authorization':'Bearer '+tok}}).then(function(r){return r.ok?r.json():{}},function(){return {}});
+        }).then(function(u){
+          gdBusy(true,'シートを作っています');
+          return gdCreate(u&&u.email||'');
+        }).then(function(g){
+          var all=gdAllDates();g.pend=all.slice();gdSave(g);
+          gdBusy(true,'今までの日報（'+all.length+'日）を書いています');
+          return gdSync(g,all,{meisai:false}).then(function(){gdDone(all,true);gdBusy(false);gdSet('連携できました。今までの日報を「日ごと」に書きました。')},function(e){gdBusy(false);gdSet('シートはできましたが、日報を書ききれませんでした。「今書く」で、もう一度書けます。'+gdMsg(e),true)});
+        }).catch(function(e){gdBusy(false);gdSet(gdMsg(e),true)});
+      }else if(t.id==='gd-now'){
+        var g=gdLoad();if(!g)return;
+        gdBusy(true,'書いています');
+        var tk2=gdAsk('');
+        var ds=(g.pend||[]).filter(function(d){return S.reports.some(function(r){return r.date===d})});
+        tk2.then(function(){return gdSync(g,ds,{meisai:!!g.meisai})}).then(function(){gdDone(g.pend||[],true);gdBusy(false);gdSet('書きました。')},function(e){gdBusy(false);gdSet(gdMsg(e),true)});
+      }else if(t.id==='gd-off'){
+        try{localStorage.removeItem(GD_KEY)}catch(e){}
+        GD.tok=null;GD.exp=0;GD.pre=null;gdSet('連携をやめました。シートはGoogleドライブに残っています。');
+      }
+    });
+    card.addEventListener('change',function(ev){
+      var t=ev.target;if(!t||t.id!=='gd-meisai'||GD.busy)return;
+      var g=gdLoad();if(!g)return;
+      if(!t.checked){g.meisai=false;gdSave(g);gdSet('明細を入れるのをやめました。もう書いた明細は、シートに残っています。');return}
+      gdBusy(true,'今までの明細を書いています');
+      var tk=gdAsk('');
+      tk.then(function(){var ds=gdMeisaiDates();return gdSync(g,ds,{days:false,meisai:true}).then(function(){var g2=gdLoad()||g;g2.meisai=true;gdSave(g2);gdBusy(false);gdSet('明細も入れます。この電話にある今までの明細 '+ds.length+'日分を書きました。')})}).catch(function(e){gdBusy(false);gdSet(gdMsg(e),true)});
+    });
+    gdRender();
+  }
+
   // ===== マイページ =====
   var fullDate=function(iso){var d=Calc.parseD(iso);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（'+WD[d.getUTCDay()]+'）'};
   function renderMy(){
     if(!S.me||!S.me.configured)return;
+    gdRender();
     var me=S.me,acc=Calc.tabAccess(me);
     $('my-name').innerHTML=esc(me.name);
     $('my-line').textContent=[me.pref,me.shift,me.kind==='個人タクシー'?'個人タクシー':me.contract,me.reportType,me.rankJoin&&acc.canJoin?'ランキングに参加':'ランキングに参加していません'].join('・');
@@ -3384,7 +3742,7 @@ var Calc=(function(){
     $('pp-okwrap').hidden=apps;$('pp-ok').checked=false;$('pp-retakewrap').hidden=apps;$('pp-retakeask').hidden=true;
     $('pp-second').hidden=apps;$('pp-add2pick').hidden=true;
     $('pp-crowdcard').hidden=apps;if(!apps)setCrowd('pp',RP.crowd_pp);
-    wxBox('pp-wx',apps?r.weather:null,r.date); // 天気は、送った後のその日の画面だけ
+    wxBox('pp-wx',apps?r.weather:null,r.date);rideBox('pp-ride',apps?r:null,apps?r.date:null); // 天気は、送った後のその日の画面だけ
     if(apps){RP.memo0=r.memo||'';setMemo('pp',RP.memo0,false)}else{$('pp-memo-view').hidden=true;$('pp-memo-box').hidden=false} // 送る時は書く欄を開く（中身は写真を選び直す時に消す）
     $('pp-add2note').hidden=!RP.img2;$('pp-add2').textContent=RP.img2?'2枚目を撮り直す':'2枚目（営業の続き）を足す';
     $('pp-fixnote').hidden=!apps||!!r.manual;$('pp-resend').hidden=!apps; // 数字が違う時は、この画面から写真を送り直せる（2026-12-01 本人）
@@ -3460,7 +3818,7 @@ var Calc=(function(){
     writeApps('rp',r);fillPayInputs(r,mode);
     var anyApp=APPK.some(function(a){return r[a[2]]>0||r[a[3]]>0}); // 手で入れるアプリ別は、「入れる」を押すか、もう入っている時だけ開く
     $('rp-appgrid').hidden=!anyApp;$('rp-appopen').hidden=anyApp;
-    setCrowd('rp',r.crowd||'');setMemo('rp',r.memo||'',true);wxBox('rp-wx',mode==='edit'?r.weather:null,r.date);
+    setCrowd('rp',r.crowd||'');setMemo('rp',r.memo||'',true);wxBox('rp-wx',mode==='edit'?r.weather:null,r.date);rideBox('rp-ride',mode==='edit'?r:null,mode==='edit'?r.date:null);
     $('rp-night').hidden=!r.night;$('rp-night-h').textContent=Calc.dayCutOf(S.me);
     var w=(warns||[]).slice();if(note)w.push('読み取りの時のメモ：'+note);
     var wb=$('rp-warn');wb.hidden=!w.length;wb.innerHTML=w.map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
@@ -3543,13 +3901,14 @@ var Calc=(function(){
     var edit=RP.edit;if(!edit){S.viewTerm=null;S.tdOpen=false}RP.saving=false;RP.held=false;RP.img1=null;RP.img2=null;
     renderAll();show(edit?'records':'today'); // 送信のあとはホームに戻る
     showBanner(mdLabel(rep.date)+' の日報を保存しました');
+    gdAfterSave(rep.date);
   }
   function doSave(overwrite){
     if(RP.saving)return;
     var c=collectReport();
     if(c.err){if(c.quiet){updPhotoNote();var pn=$('rp-photonote');if(pn)pn.scrollIntoView({block:'center'});return}fieldErr(c.id,c.err);return}
     clearFieldErr();
-    RP.saving=true;$('rp-save').disabled=true;setMsg($('rp-msg'),'保存しています');
+    RP.saving=true;$('rp-save').disabled=true;setMsg($('rp-msg'),'保存しています');gdPre();
     api('saveReport',{report:c.report,overwrite:!!overwrite||RP.edit}).then(function(j){
       if(j.status==='conflict'){
         RP.saving=false;$('rp-save').disabled=false;setMsg($('rp-msg'),'');
@@ -3612,7 +3971,7 @@ var Calc=(function(){
       var a=readApps('pp');
       if(a.err){fieldErr(a.id,a.err);return}
       clearFieldErr();
-      RP.saving=true;$('pp-send').disabled=true;setMsg($('pp-msg'),'保存しています');
+      RP.saving=true;$('pp-send').disabled=true;setMsg($('pp-msg'),'保存しています');gdPre();
       var done=function(){RP.saving=false;$('pp-send').disabled=RP.mode!=='apps'&&!$('pp-ok').checked};
       if(RP.mode==='apps'){
         // アプリ別（入れる人だけ）とメモ（変えた時だけ）を保存する
@@ -3622,7 +3981,7 @@ var Calc=(function(){
         }).then(function(){
           var i=S.reports.findIndex(function(d){return d.date===RP.date});
           if(i>=0){if(hasA)Object.assign(S.reports[i],a.apps);if(memoChg)S.reports[i].memo=memo}
-          done();renderAll();show(RP.backTo||'records');showBanner(mdLabel(RP.date)+(hasA?'の日報を保存しました':'のメモを保存しました'));
+          done();renderAll();show(RP.backTo||'records');showBanner(mdLabel(RP.date)+(hasA?'の日報を保存しました':'のメモを保存しました'));gdAfterSave(RP.date);
         },function(e){done();setMsg($('pp-msg'),e.message,true)});
         return;
       }
@@ -3702,7 +4061,7 @@ var Calc=(function(){
     // 2026-12-05 の公開（数分だけ）で、見本の全乗車明細が本物の画面にも入ってしまった。見本の明細（出庫が 15:52・城東区今福東1）だけを消す
     if(!DEMO){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nippo_meisai_')!==0)return;var o=JSON.parse(localStorage.getItem(k)||'null'),r=o&&o.rows;if(r&&r[0]&&r[0].kind==='出庫'&&r[0].board==='15:52'&&r[0].from==='城東区今福東1'&&r[1]&&r[1].from==='中央区難波3'&&r[1].board==='16:30')localStorage.removeItem(k)})}catch(e){}}
     if(DEMO){var dn=Calc.jstNow(Date.now()).iso;try{if(!localStorage.getItem('nippo_haisha_'+dn))saveTaps(dn,[['go','18:27'],['uber','19:40'],['go','21:55']].map(function(x){return {app:x[0],t:Date.parse(dn+'T'+x[1]+':00+09:00')}}))}catch(e){}} // 見本：今日に押した記録（見本の明細の GO 配車の行に合う時刻。2026-11-25 本人）
-    setupToday();setupMonth();setupRecords();setupRank();setupCompare();setupSetup();setupReport();
+    setupToday();setupMonth();setupRecords();setupRank();setupCompare();setupSetup();setupReport();gdInit();
     // 下の5つのボタン（2026-12-01 本人が案Bに決めた）。真ん中の大きな丸は「日報を送る」（setupReport で付ける）
     $('b-home').addEventListener('click',function(){goTab('today')});
     $('b-rec').addEventListener('click',function(){goTab('records')});
@@ -3811,14 +4170,15 @@ var Calc=(function(){
     }
     // 見本の全乗車明細（作った場所と金額。本物の日報ではない）。n回の乗車のうち2回はGO配車（手配料200円込み）
     function demoRows(n,inTax){
+      var hhmm=function(v){var h=Math.floor(v/60)%24,m=v%60;return (h<10?'0':'')+h+':'+(m<10?'0':'')+m};
       var P=['北区梅田1','中央区難波3','西区北堀江2','北区天神橋5','浪速区元町1','天王寺区上本町6'],rows=[{kind:'出庫',no:0,board:'15:52',alight:'',pickup:false,from:'城東区今福東1',to:'',km:0,fare:0,cash:0,unpaid:0,mark:''}],tot=24,sum=0;
       for(var i=1;i<=n;i++){
         var g=(i===5||i===12),f=i===tot?0:1000+((i*370)%2400);
         if(i===tot)f=inTax+400-sum;
         if(i<tot)sum+=f;
         var h=16+Math.floor(i*30/60),m=(i*30)%60,t=(h%24<10?'0':'')+(h%24)+':'+(m<10?'0':'')+m;
-        rows.push({kind:'乗車',no:i,board:t,alight:t,pickup:g,from:P[i%6],to:P[(i+2)%6],km:2.5,fare:f,cash:0,unpaid:f,mark:g?'G':'N'});
-        if(i%6===0)rows.push({kind:'休憩',no:0,board:t,alight:t,pickup:false,from:P[i%6],to:P[i%6],km:0,fare:0,cash:0,unpaid:0,mark:''});
+        rows.push({kind:'乗車',no:i,board:t,alight:hhmm(h*60+(i*30)%60+12),pickup:g,from:P[i%6],to:P[(i+2)%6],km:2.5,fare:f,cash:0,unpaid:f,mark:g?'G':'N'});
+        if(i%6===0)rows.push({kind:'休憩',no:0,board:hhmm(h*60+m+13),alight:hhmm(h*60+m+28),pickup:false,from:P[i%6],to:P[i%6],km:0,fare:0,cash:0,unpaid:0,mark:''});
       }
       return rows;
     }
