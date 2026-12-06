@@ -2910,10 +2910,13 @@ var Calc=(function(){
   var GD_KEY='nippo_gdrive',GD={tok:null,exp:0,tc:null,wait:null,pre:null,q:Promise.resolve(),busy:false,msg:'',err:false,libP:null};
   var GD_H1=['日付','曜日','勤務','出庫','乗務時間','税抜売上','回数','1時間あたり','ロング','天気','雨の時間','人の多さ','実車の割合','次まで平均','メモ'];
   var GD_H2=['日付','番号','乗った時刻','降りた時刻','乗った所','降りた所','距離km','運賃（税込）','迎車','配車アプリ','次まで（分）'];
+  var GD_H3=['日付','時刻','空','雨（mm）','売上（税抜）','回数'];
+  var GD_TAB3='1時間ごと';
   var GD_HOWTO=[['項目','意味'],
-    ['このシートについて','タクシーの日報アプリ（Taxi Labo）が、乗務員本人のGoogleドライブに作ったシートです。日報を送るたびに、「日ごと」のタブに1日1行が書かれます。AIに成績を聞く時は、このシートを読ませてください。'],
+    ['このシートについて','タクシーの日報アプリ（Taxi Labo）が、乗務員本人のGoogleドライブに作ったシートです。日報を送るたびに、「日ごと」のタブに1日1行、「1時間ごと」のタブに乗務した1時間ごとの行が書かれます。AIに成績を聞く時は、このシートを読ませてください。'],
     ['タブ「日ごと」','1日1行。日付の列（A列）が同じ日は、1行だけです（日報を直すと、その行が書き換わります）。'],
     ['タブ「明細」','お客さんを乗せた1回ごとの行。「全乗車明細も入れる」をオンにした人だけにできます。オフにしても、もう書いた行は消えません。'],
+    ['タブ「1時間ごと」','乗務した1時間ごとに1行。天気（空・雨）と、その時間の売上・回数が入ります。「この時間は雨だと売上が違うか」を聞く時に使います。日付の列（A列）が同じ日は、送り直すと書き換わります。天気が取れていない日は、行がありません。'],
     ['日付','出庫した日（YYYY-MM-DD）。夜勤で日付をまたいで乗務した日も、出庫した日の日付です（0時を過ぎた乗車も、出庫した日の続きです）。'],
     ['曜日','出庫した日の曜日（日・月・火・水・木・金・土）。'],
     ['勤務','昼勤・夜勤・隔日勤務のどれか（本人が設定した勤務）。'],
@@ -2929,6 +2932,11 @@ var Calc=(function(){
     ['実車の割合','全乗車明細を読んだ日だけ入ります。乗務時間のうち、お客さんが乗っていた時間の割合。0〜100の数（%）。個人タクシーの人は、休憩の時間を除いて割っています。'],
     ['次まで平均','全乗車明細を読んだ日だけ入ります。お客さんを降ろしてから、次のお客さんを乗せるまでの時間の平均。単位は分。個人タクシーの人は、休憩の時間を除いています。'],
     ['メモ','本人がその日に書いたメモ。'],
+    ['1時間ごとの時刻','その時間の0分から59分まで（例 20:00 は20:00〜20:59）。24時を過ぎた時間は 00:00、01:00 のように書きます。日付の列は、それでも出庫した日です。'],
+    ['1時間ごとの空','晴れ・曇り・雨・雪のどれか（その時間の天気）。'],
+    ['1時間ごとの雨（mm）','その時間の雨の量。単位はmm。0は雨なしです。0.5mm以上を雨の時間として数えます。'],
+    ['1時間ごとの売上（税抜）','その時間に乗せたお客さんの運賃の合計。単位は円。消費税を含まない金額（税抜）で、乗せた時刻の時間に数えます（例 20:50に乗せて21:10に降ろした乗車は 20:00 の行）。全乗車明細を読んでいない日は、空です。'],
+    ['1時間ごとの回数','その時間に乗せたお客さんの回数。明細を読んでいない日は、空です。この列と売上の列は、「全乗車明細も入れる」をオフにしていても入ります（お客さんの場所は入りません）。'],
     ['明細の運賃（税込）','メーターの運賃。消費税を含む金額（税込）です。日ごとの「税抜売上」とそろえたい時は、運賃 ÷ 1.1 です。'],
     ['明細の時刻','24時間の時:分、日本時間。降りた時刻が日付をまたいでも、日付の列は出庫した日です。'],
     ['明細の迎車','迎車の乗車だけ「迎車」と入ります。'],
@@ -2987,12 +2995,12 @@ var Calc=(function(){
   var gdHead=function(sid){return {repeatCell:{range:{sheetId:sid,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true},backgroundColor:{red:0.91,green:0.94,blue:0.91}}},fields:'userEnteredFormat(textFormat,backgroundColor)'}}};
   function gdCreate(email){
     return gdFetch(GD_API,'POST',{properties:{title:'Taxi Labo の記録',locale:'ja_JP',timeZone:'Asia/Tokyo'},
-      sheets:[{properties:{title:'日ごと',gridProperties:{frozenRowCount:1}}},{properties:{title:'読み方',gridProperties:{frozenRowCount:1}}}]}).then(function(j){
+      sheets:[{properties:{title:'日ごと',gridProperties:{frozenRowCount:1}}},{properties:{title:GD_TAB3,gridProperties:{frozenRowCount:1}}},{properties:{title:'読み方',gridProperties:{frozenRowCount:1}}}]}).then(function(j){
       var id=j.spreadsheetId,ids={};(j.sheets||[]).forEach(function(s){ids[s.properties.title]=s.properties.sheetId});
       if(!id)throw Object.assign(new Error('nocreate'),{gm:'シートを作れませんでした。もう一度お試しください。'});
-      return gdFetch(GD_API+'/'+id+'/values:batchUpdate','POST',{valueInputOption:'RAW',data:[{range:"'日ごと'!A1",values:[GD_H1]},{range:"'読み方'!A1",values:GD_HOWTO}]}).then(function(){
-        return gdFetch(GD_API+'/'+id+':batchUpdate','POST',{requests:[gdHead(ids['日ごと']),gdHead(ids['読み方']),{updateDimensionProperties:{range:{sheetId:ids['読み方'],dimension:'COLUMNS',startIndex:0,endIndex:1},properties:{pixelSize:170},fields:'pixelSize'}},{updateDimensionProperties:{range:{sheetId:ids['読み方'],dimension:'COLUMNS',startIndex:1,endIndex:2},properties:{pixelSize:620},fields:'pixelSize'}}]});
-      }).then(function(){return {id:id,email:email||'',meisai:false,last:'',pend:[]}});
+      return gdFetch(GD_API+'/'+id+'/values:batchUpdate','POST',{valueInputOption:'RAW',data:[{range:"'日ごと'!A1",values:[GD_H1]},{range:"'"+GD_TAB3+"'!A1",values:[GD_H3]},{range:"'読み方'!A1",values:GD_HOWTO}]}).then(function(){
+        return gdFetch(GD_API+'/'+id+':batchUpdate','POST',{requests:[gdHead(ids['日ごと']),gdHead(ids[GD_TAB3]),gdHead(ids['読み方']),{updateDimensionProperties:{range:{sheetId:ids['読み方'],dimension:'COLUMNS',startIndex:0,endIndex:1},properties:{pixelSize:170},fields:'pixelSize'}},{updateDimensionProperties:{range:{sheetId:ids['読み方'],dimension:'COLUMNS',startIndex:1,endIndex:2},properties:{pixelSize:620},fields:'pixelSize'}}]});
+      }).then(function(){return {id:id,email:email||'',meisai:false,hr:false,last:'',pend:[]}});
     });
   }
   function gdMeta(id){return gdFetch(GD_API+'/'+id+'?fields='+encodeURIComponent('sheets.properties(sheetId,title)')).then(function(j){var m={};(j.sheets||[]).forEach(function(s){m[s.properties.title]=s.properties.sheetId});return m})}
@@ -3028,6 +3036,16 @@ var Calc=(function(){
       return [d,Number(x.no),x.board||'',x.alight||'',x.from||'',x.to||'',(x.km!==''&&x.km!=null&&isFinite(km))?km:'',Number(x.fare)||0,x.pickup?'迎車':'',HLAB[x.app]||'',gap[x.no]!=null?gap[x.no]:''];
     });
   }
+  // その日の「1時間ごと」の行：天気の hours（乗務の時間だけ）に、全乗車明細の売上・回数を合わせる（wxStrip と同じ数え方）。天気の無い日は行なし
+  function gdHourRows(d){
+    var r=S.reports.find(function(x){return x.date===d}),w=r&&r.weather,hs=w&&w.hours;
+    if(!hs||!hs.length)return [];
+    var rows=loadMeisai(d),by={},has=false,SKY={s:'晴れ',k:'曇り',r:'雨',y:'雪'};
+    if(rows)rows.forEach(function(x){if(!Calc.isRide(x))return;var m=/^(\d{1,2}):/.exec(String(x.board||''));if(!m)return;has=true;var h=+m[1]%24;by[h]=by[h]||{s:0,n:0};by[h].s+=(Number(x.fare)||0)/1.1;by[h].n++});
+    return hs.map(function(x){var b=by[x.h]||{s:0,n:0},mm=Number(x.mm);
+      return [d,pad2(x.h)+':00',SKY[x.sky]||'',isFinite(mm)?mm:0,has?Math.round(b.s):'',has?b.n:''];
+    });
+  }
   function gdColA(id,tab){return gdFetch(GD_API+'/'+id+'/values/'+gdRange(tab,'A:A')).then(function(j){return (j.values||[]).map(function(v){return v&&v[0]!=null?String(v[0]):''})})}
   function gdDays(id,dates){
     return gdColA(id,'日ごと').then(function(col){
@@ -3038,17 +3056,18 @@ var Calc=(function(){
       return p.then(function(){return add.length?gdFetch(GD_API+'/'+id+'/values/'+gdRange('日ごと','A1')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values:add}):null});
     });
   }
-  // 明細：その日の行を全部消してから、乗車の行を足す
-  function gdMeisai(id,sid,dates){
+  // 明細・1時間ごと：その日の行を全部消してから、行を足す
+  function gdMeisai(id,sid,dates){return gdReplace(id,sid,'明細',dates,gdMeisaiRows)}
+  function gdReplace(id,sid,tab,dates,rowsOf){
     var set={};dates.forEach(function(d){set[d]=1});
-    return gdColA(id,'明細').then(function(col){
+    return gdColA(id,tab).then(function(col){
       var idx=[];col.forEach(function(v,i){if(set[v])idx.push(i)});
       var reqs=[],i=idx.length-1;
       while(i>=0){var e=idx[i],s=e;while(i>0&&idx[i-1]===s-1){s--;i--}reqs.push({deleteDimension:{range:{sheetId:sid,dimension:'ROWS',startIndex:s,endIndex:e+1}}});i--}
       return reqs.length?gdFetch(GD_API+'/'+id+':batchUpdate','POST',{requests:reqs}):null;
     }).then(function(){
-      var add=[];dates.forEach(function(d){gdMeisaiRows(d).forEach(function(r){add.push(r)})});
-      return add.length?gdFetch(GD_API+'/'+id+'/values/'+gdRange('明細','A1')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values:add}):null;
+      var add=[];dates.forEach(function(d){rowsOf(d).forEach(function(r){add.push(r)})});
+      return add.length?gdFetch(GD_API+'/'+id+'/values/'+gdRange(tab,'A1')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values:add}):null;
     });
   }
   // 書き込みは1つずつ順番に（同じ日が2行にならないように）。o:{days:false で日ごとを書かない, meisai:true で明細も書く}
@@ -3057,9 +3076,16 @@ var Calc=(function(){
       var wantM=!!o.meisai,wantD=o.days!==false;
       return gdMeta(g.id).then(function(meta){
         var need=[];if(wantD&&meta['日ごと']==null)need.push(['日ごと',GD_H1]);if(wantM&&meta['明細']==null)need.push(['明細',GD_H2]);
-        return gdAddTabs(g.id,need).then(function(add){for(var k in add)meta[k]=add[k];return meta});
+        var newH=meta[GD_TAB3]==null;if(newH)need.push([GD_TAB3,GD_H3]);
+        return gdAddTabs(g.id,need).then(function(add){for(var k in add)meta[k]=add[k];meta._newH=newH;return meta});
       }).then(function(meta){
-        return (wantD?gdDays(g.id,dates):Promise.resolve()).then(function(){return wantM?gdMeisai(g.id,meta['明細'],dates):null});
+        return (wantD?gdDays(g.id,dates):Promise.resolve()).then(function(){return wantM?gdMeisai(g.id,meta['明細'],dates):null}).then(function(){
+          // 「1時間ごと」：タブが無かった時、またはまだ今までの分を入れていない時は、一度だけ今までの日報を全部入れる。済んだら印を付ける
+          var g1=gdLoad()||g,back=meta._newH||!g1.hr,ds=dates;
+          if(back){var seen={};ds=gdAllDates().concat(dates).filter(function(d){if(seen[d])return false;seen[d]=1;return true})}
+          var howto=meta._newH&&meta['読み方']!=null?gdFetch(GD_API+'/'+g.id+'/values/'+gdRange('読み方','A1')+'?valueInputOption=RAW','PUT',{values:GD_HOWTO}):Promise.resolve();
+          return howto.then(function(){return gdReplace(g.id,meta[GD_TAB3],GD_TAB3,ds,gdHourRows)}).then(function(){if(back){var g2=gdLoad()||g;g2.hr=true;gdSave(g2)}});
+        });
       });
     };
     var p=GD.q.catch(GD_EMPTY).then(run);GD.q=p;return p;
@@ -3094,7 +3120,7 @@ var Calc=(function(){
     var on=DEMO||!!GDRIVE_CLIENT_ID;card.hidden=!on;if(!on)return;
     var g=DEMO?null:gdLoad(),dis=GD.busy?' disabled':'',h;
     if(!g){
-      h='<p class="t" style="margin:0">あなたのGoogleドライブに「Taxi Labo の記録」というシートを作り、日報を送るたびに書き足します。ChatGPT・Gemini・Claude にGoogleドライブをつなぐと、AIにあなたの成績を聞けます。</p>'+
+      h='<p class="t" style="margin:0">あなたのGoogleドライブに「Taxi Labo の記録」というシートを作り、日報を送るたびに書き足します（日ごと・1時間ごとの天気と売上）。ChatGPT・Gemini・Claude にGoogleドライブをつなぐと、AIにあなたの成績を聞けます。</p>'+
         '<button type="button" class="btn sub wide gd-go" id="gd-go"'+dis+'><span class="gd-dot"></span>Googleでログインして連携</button>'+
         '<p class="t" style="margin:0">このアプリが作ったシートだけを触ります。あなたのほかのファイルは見えません。</p>';
     }else{
