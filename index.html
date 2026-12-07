@@ -3784,6 +3784,7 @@ var Calc=(function(){
     $('pp-send').hidden=false; // 記録の日の画面でも、メモを保存するのでいつも出す
     $('pp-send').disabled=!apps;$('pp-hint').hidden=apps;
     ppConfirmShow(false);$('pp-msg').hidden=false;setMsg($('pp-msg'),'');clearFieldErr();
+    RP.psig0=formSig('pp');ppDirty();
     rpStage('photo');
   }
   function openApps(r,back){RP.held=false;RP.date=r.date;RP.backTo=back;RP.thumb='';showPhoto('apps',r,[]);show('report')}
@@ -3850,8 +3851,15 @@ var Calc=(function(){
     var wb=$('rp-warn');wb.hidden=!w.length;wb.innerHTML=w.map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
     var th=$('rp-thumb');if(RP.thumb){th.src=RP.thumb;th.hidden=false}else{th.removeAttribute('src');th.hidden=true}
     setMsg($('rp-msg'),'');clearFieldErr();rpConfirmShow(false);$('rp-save').disabled=false;updPhotoNote();
+    RP.sig0=rpSig();rpDirty();
     rpStage('check');
   }
+  // 仕事の詳細から開いた時（直す時）は、数字などを変えるまで下の「やめる・保存する」を出さない。元に戻すとまた消える（2026-12-07 本人。見るだけなのに下にずっと出ていて紛らわしい）
+  // 写真で送った日の詳細（アプリ別の売上・メモを入れる所）も同じ
+  function formSig(pre){var a=[];Array.prototype.forEach.call($(pre+'-body').querySelectorAll('input,textarea'),function(el){a.push(el.id+'='+(el.type==='checkbox'||el.type==='radio'?el.checked:el.value))});return a.join('|')+'|c='+(RP['crowd_'+pre]||'')}
+  function rpSig(){return formSig('rp')}
+  function rpDirty(){$('rp-foot').hidden=!!RP.edit&&rpSig()===RP.sig0}
+  function ppDirty(){if(!$('pp-confirm').hidden)return;$('pp-foot').hidden=RP.mode==='apps'&&formSig('pp')===RP.psig0}
   function onPhoto(file){
     if(!file)return;
     setMsg($('rp-pickmsg'),'');
@@ -4030,6 +4038,8 @@ var Calc=(function(){
     $('pp-over').addEventListener('click',function(){ppConfirmShow(false);ppSend(true)});
     $('pp-keep').addEventListener('click',function(){ppConfirmShow(false);setMsg($('pp-msg'),'')});
     $('rp-cancel2').addEventListener('click',function(){show(S.main||'today')});
+    ['input','change'].forEach(function(t){$('rp-body').addEventListener(t,rpDirty)});$('rp-body').addEventListener('click',function(){setTimeout(rpDirty,0)});
+    ['input','change'].forEach(function(t){$('pp-body').addEventListener(t,ppDirty)});$('pp-body').addEventListener('click',function(){setTimeout(ppDirty,0)});
     $('rp-save').addEventListener('click',function(){doSave(false)});
     $('rp-over').addEventListener('click',function(){rpConfirmShow(false);doSave(true)});
     $('rp-keep').addEventListener('click',function(){rpConfirmShow(false);setMsg($('rp-msg'),'')});
