@@ -2212,7 +2212,13 @@ var Calc=(function(){
   function rideCalc(r,date){
     var rows=date?loadMeisai(date):null;if(!rows||!rows.length)return null;
     var cut=Calc.dayCutOf(S.me),kojin=!!S.me&&S.me.kind==='個人タクシー';
-    var tm=function(s){var m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));if(!m)return null;var v=Number(m[1])*60+Number(m[2]);return Number(m[1])<cut?v+1440:v};
+    // 時刻は、その日の出庫の時刻を起点に並べる。出庫より前の時刻は、日をまたいだ後（翌日）にする（2026-12-08 本人：0時〜23時59分で切ると、夜勤の朝の乗車が出庫の前に来てしまう）
+    // 出庫の行が無い日は、明細のいちばん上の時刻を起点にする。どちらも無い時だけ、今まで通り「日付が切り替わる時刻」で分ける
+    var raw=function(s){var m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));return m?Number(m[1])*60+Number(m[2]):null};
+    var anchor=null;
+    rows.some(function(x){if(x&&x.kind==='出庫'){var v=raw(x.board);if(v!=null){anchor=v;return true}}return false});
+    if(anchor==null)rows.some(function(x){var v=x?raw(x.board):null;if(v!=null){anchor=v;return true}return false});
+    var tm=function(s){var v=raw(s);if(v==null)return null;if(anchor==null)return Math.floor(v/60)<cut?v+1440:v;return v<anchor-30?v+1440:v};
     var rides=[],rests=[],start=null,ret=null;
     rows.forEach(function(x){
       if(!x)return;
