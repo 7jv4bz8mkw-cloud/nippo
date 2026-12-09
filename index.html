@@ -623,6 +623,7 @@ img.thumb{cursor:zoom-in}
 .ev-strip i{border-radius:2px;background:var(--ev-cell)}
 .ev-ticks{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));font-size:10.5px;color:var(--muted);margin-top:2px}
 .ev-ticks span{grid-column:span 4;white-space:nowrap}.ev-ticks span:last-child{grid-column:span 2}
+.ev-rain{color:var(--sat);font-weight:700;font-size:12.5px}#ev-today small.ev-rain{color:var(--sat)}
 .ev-pk{font-size:12.5px;margin-top:2px}.ev-pk em{font-style:normal;font-weight:700;color:var(--ev-peak)}
 </style>
 </head>
@@ -4135,7 +4136,7 @@ var Calc=(function(){
     list.sort(function(a,b){return a.e-b.e});
     if(!list.length){card.hidden=true}else{
       var h='<h2>今日の終演ピーク（大阪）</h2>';
-      list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small></span><span class="ev-pp">'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
+      list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small>'+(x.ev.w?'<small class="ev-rain">☂ '+evEsc(x.ev.w)+'</small>':'')+'</span><span class="ev-pp">'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
       h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'7日間の一覧で見る ›</button>';
       card.innerHTML=h;card.hidden=false;
     }
@@ -4167,7 +4168,7 @@ var Calc=(function(){
       week.forEach(function(dd){var l=lab(dd.date);out+='<div class="ev-dh">'+evEsc(l.md)+'（'+l.w+'）</div>';
         if(!dd.ev.length)out+='<p class="t" style="margin:6px 0">'+(dd.none&&dd.date>lastD?'まだ調べていません（毎週月曜に翌週分を入れます）。':'大きなイベントはありません。')+'</p>';
         dd.ev.forEach(function(ev){var cells=EV_SLOTS.map(function(m){return '<i class="'+evCell(ev,m).st+'"></i>'}).join('');var pk=(ev.b||[]).map(function(b){var e=evMin(b[2]);return e==null?'':evFmt(e)+'〜'+evFmt(e+60)}).join('、');
-          out+='<div class="ev-w"><div class="h"><b>'+evEsc(ev.n)+'</b><span class="ev-pp">'+evEsc(ev.p)+'</span></div><div class="t">'+evEsc(ev.v)+'</div><div class="ev-strip">'+cells+'</div>'+tk+'<div class="ev-pk">ピーク想定 <em>'+evEsc(pk)+'</em></div></div>'})});
+          out+='<div class="ev-w"><div class="h"><b>'+evEsc(ev.n)+'</b><span class="ev-pp">'+evEsc(ev.p)+'</span></div><div class="t">'+evEsc(ev.v)+'</div>'+(ev.w?'<div class="ev-rain">☂ '+evEsc(ev.w)+'</div>':'')+'<div class="ev-strip">'+cells+'</div>'+tk+'<div class="ev-pk">ピーク想定 <em>'+evEsc(pk)+'</em></div></div>'})});
     }
     body.innerHTML=out;
     $('ev-note').textContent='終演時刻は推定です（ライブは開演から約2〜2.5時間、サッカーはキックオフから約1時間55分など）。人数は収容数・席数の目安です。'+(EV.data.updated?'更新：'+EV.data.updated:'');
