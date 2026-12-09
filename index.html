@@ -388,6 +388,10 @@ body{font-size:16px}
 .tb-g3 .k{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-g3 .v{font-size:16px;font-weight:700;display:block}
 .tb-g3 .s{font-size:12px;color:var(--muted);display:block}
+.tb-cmp{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted);line-height:1.35}
+.tb-cmp span{display:block}
+.tb-cmp b{display:block;font-size:14px;color:var(--fg)}
+.tb-cmp b.top{color:var(--accent)}
 .tb-grp{border:1px solid var(--line);border-radius:8px;padding:8px}
 .tb-grp .row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .tb-grp input{flex:1;min-width:0;font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
@@ -1173,6 +1177,7 @@ img.thumb{cursor:zoom-in}
         </div>
       </div>
       <p class="t" style="margin:0">売上は、全乗車明細（この電話の中にだけあります）で、お客さんを乗せた時刻の時間帯に運賃（税抜）を入れています。1時間あたりは、その時間帯に乗務していた時間（休憩を除く）で割っています。区切りと曜日の分け方は、この電話に覚えます。</p>
+      <p class="t" style="margin:0">みんなと比べるために、30分ごとの売上の合計だけを、名前を付けずに送っています。乗せた場所などの明細は送りません。比べる数字は、同じ営業区域・同じ勤務の人が3人以上の時だけ出ます。</p>
     </div>
 
     <!-- 過去の日を探す（2026-11-24 本人）：曜日・日にちの区切り・街の人の多さ。同じ段の中は「どれか」、段どうしは「全部」 -->
@@ -2810,7 +2815,8 @@ var Calc=(function(){
   function tbDays(){
     var c=Calc.dayCutOf(S.me),groups=Calc.groupTerms(S.reports,S.me.closeDay,todayIso()),n=TB.per==='all'?groups.length:+TB.per,out=[],miss=0;
     groups.slice(0,n).forEach(function(g){g.days.forEach(function(r){var d=tbDay(r.date,c);if(d){d.date=r.date;out.push(d)}else miss++})});
-    return {days:out,miss:miss,label:TB.per==='all'?'全部の記録':TB.per==='3'?'直近3か月度':groups[0].term.label};
+    var to=todayIso(),from=groups[Math.min(n,groups.length)-1].term.start;
+    return {days:out,miss:miss,from:from,to:to,label:TB.per==='all'?'全部の記録':TB.per==='3'?'直近3か月度':groups[0].term.label};
   }
   function tbRange(days){
     var lo=null,hi=null;days.forEach(function(d){if(lo==null||d.st<lo)lo=d.st;if(hi==null||d.en>hi)hi=d.en});
@@ -2841,7 +2847,7 @@ var Calc=(function(){
     });
     return r;
   }
-  function tbBlock(title,r,bands,COL){
+  function tbBlock(title,r,bands,COL,cg){
     var h='<div class="card"><div class="row" style="align-items:baseline"><h4 style="margin:0">'+esc(title)+'</h4><span class="t">'+r.n+'日</span></div>';
     if(!r.n)return h+'<p class="t" style="margin:6px 0 0">この期間に、明細のある日がありません。</p></div>';
     h+='<div class="t" style="margin-top:2px">1日平均 <b style="color:var(--fg);font-size:15px">'+yenC(r.tot/r.n)+'</b></div><div class="tb-stk">';
@@ -2850,25 +2856,35 @@ var Calc=(function(){
     r.b.forEach(function(b,i){
       h+='<div style="border-color:'+COL[i]+'"><span class="k">'+esc(bands[i][0])+'</span><span class="v num">'+(b.d?yenC(b.s/b.d):'—')+'</span>'+
         '<span class="s">'+(r.tot>0?Math.round(b.s/r.tot*100):0)+'%'+(b.d?'・'+(Math.round(b.n/b.d*10)/10)+'回':'')+'</span>'+
-        '<span class="s">'+(b.m>0?'1時間 '+yenC(b.s/(b.m/60)):'')+'</span></div>';
+        '<span class="s">'+(b.m>0?'1時間 '+yenC(b.s/(b.m/60)):'')+'</span>'+
+        (cg&&cg.all?'<span class="tb-cmp"><span>上位10%</span><b class="num top">'+(cg.top[i]!=null?yenC(cg.top[i]):'—')+'</b><span>平均</span><b class="num">'+(cg.all[i]!=null?yenC(cg.all[i]):'—')+'</b></span>':'')+'</div>';
     });
-    return h+'</div></div>';
+    h+='</div>';
+    if(cg&&cg.all)h+='<div class="t" style="margin-top:8px">比べる相手 '+cg.n+'人の1日平均 '+yenC(cg.allDay)+'／上位10%の人 '+yenC(cg.topDay)+'</div>';
+    return h+'</div>';
   }
-  function renderTband(){
+  function renderTband(fromCmp){
     var cfg=tbLoad(),D=tbDays(),rg=tbRange(D.days);TB.lo=rg[0];TB.hi=rg[1];
     [].forEach.call($('tb-per').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.p===TB.per))});
     tbSlider();
     var bands=tbBands(),COL=['#2f7d6d','#3b5fa8','#8a4fa0'],h='';
-    h+=tbBlock(D.label+'の全部',tbCalc(D.days,bands),bands,COL);
-    cfg.groups.forEach(function(g){if(!g.kinds.length)return;
+    var C=TB.cmp&&TB.cmp.groups?TB.cmp.groups:[],ch='';
+    if(TB.cmp&&TB.cmp.err)ch='みんなとの比べる数字を読み込めませんでした。電波の良い所で開き直してください。';
+    else if(TB.cmp&&TB.cmp.groups){var who=(TB.cmp.area||TB.cmp.pref)+'の'+TB.cmp.shift+'の人';
+      ch=C[0]&&C[0].all?'各時間帯の下の「上位10%」「平均」は、'+who+'（'+C[0].n+'人。自分も入ります）の、1日あたりの売上です。上位10%は、1日の売上が多い順に上から1割の人です。':'比べる相手（'+who+'）が、まだ'+(C[0]?C[0].n:0)+'人です。'+TB.cmp.min+'人以上になると、平均と上位10%が出ます。'}
+    else ch='みんなとの比べる数字を読み込んでいます…';
+    h+='<p class="t" style="margin:0">'+esc(ch)+'</p>';
+    h+=tbBlock(D.label+'の全部',tbCalc(D.days,bands),bands,COL,C[0]);
+    cfg.groups.forEach(function(g,gi){if(!g.kinds.length)return;
       var ks=TB_KINDS.filter(function(k){return g.kinds.indexOf(k[0])>=0}).map(function(k){return k[1]}).join('・');
-      h+=tbBlock((g.name||'名前なし')+(g.name===ks?'':'（'+ks+'）'),tbCalc(D.days.filter(function(d){return g.kinds.indexOf(tbKind(d.date))>=0}),bands),bands,COL);
+      h+=tbBlock((g.name||'名前なし')+(g.name===ks?'':'（'+ks+'）'),tbCalc(D.days.filter(function(d){return g.kinds.indexOf(tbKind(d.date))>=0}),bands),bands,COL,C[gi+1]);
     });
     var note='1日平均は、その時間帯に乗務していた日で割っています。';
     if(D.miss)note+='明細がこの電話に無い日（'+D.miss+'日）は入っていません。';
     $('tb-res').innerHTML=h+'<p class="t" style="margin:0">'+esc(note)+'</p>';
     $('tb-gbox').hidden=!TB.gOpen;$('tb-gbtn').setAttribute('aria-expanded',String(TB.gOpen));$('tb-gic').textContent=TB.gOpen?'▲':'▼';
-    if(TB.gOpen)renderTbGroups();
+    if(TB.gOpen&&!fromCmp)renderTbGroups();
+    if(!fromCmp){tbFetch();tbSync()}
   }
   function renderTbGroups(){
     var cfg=tbLoad(),h='';
@@ -2878,6 +2894,37 @@ var Calc=(function(){
       h+='</div></div>';
     });
     $('tb-groups').innerHTML=h;
+  }
+  // ----- みんなと比べる（2026-12-10 本人）：30分ごと（48枠）の売上の合計だけを名前を付けずに裏に送り、同じ営業区域・同じ勤務の平均と上位10%を返してもらう -----
+  var TB_SENT='nippo_tb_sent';
+  // その日の48枠：0時0分〜の30分ごと（時計の時刻）。乗務していない枠は null、乗務していた枠は乗せた運賃（税抜）の合計
+  function tbSlots(date,c){
+    var d=tbDay(date,c);if(!d)return null;var a=[],i;for(i=0;i<48;i++)a.push(null);
+    for(var t=Math.floor(d.st/30)*30;t<d.en;t+=30)a[Math.floor((t%1440)/30)]=0;
+    d.rides.forEach(function(x){var k=Math.floor((x.t%1440)/30);a[k]=(a[k]||0)+x.yen});
+    return a.map(function(v){return v==null?null:Math.round(v)});
+  }
+  function tbSync(){
+    if(DEMO||TB.syncing||!S.me)return;var sent={};try{sent=JSON.parse(localStorage.getItem(TB_SENT)||'{}')||{}}catch(e){}
+    var c=Calc.dayCutOf(S.me),days=[],marks={};
+    try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nippo_meisai_')!==0)return;var date=k.slice(13);if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+      var o=JSON.parse(localStorage.getItem(k)||'null'),v=String(o&&o.savedAt||'1');if(sent[date]===v||days.length>=120)return;
+      var s=tbSlots(date,c);if(s){days.push({date:date,slots:s});marks[date]=v}})}catch(e){}
+    if(!days.length)return;TB.syncing=true;
+    api('saveSlots',{days:days}).then(function(){Object.keys(marks).forEach(function(d){sent[d]=marks[d]});try{localStorage.setItem(TB_SENT,JSON.stringify(sent))}catch(e){}TB.syncing=false;TB.cmpKey='';if(S.rcSub==='t')tbFetch()},function(){TB.syncing=false});
+  }
+  function tbReq(D){
+    var cfg=tbLoad(),c=Calc.dayCutOf(S.me),bands=tbBands(),kinds={},lo=c*60,hi=c*60+1440;
+    for(var t=Calc.parseD(D.from);t<=Calc.parseD(D.to);t+=Calc.DAY){var iso=new Date(t).toISOString().slice(0,10),k=tbKind(iso),gs=[];cfg.groups.forEach(function(g,i){if(g.kinds.indexOf(k)>=0)gs.push(i)});if(gs.length)kinds[iso]=gs}
+    var bs=bands.map(function(b){var a=[];for(var i=0;i<48;i++){var m=i*30;if(m<lo)m+=1440;if(m>=Math.max(b[1],lo)&&m<Math.min(b[2],hi))a.push(i)}return a});
+    return {from:D.from,to:D.to,groups:cfg.groups.length,kinds:kinds,bands:bs};
+  }
+  function tbFetch(){
+    if(!S.me)return;var D=tbDays(),q=tbReq(D),key=JSON.stringify(q);
+    if(key===TB.cmpKey)return;TB.cmpKey=key;clearTimeout(TB.cmpT);
+    TB.cmpT=setTimeout(function(){
+      api('bandCompare',q).then(function(j){if(TB.cmpKey!==key)return;TB.cmp=j;if(S.rcSub==='t')renderTband(true)},function(){if(TB.cmpKey===key){TB.cmp={err:true};if(S.rcSub==='t')renderTband(true)}});
+    },500);
   }
   function initTband(){
     [].forEach.call($('tb-per').querySelectorAll('button'),function(b){b.addEventListener('click',function(){TB.per=b.dataset.p;renderTband()})});
@@ -3898,7 +3945,7 @@ var Calc=(function(){
     $('mx-app').innerHTML=ap;
     show('meisai');
   }
-  function saveMeisai(date,rows){try{localStorage.setItem('nippo_meisai_'+date,JSON.stringify({v:1,savedAt:Date.now(),rows:rows}))}catch(e){}}
+  function saveMeisai(date,rows){try{localStorage.setItem('nippo_meisai_'+date,JSON.stringify({v:1,savedAt:Date.now(),rows:rows}))}catch(e){}setTimeout(tbSync,1500)}
   // ===== 給料の計算（段階の歩合・決済の手数料・手当。2026-12-05 本人） =====
   // 設定は裏の乗務員シートに1つ（pay）。支払いのボタンの記録と、明細の無い日に手で入れた金額は、電話の中だけ
   function payOf(m){
@@ -4570,6 +4617,7 @@ var Calc=(function(){
   }
 
   function applyLoaded(j,first){
+    setTimeout(function(){try{if(S.me&&S.me.configured)tbSync()}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
     S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
     var td=j.today||{};
     S.today={dep:td.dep||'',ret:td.ret||'',sales:td.sales===''||td.sales==null?'':String(td.sales),goal:td.goal===''||td.goal==null?'':String(td.goal),date:td.date||''};
@@ -4732,6 +4780,8 @@ var Calc=(function(){
     function call(a,d){
       if(a==='load')return delay({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null,hwy:{checked:iso0+' 06:00',off:false,hanshin:{n:1,links:['/drivers/douro/files/20261207_wangansen.pdf']},nexco:{has:true}}});
       if(a==='saveSettings'){Object.assign(me,d.settings);return delay({ok:true})}
+      if(a==='saveSlots')return delay({ok:true,saved:[]});
+      if(a==='bandCompare'){var bc=function(f){return (d.bands||[]).map(function(b){return b.length?Math.round(b.length*1250*f/100)*100:null})};var gg=[];for(var q=0;q<=(d.groups||0);q++)gg.push({n:24,all:bc(1-q*0.03),top:bc(1.55-q*0.03),allDay:52000,topDay:81000});return delay({ok:true,area:me.area||'',pref:me.pref||'大阪府',shift:me.shift||'夜勤',min:3,groups:gg})} // 見本の比べる数字（作り物）
       if(a==='feedback'){if(!String(d.text||'').trim())return Promise.reject(new Error('書く欄に入れてから送ってください。'));return delay({ok:true})} // 見本では、どこにも送らない
       if(a==='saveTerm'){var t=terms[d.term]||(terms[d.term]={});if(d.goal!=null)t.goal=d.goal;if(d.planDays!=null)t.planDays=d.planDays;return delay({ok:true})}
       if(a==='saveToday'){today={date:d.date,dep:d.dep,ret:d.ret,sales:d.sales,goal:d.goal};return delay({ok:true})}
