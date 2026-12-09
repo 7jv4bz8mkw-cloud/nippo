@@ -603,6 +603,16 @@ img.thumb{cursor:zoom-in}
 .ev-days button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ev-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
 .ev-legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* 高速道路の通行止め等：あるかないかの帯と、各社の公式ページへのリンクの一覧（2026-12-09 本人。中身は載せない） */
+.hw-band{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:14px;font-weight:700;text-align:left;border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;background:var(--panel);color:var(--muted)}
+.hw-band[hidden]{display:none}
+.hw-band.on{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+.hw-band .hw-i{flex:none;font-size:16px}.hw-band .hw-t{flex:1;min-width:0;line-height:1.35}.hw-band .hw-g{flex:none;color:var(--accent);font-size:13px}
+.hw-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hw-row:first-of-type{border-top:0}.hw-row .nm{font-weight:700;font-size:15px}.hw-row small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.hw-row a{grid-column:1/-1;display:block;text-align:center;font-weight:700;font-size:14px;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:8px;text-decoration:none;margin-top:6px}
+.hw-pill{font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.hw-pill.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .ev-vg{display:grid;gap:2px 3px}
 .ev-sc{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 4px}
 .ev-vh{font-size:12px;font-weight:700;line-height:1.25;align-self:end;min-width:0;padding-bottom:6px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
@@ -860,6 +870,8 @@ img.thumb{cursor:zoom-in}
   <!-- ホーム：イベント（大阪。2026-12-09 本人） -->
   <section id="v-event" class="stack" hidden>
     <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="false">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button><button type="button" role="tab" data-home="event" aria-selected="true" class="ev-tab">イベント</button></div>
+    <button type="button" class="hw-band" id="hw-band" aria-expanded="false" aria-controls="hw-sheet" hidden></button>
+    <div class="card hw-sheet" id="hw-sheet" hidden></div>
     <div class="card" id="ev-body"></div>
     <div class="ev-legend"><span><i style="background:var(--ev-open)"></i>開場〜開演</span><span><i style="background:var(--ev-show)"></i>公演・試合中</span><span><i style="background:var(--ev-peak)"></i>想定ピーク（終演〜約1時間）</span><span><i style="background:repeating-linear-gradient(135deg,var(--ev-x) 0 3px,transparent 3px 6px)"></i>延長・PK時</span></div>
     <p class="t" id="ev-note" style="margin:0"></p>
@@ -4124,6 +4136,7 @@ var Calc=(function(){
   function setupEvents(){
     $('ev-body').addEventListener('click',function(e){var b=e.target.closest('button[data-evd]');if(!b)return;EV.day=b.dataset.evd;renderEvents()});
     $('ev-today').addEventListener('click',function(e){if(!e.target.closest('.more'))return;goTab('event')});
+    $('hw-band').addEventListener('click',function(){var sh=$('hw-sheet'),op=sh.hidden;sh.hidden=!op;this.setAttribute('aria-expanded',String(op))});
     loadEvents();
   }
   function renderEvents(){
@@ -4141,6 +4154,7 @@ var Calc=(function(){
       card.innerHTML=h;card.hidden=false;
     }
     if(S.view!=='event')return;
+    hwRender();
     EV.mode='week'; // 1日ごとの図はやめ、今日を含む7日間の一覧だけにする（2026-12-09 本人）
     var days=EV.data.days,body=$('ev-body'),out='';
     if(!EV.day||!days.some(function(x){return x.date===EV.day})){var t=todayIso();var f=days.filter(function(x){return x.date>=t})[0];EV.day=(f||days[0]).date}
@@ -4173,6 +4187,27 @@ var Calc=(function(){
     body.innerHTML=out;
     $('ev-note').textContent='終演時刻は推定です（ライブは開演から約2〜2.5時間、サッカーはキックオフから約1時間55分など）。人数は収容数・席数の目安です。'+(EV.data.updated?'更新：'+EV.data.updated:'');
   }
+  // ===== 高速道路の通行止め等（2026-12-09 本人） =====
+  // 裏が土曜・水曜の朝に「あるかどうか」だけを確かめる。各社のサイトポリシーが転載を禁じているので、区間・日時などの中身は出さず、公式ページへのリンクだけにする
+  var HW_HANSHIN_LIST='https://www.hanshin-exp.co.jp/drivers/news/?category=douro';
+  var HW_NEXCO_ROADS=['1011','1912','1072','1073','1720','230D','1721','227E','1210','1020','1241','225A','226D','227F','227D','229B','226B','226C','1201','228C'];
+  function hwNexcoUrl(){var f=todayIso(),t=Calc.addDays(f,7);return 'https://www2.w-nexco.co.jp/traffic_info/construction/traffic.php?order=2&fdate='+f.replace(/-/g,'')+'&tdate='+t.replace(/-/g,'')+'&ak=1&kisei%5B%5D=901&kisei%5B%5D=997&dirc%5B%5D=1&dirc%5B%5D=2&kansai-all=1'+HW_NEXCO_ROADS.map(function(r){return '&road%5B%5D='+r}).join('')}
+  function hwRender(){
+    var band=$('hw-band'),sheet=$('hw-sheet'),h=S.hwy||{},live=!!(S.hwy&&!h.off);
+    var hn=live&&h.hanshin?h.hanshin:null,nx=live&&h.nexco?h.nexco:null;
+    var any=!!((hn&&hn.n)||(nx&&nx.has)),known=!!(hn||nx);
+    band.className='hw-band'+(any?' on':'');
+    band.innerHTML='<span class="hw-i" aria-hidden="true">'+(any?'⚠':'🛣')+'</span><span class="hw-t">'+(any?'高速道路の通行止め等の情報あり':known?'高速道路の通行止め予定：今のところなし':'高速道路の工事・通行止め情報')+'</span><span class="hw-g">'+(any?'詳しくは':'各社の情報')+' ›</span>';
+    band.hidden=false;
+    var pill=function(on,ok){return ok?'<span class="hw-pill'+(on?' on':'')+'">'+(on?'あり':'なし')+'</span>':'<span class="hw-pill">—</span>'};
+    var hLink=hn&&hn.n===1&&hn.links&&hn.links.length===1?'https://www.hanshin-exp.co.jp'+hn.links[0]:HW_HANSHIN_LIST;
+    var out='<h2 style="margin:0 0 2px">高速道路の通行止め・出入口の閉鎖</h2><p class="t" style="margin:0 0 6px">今日から7日間の工事による予定です。中身は各社の公式ページで見てください。</p>';
+    out+='<div class="hw-row"><span class="nm">阪神高速<small>全路線</small></span>'+pill(hn&&hn.n>0,!!hn)+'<a href="'+evEsc(hLink)+'" target="_blank" rel="noopener">阪神高速の公式ページを開く ›</a></div>';
+    out+='<div class="hw-row"><span class="nm">NEXCO西日本<small>関西の全路線（名神・新名神・近畿道・阪和道・西名阪・第二京阪・京滋バイパス・第二阪奈など）</small></span>'+pill(nx&&nx.has,!!nx)+'<a href="'+evEsc(hwNexcoUrl())+'" target="_blank" rel="noopener">NEXCO西日本の公式ページを開く ›</a></div>';
+    out+='<div class="hw-row"><span class="nm">本四高速<small>神戸淡路鳴門道（明石海峡大橋）</small></span>'+pill(false,false)+'<a href="https://www.jb-honshi.co.jp/customer_index/traffic/tsukodome/" target="_blank" rel="noopener">本四高速の公式ページを開く ›</a></div>';
+    out+='<p class="t" style="margin:8px 0 0">あり・なしは毎週土曜と水曜の朝に確かめています'+(h.checked?'（最後に確かめた日時：'+evEsc(h.checked)+'）':'')+'。予定は天候などで変わります。出典：阪神高速道路株式会社・西日本高速道路株式会社・本州四国連絡高速道路株式会社の公式サイト。</p>';
+    sheet.innerHTML=out;
+  }
   function goTab(tab){
     if(tab==='rank'&&!Calc.tabAccess(S.me).rank)tab='compare'; // 順位に入れない人は、平均と比べるだけ
     if(tab==='rank'||tab==='compare'){
@@ -4187,7 +4222,7 @@ var Calc=(function(){
   }
 
   function applyLoaded(j,first){
-    S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};
+    S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
     var td=j.today||{};
     S.today={dep:td.dep||'',ret:td.ret||'',sales:td.sales===''||td.sales==null?'':String(td.sales),goal:td.goal===''||td.goal==null?'':String(td.goal),date:td.date||''};
     // 別の日になっていたら、時間と売上は空に戻す
@@ -4347,7 +4382,7 @@ var Calc=(function(){
     function delay(v,ms){return new Promise(function(r){setTimeout(function(){r(v)},ms||120)})}
     function copy(o){return JSON.parse(JSON.stringify(o))}
     function call(a,d){
-      if(a==='load')return delay({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null});
+      if(a==='load')return delay({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null,hwy:{checked:iso0+' 06:00',off:false,hanshin:{n:1,links:['/drivers/douro/files/20261207_wangansen.pdf']},nexco:{has:true}}});
       if(a==='saveSettings'){Object.assign(me,d.settings);return delay({ok:true})}
       if(a==='feedback'){if(!String(d.text||'').trim())return Promise.reject(new Error('書く欄に入れてから送ってください。'));return delay({ok:true})} // 見本では、どこにも送らない
       if(a==='saveTerm'){var t=terms[d.term]||(terms[d.term]={});if(d.goal!=null)t.goal=d.goal;if(d.planDays!=null)t.planDays=d.planDays;return delay({ok:true})}
