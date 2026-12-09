@@ -587,6 +587,38 @@ img.thumb{cursor:zoom-in}
 /* 目立つ帯の中の字は、どちらのテーマでも白（小さい字も読めるように） */
 [data-skin="sky"] .need .t,[data-skin="sky"] .need .big,[data-skin="pink"] .need .t,[data-skin="pink"] .need .big{color:#fff}
 [data-skin="sky"] .need .mo-split.two>div+div,[data-skin="pink"] .need .mo-split.two>div+div{border-left-color:rgba(255,255,255,.7)}
+
+/* イベント情報（大阪）：2026-12-09 本人が案Aに決めた。ホームの「イベント」と、今日の終演ピークのカード */
+:root{--ev-open:#cce3fd;--ev-show:#6aabf1;--ev-peak:#e8641e;--ev-x:#fbc3a6;--ev-cell:#eceff3}
+@media (prefers-color-scheme:dark){:root{--ev-open:#1f4777;--ev-show:#338ced;--ev-peak:#ff7a3a;--ev-x:#7a3a1c;--ev-cell:#232b37}}
+.hseg button.ev-tab[hidden]{display:none!important}
+#ev-today .evr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+#ev-today .evr:first-of-type{border-top:0}
+#ev-today .tm{font-weight:700;color:var(--ev-peak);font-size:17px;font-variant-numeric:tabular-nums}
+#ev-today .nm{font-size:14px;line-height:1.3}#ev-today .nm small{display:block;color:var(--muted);font-size:12px}
+.ev-pp{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:0 7px;white-space:nowrap}
+#ev-today .more{display:block;margin:6px 0 0 auto;border:0;background:none;color:var(--accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:6px 0}
+.ev-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.ev-days button{font:inherit;font-size:12.5px;font-weight:700;line-height:1.15;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);padding:0;cursor:pointer}
+.ev-days button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.ev-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.ev-legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.ev-vg{display:grid;gap:2px 3px}
+.ev-vh{font-size:12px;font-weight:700;line-height:1.25;align-self:end;overflow-wrap:anywhere}.ev-vh small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.ev-vt{font-size:10.5px;color:var(--muted);text-align:right;padding-right:3px;height:18px;line-height:18px;white-space:nowrap}
+.ev-vc{height:18px;border-radius:2px;background:var(--ev-cell);position:relative}
+.ev-vc.hr,.ev-vt.hr{box-shadow:0 -1px 0 var(--line)}
+.ev-vc.o,.ev-strip i.o{background:var(--ev-open)}.ev-vc.s,.ev-strip i.s{background:var(--ev-show)}.ev-vc.p,.ev-strip i.p{background:var(--ev-peak)}
+.ev-vc.x,.ev-strip i.x{background:repeating-linear-gradient(135deg,var(--ev-x) 0 3px,transparent 3px 6px)}
+.ev-vc b{position:absolute;left:3px;top:0;line-height:18px;font-size:10.5px;color:#fff;white-space:nowrap}
+.ev-dh{background:var(--fg);color:var(--bg);font-weight:700;font-size:13px;border-radius:6px;padding:3px 10px;margin-top:6px}
+.ev-w{padding:6px 0 8px;border-bottom:1px solid var(--line)}
+.ev-w .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ev-w .h b{font-size:14px;line-height:1.3}
+.ev-strip{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:1px;height:22px;margin-top:5px}
+.ev-strip i{border-radius:2px;background:var(--ev-cell)}
+.ev-ticks{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));font-size:10.5px;color:var(--muted);margin-top:2px}
+.ev-ticks span{grid-column:span 4;white-space:nowrap}.ev-ticks span:last-child{grid-column:span 2}
+.ev-pk{font-size:12.5px;margin-top:2px}.ev-pk em{font-style:normal;font-weight:700;color:var(--ev-peak)}
 </style>
 </head>
 <body>
@@ -771,8 +803,9 @@ img.thumb{cursor:zoom-in}
 
   <!-- ホーム：今日 -->
   <section id="v-today" class="stack" hidden>
-    <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="true">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button></div>
+    <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="true">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button><button type="button" role="tab" data-home="event" aria-selected="false" class="ev-tab" hidden>イベント</button></div>
     <div class="todo" id="td-todo"><div><b id="td-todo-t">今日の日報は、まだです</b><span class="t" id="td-todo-s">帰ったら、写真を1枚送るだけ</span></div><button type="button" class="btn" id="td-todo-btn">送る</button></div>
+    <div class="card" id="ev-today" hidden></div>
     <div class="card" id="hm-goal">
       <div id="hm-goal-box" hidden>
         <div class="row"><div><div class="t" id="hm-goal-l"></div><div class="big num" id="hm-goal-v"></div></div><div class="rt"><div class="t">今日までの分</div><b class="num rate" id="hm-goal-r">—</b></div></div>
@@ -818,9 +851,18 @@ img.thumb{cursor:zoom-in}
     </div>
   </section>
 
+  <!-- ホーム：イベント（大阪。2026-12-09 本人） -->
+  <section id="v-event" class="stack" hidden>
+    <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="false">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button><button type="button" role="tab" data-home="event" aria-selected="true" class="ev-tab">イベント</button></div>
+    <div class="seg" role="tablist" aria-label="イベントの見せ方" id="ev-mode"><button type="button" role="tab" data-ev="day" aria-selected="true">1日ごと</button><button type="button" role="tab" data-ev="week" aria-selected="false">週間</button></div>
+    <div class="card" id="ev-body"></div>
+    <div class="ev-legend"><span><i style="background:var(--ev-open)"></i>開場〜開演</span><span><i style="background:var(--ev-show)"></i>公演・試合中</span><span><i style="background:var(--ev-peak)"></i>想定ピーク（終演〜約1時間）</span><span><i style="background:repeating-linear-gradient(135deg,var(--ev-x) 0 3px,transparent 3px 6px)"></i>延長・PK時</span></div>
+    <p class="t" id="ev-note" style="margin:0"></p>
+  </section>
+
   <!-- ホーム：今月 -->
   <section id="v-month" class="stack" hidden>
-    <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="false">今日</button><button type="button" role="tab" data-home="month" aria-selected="true">今月</button></div>
+    <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="false">今日</button><button type="button" role="tab" data-home="month" aria-selected="true">今月</button><button type="button" role="tab" data-home="event" aria-selected="false" class="ev-tab" hidden>イベント</button></div>
     <div class="card sheet" id="mo-goal-sheet" hidden>
       <h4 id="mo-goal-h">今月度の目標を入れる</h4>
       <label class="f" for="mo-goal" style="margin-top:4px">目標の金額（円）を入れて「保存」を押してください</label>
@@ -1865,8 +1907,8 @@ var Calc=(function(){
 
   // ===== 画面の切り替え =====
   // 下の5つのボタン：ホーム（今日・今月）・記録・日報を送る・順位（順位・平均と比べる）・マイページ（2026-12-01 本人が案Bに決めた）
-  var VIEWS=['msg','setup','today','month','records','rank','my','report','meisai','fb'];
-  var MAIN=['today','month','records','rank','compare','my'];
+  var VIEWS=['msg','setup','today','month','event','records','rank','my','report','meisai','fb'];
+  var MAIN=['today','month','event','records','rank','compare','my'];
   var SECOF={compare:'rank'};
   // 下の5つのボタンを出すか。写真を確かめる間・数字を入れる間・設定を直す間などは出さない（やめる・保存を押し忘れないように）
   function barVisible(){
@@ -1878,7 +1920,7 @@ var Calc=(function(){
   }
   function updateChrome(){
     $('bar').hidden=!barVisible();
-    var v=S.view,tab=(v==='today'||v==='month')?'home':v==='records'?'records':(v==='rank'||v==='compare')?'rank':v==='report'?'send':(v==='my'||v==='setup'||v==='fb')?'my':'';
+    var v=S.view,tab=(v==='today'||v==='month'||v==='event')?'home':v==='records'?'records':(v==='rank'||v==='compare')?'rank':v==='report'?'send':(v==='my'||v==='setup'||v==='fb')?'my':'';
     $('b-home').setAttribute('aria-current',String(tab==='home'));
     $('b-rec').setAttribute('aria-current',String(tab==='records'));
     $('b-rank').setAttribute('aria-current',String(tab==='rank'));
@@ -4054,7 +4096,75 @@ var Calc=(function(){
   }
 
   // ===== まとめ =====
-  function renderAll(){renderHead();renderToday();renderMonth();renderRecords();if(S.view==='rank')renderRank();if(S.view==='compare')renderCompare()}
+  function renderAll(){renderHead();renderToday();renderMonth();renderEvents();renderRecords();if(S.view==='rank')renderRank();if(S.view==='compare')renderCompare()}
+  // ===== イベント情報（大阪だけ。2026-12-09 本人が案Aに決めた） =====
+  // 同じ場所の events.json を読む（週2回の自動更新で作り直す）。営業する都道府県が大阪府の人だけに出す
+  var EV={data:null,mode:'day',day:null,loading:false};
+  var EV_START=10*60,EV_SLOTS=[];for(var evi=0;evi<26;evi++)EV_SLOTS.push(EV_START+evi*30);
+  function evEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function evMin(x){var m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?Number(m[1])*60+Number(m[2]):null}
+  function evFmt(m){return Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60)}
+  function evState(b,mid){var o=evMin(b[0]),st=evMin(b[1]),e=evMin(b[2]),x=evMin(b[3]);if(e==null||st==null)return'';if(mid>=e&&mid<e+60)return'p';if(x!=null&&mid>=e+60&&mid<x+60)return'x';if(mid>=st&&mid<e)return's';if(o!=null&&mid>=o&&mid<st)return'o';return''}
+  var EV_RANK={p:4,x:3,s:2,o:1,'':0};
+  function evCell(ev,m){var st='',blk=null;(ev.b||[]).forEach(function(b){var k=evState(b,m+15);if(EV_RANK[k]>EV_RANK[st]){st=k;blk=b}});return {st:st,blk:blk}}
+  function evOn(){return !!(S.me&&S.me.configured&&S.me.pref==='大阪府'&&EV.data&&EV.data.days&&EV.data.days.length)}
+  function evToday(){var d=todayIso();return (EV.data&&EV.data.days||[]).filter(function(x){return x.date===d})[0]||null}
+  function loadEvents(){
+    if(EV.loading)return;EV.loading=true;
+    try{var c=JSON.parse(localStorage.getItem('nippo_events')||'null');if(c&&c.days&&!EV.data)EV.data=c}catch(e){}
+    fetch('events.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
+      if(!j||!Array.isArray(j.days))return;EV.data=j;try{localStorage.setItem('nippo_events',JSON.stringify(j))}catch(e){}
+    }).catch(function(){}).then(function(){EV.loading=false;renderEvents();if(S.view==='today')renderEvents()});
+  }
+  function setupEvents(){
+    $('ev-mode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;EV.mode=b.dataset.ev;renderEvents()});
+    $('ev-body').addEventListener('click',function(e){var b=e.target.closest('button[data-evd]');if(!b)return;EV.day=b.dataset.evd;renderEvents()});
+    $('ev-today').addEventListener('click',function(e){if(!e.target.closest('.more'))return;EV.mode='day';EV.day=todayIso();goTab('event')});
+    loadEvents();
+  }
+  function renderEvents(){
+    var on=evOn();
+    [].forEach.call(document.querySelectorAll('.hseg .ev-tab'),function(b){b.hidden=!on});
+    if(!on){$('ev-today').hidden=true;if(S.view==='event')show('today');return}
+    // 今日の終演ピークのカード（終演の早い順に3件まで）
+    var td=evToday(),card=$('ev-today'),list=[];
+    if(td)td.ev.forEach(function(ev){(ev.b||[]).forEach(function(b){var e=evMin(b[2]);if(e!=null)list.push({e:e,ev:ev})})});
+    list.sort(function(a,b){return a.e-b.e});
+    if(!list.length){card.hidden=true}else{
+      var h='<h2>今日の終演ピーク（大阪）</h2>';
+      list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small></span><span class="ev-pp">'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
+      h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'図で見る ›</button>';
+      card.innerHTML=h;card.hidden=false;
+    }
+    if(S.view!=='event')return;
+    [].forEach.call($('ev-mode').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.ev===EV.mode))});
+    var days=EV.data.days,body=$('ev-body'),out='';
+    if(!EV.day||!days.some(function(x){return x.date===EV.day})){var t=todayIso();var f=days.filter(function(x){return x.date>=t})[0];EV.day=(f||days[0]).date}
+    var WD='日月火水木金土';
+    var lab=function(iso){var p=iso.split('-').map(Number),w=new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay();return {md:p[1]+'/'+p[2],w:WD[w]}};
+    if(EV.mode==='day'){
+      var t0=todayIso(),shown=days.filter(function(x){return x.date>=t0}).slice(0,7);if(!shown.length)shown=days.slice(-7);
+      if(!shown.some(function(x){return x.date===EV.day}))EV.day=shown[0].date;
+      out+='<div class="ev-days" role="group" aria-label="日付">'+shown.map(function(x){var l=lab(x.date);return '<button type="button" data-evd="'+evEsc(x.date)+'" aria-pressed="'+(x.date===EV.day)+'">'+evEsc(l.md)+'<br>'+l.w+'</button>'}).join('')+'</div>';
+      var dd=days.filter(function(x){return x.date===EV.day})[0],evs=dd.ev,l2=lab(dd.date);
+      out+='<h2 style="margin:12px 0 8px">'+evEsc(l2.md)+'（'+l2.w+'）の詳細</h2>';
+      if(!evs.length){out+='<p class="t">この日は、大きなイベントはありません。</p>'}else{
+        var cols='38px repeat('+evs.length+',minmax(0,1fr))';
+        out+='<div class="ev-vg" style="grid-template-columns:'+cols+'"><div></div>'+evs.map(function(ev){return '<div class="ev-vh">'+evEsc(ev.s||ev.n)+'<small>'+evEsc(ev.sv||ev.v)+'</small><span class="ev-pp">'+evEsc(ev.ps||ev.p)+'</span></div>'}).join('')+'</div>';
+        out+='<div class="ev-vg" style="grid-template-columns:'+cols+';margin-top:6px">';
+        EV_SLOTS.forEach(function(m){var hr=m%60?'':' hr';out+='<div class="ev-vt'+hr+'">'+evFmt(m)+'</div>';evs.forEach(function(ev){var c=evCell(ev,m),first=c.st==='p'&&evState(c.blk,m-15)!=='p';out+='<div class="ev-vc '+c.st+hr+'">'+(first?'<b>'+evEsc(c.blk[2])+'</b>':'')+'</div>'})});
+        out+='</div>';
+      }
+    }else{
+      var tk='<div class="ev-ticks">'+[10,12,14,16,18,20,22].map(function(x){return '<span>'+x+'時</span>'}).join('')+'</div>';
+      days.forEach(function(dd){var l=lab(dd.date);out+='<div class="ev-dh">'+evEsc(l.md)+'（'+l.w+'）</div>';
+        if(!dd.ev.length)out+='<p class="t" style="margin:6px 0">大きなイベントはありません。</p>';
+        dd.ev.forEach(function(ev){var cells=EV_SLOTS.map(function(m){return '<i class="'+evCell(ev,m).st+'"></i>'}).join('');var pk=(ev.b||[]).map(function(b){var e=evMin(b[2]);return e==null?'':evFmt(e)+'〜'+evFmt(e+60)}).join('、');
+          out+='<div class="ev-w"><div class="h"><b>'+evEsc(ev.n)+'</b><span class="ev-pp">'+evEsc(ev.p)+'</span></div><div class="t">'+evEsc(ev.v)+'</div><div class="ev-strip">'+cells+'</div>'+tk+'<div class="ev-pk">ピーク想定 <em>'+evEsc(pk)+'</em></div></div>'})});
+    }
+    body.innerHTML=out;
+    $('ev-note').textContent='終演時刻は推定です（ライブは開演から約2〜2.5時間、サッカーはキックオフから約1時間55分など）。人数は収容数・席数の目安です。'+(EV.data.updated?'更新：'+EV.data.updated:'');
+  }
   function goTab(tab){
     if(tab==='rank'&&!Calc.tabAccess(S.me).rank)tab='compare'; // 順位に入れない人は、平均と比べるだけ
     if(tab==='rank'||tab==='compare'){
@@ -4103,7 +4213,7 @@ var Calc=(function(){
     // 2026-12-05 の公開（数分だけ）で、見本の全乗車明細が本物の画面にも入ってしまった。見本の明細（出庫が 15:52・城東区今福東1）だけを消す
     if(!DEMO){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nippo_meisai_')!==0)return;var o=JSON.parse(localStorage.getItem(k)||'null'),r=o&&o.rows;if(r&&r[0]&&r[0].kind==='出庫'&&r[0].board==='15:52'&&r[0].from==='城東区今福東1'&&r[1]&&r[1].from==='中央区難波3'&&r[1].board==='16:30')localStorage.removeItem(k)})}catch(e){}}
     if(DEMO){var dn=Calc.jstNow(Date.now()).iso;try{if(!localStorage.getItem('nippo_haisha_'+dn))saveTaps(dn,[['go','18:27'],['uber','19:40'],['go','21:55']].map(function(x){return {app:x[0],t:Date.parse(dn+'T'+x[1]+':00+09:00')}}))}catch(e){}} // 見本：今日に押した記録（見本の明細の GO 配車の行に合う時刻。2026-11-25 本人）
-    setupToday();setupMonth();setupRecords();setupRank();setupCompare();setupSetup();setupReport();gdInit();
+    setupToday();setupMonth();setupEvents();setupRecords();setupRank();setupCompare();setupSetup();setupReport();gdInit();
     // 下の5つのボタン（2026-12-01 本人が案Bに決めた）。真ん中の大きな丸は「日報を送る」（setupReport で付ける）
     $('b-home').addEventListener('click',function(){goTab('today')});
     $('b-rec').addEventListener('click',function(){goTab('records')});
