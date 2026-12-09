@@ -859,7 +859,6 @@ img.thumb{cursor:zoom-in}
   <!-- ホーム：イベント（大阪。2026-12-09 本人） -->
   <section id="v-event" class="stack" hidden>
     <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="false">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button><button type="button" role="tab" data-home="event" aria-selected="true" class="ev-tab">イベント</button></div>
-    <div class="seg" role="tablist" aria-label="イベントの見せ方" id="ev-mode"><button type="button" role="tab" data-ev="day" aria-selected="true">1日ごと</button><button type="button" role="tab" data-ev="week" aria-selected="false">週間</button></div>
     <div class="card" id="ev-body"></div>
     <div class="ev-legend"><span><i style="background:var(--ev-open)"></i>開場〜開演</span><span><i style="background:var(--ev-show)"></i>公演・試合中</span><span><i style="background:var(--ev-peak)"></i>想定ピーク（終演〜約1時間）</span><span><i style="background:repeating-linear-gradient(135deg,var(--ev-x) 0 3px,transparent 3px 6px)"></i>延長・PK時</span></div>
     <p class="t" id="ev-note" style="margin:0"></p>
@@ -4122,9 +4121,8 @@ var Calc=(function(){
     }).catch(function(){}).then(function(){EV.loading=false;renderEvents();if(S.view==='today')renderEvents()});
   }
   function setupEvents(){
-    $('ev-mode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;EV.mode=b.dataset.ev;renderEvents()});
     $('ev-body').addEventListener('click',function(e){var b=e.target.closest('button[data-evd]');if(!b)return;EV.day=b.dataset.evd;renderEvents()});
-    $('ev-today').addEventListener('click',function(e){if(!e.target.closest('.more'))return;EV.mode='day';EV.day=todayIso();goTab('event')});
+    $('ev-today').addEventListener('click',function(e){if(!e.target.closest('.more'))return;goTab('event')});
     loadEvents();
   }
   function renderEvents(){
@@ -4138,11 +4136,11 @@ var Calc=(function(){
     if(!list.length){card.hidden=true}else{
       var h='<h2>今日の終演ピーク（大阪）</h2>';
       list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small></span><span class="ev-pp">'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
-      h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'図で見る ›</button>';
+      h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'7日間の一覧で見る ›</button>';
       card.innerHTML=h;card.hidden=false;
     }
     if(S.view!=='event')return;
-    [].forEach.call($('ev-mode').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.ev===EV.mode))});
+    EV.mode='week'; // 1日ごとの図はやめ、今日を含む7日間の一覧だけにする（2026-12-09 本人）
     var days=EV.data.days,body=$('ev-body'),out='';
     if(!EV.day||!days.some(function(x){return x.date===EV.day})){var t=todayIso();var f=days.filter(function(x){return x.date>=t})[0];EV.day=(f||days[0]).date}
     var WD='日月火水木金土';
@@ -4163,8 +4161,11 @@ var Calc=(function(){
       }
     }else{
       var tk='<div class="ev-ticks">'+[10,12,14,16,18,20,22].map(function(x){return '<span>'+x+'時</span>'}).join('')+'</div>';
-      days.forEach(function(dd){var l=lab(dd.date);out+='<div class="ev-dh">'+evEsc(l.md)+'（'+l.w+'）</div>';
-        if(!dd.ev.length)out+='<p class="t" style="margin:6px 0">大きなイベントはありません。</p>';
+      var t7=todayIso(),byDate={},week=[],lastD=(days[days.length-1]||{}).date||'';days.forEach(function(x){byDate[x.date]=x});
+      for(var wi=0;wi<7;wi++){var dz=Calc.addDays(t7,wi);week.push(byDate[dz]||{date:dz,ev:[],none:true})}
+      out+='<h2 style="margin:0 0 4px">今日から7日間</h2>';
+      week.forEach(function(dd){var l=lab(dd.date);out+='<div class="ev-dh">'+evEsc(l.md)+'（'+l.w+'）</div>';
+        if(!dd.ev.length)out+='<p class="t" style="margin:6px 0">'+(dd.none&&dd.date>lastD?'まだ調べていません（毎週月曜に翌週分を入れます）。':'大きなイベントはありません。')+'</p>';
         dd.ev.forEach(function(ev){var cells=EV_SLOTS.map(function(m){return '<i class="'+evCell(ev,m).st+'"></i>'}).join('');var pk=(ev.b||[]).map(function(b){var e=evMin(b[2]);return e==null?'':evFmt(e)+'〜'+evFmt(e+60)}).join('、');
           out+='<div class="ev-w"><div class="h"><b>'+evEsc(ev.n)+'</b><span class="ev-pp">'+evEsc(ev.p)+'</span></div><div class="t">'+evEsc(ev.v)+'</div><div class="ev-strip">'+cells+'</div>'+tk+'<div class="ev-pk">ピーク想定 <em>'+evEsc(pk)+'</em></div></div>'})});
     }
