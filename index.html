@@ -2943,6 +2943,20 @@ var Calc=(function(){
       api('bandCompare',q).then(function(j){if(TB.cmpKey!==key)return;TB.cmp=j;if(S.rcSub==='t')renderTband(true)},function(){if(TB.cmpKey===key){TB.cmp={err:true};if(S.rcSub==='t')renderTband(true)}});
     },500);
   }
+  // 裏の「明細」シートにあって電話に無い日の明細を読み込む（作り手だけ。過去の日報を裏に取り込んだ分。2026-12-10 本人）。1日に1回まで
+  function tbPull(){
+    if(DEMO||TB.pulling)return;var last=0;try{last=+localStorage.getItem('nippo_meisai_pulled')||0}catch(e){}
+    if(Date.now()-last<20*3600000)return;
+    var have=[];try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nippo_meisai_')===0)have.push(k.slice(13))})}catch(e){}
+    TB.pulling=true;
+    api('myMeisai',{have:have}).then(function(j){
+      var days=(j&&j.days)||{},n=0,full=false;
+      Object.keys(days).forEach(function(d){if(full||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Array.isArray(days[d]))return;
+        try{if(!localStorage.getItem('nippo_meisai_'+d)){localStorage.setItem('nippo_meisai_'+d,JSON.stringify({v:1,savedAt:Date.now(),from:'ura',rows:days[d]}));n++}}catch(e){full=true}});
+      if(!full){try{localStorage.setItem('nippo_meisai_pulled',String(Date.now()))}catch(e){}}
+      TB.pulling=false;if(n){tbSync();if(S.rcSub==='t'&&S.view==='records')renderTband()}
+    },function(){TB.pulling=false});
+  }
   function initTband(){
     [].forEach.call($('tb-per').querySelectorAll('button'),function(b){b.addEventListener('click',function(){TB.per=b.dataset.p;renderTband()})});
     var onCut=function(which){return function(){
@@ -4636,7 +4650,7 @@ var Calc=(function(){
   }
 
   function applyLoaded(j,first){
-    setTimeout(function(){try{if(S.me&&S.me.configured)tbSync()}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
+    setTimeout(function(){try{if(S.me&&S.me.configured){tbSync();tbPull()}}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
     S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
     var td=j.today||{};
     S.today={dep:td.dep||'',ret:td.ret||'',sales:td.sales===''||td.sales==null?'':String(td.sales),goal:td.goal===''||td.goal==null?'':String(td.goal),date:td.date||''};
