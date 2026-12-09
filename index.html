@@ -1999,6 +1999,7 @@ var Calc=(function(){
   function renderHomeTop(cs){
     var s=cs.s,doc=cs.doc,t=cs.t,tr=todayReport(),hand=!Calc.tabAccess(S.me).photo;
     $('td-todo').classList.toggle('done',!!tr);
+    $('td-todo').hidden=!tr; // まだのときの「今日の日報は、まだです」は出さない（覚えてる人は真ん中のボタンで送る。2026-12-09 本人）
     if(tr){
       $('td-todo-t').textContent='今日の日報は、送りました ✓';
       $('td-todo-s').textContent='売上 '+yen(tr.sales)+(tr.rides!=null?'・'+tr.rides+'回':'')+(tr.minutes?'・'+hmJp(tr.minutes):'');
