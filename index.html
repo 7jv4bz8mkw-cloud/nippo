@@ -604,7 +604,12 @@ img.thumb{cursor:zoom-in}
 .ev-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
 .ev-legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .ev-vg{display:grid;gap:2px 3px}
-.ev-vh{font-size:12px;font-weight:700;line-height:1.25;align-self:end;overflow-wrap:anywhere}.ev-vh small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.ev-sc{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 4px}
+.ev-vh{font-size:12px;font-weight:700;line-height:1.25;align-self:end;min-width:0;padding-bottom:6px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.ev-vh .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
+.ev-vh small{display:block;font-weight:400;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ev-vh .ev-pp{font-size:11px;padding:0 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ev-vt{position:sticky;left:0;z-index:1;background:var(--panel)}.ev-vt.ev-corner{height:auto}
 .ev-vt{font-size:10.5px;color:var(--muted);text-align:right;padding-right:3px;height:18px;line-height:18px;white-space:nowrap}
 .ev-vc{height:18px;border-radius:2px;background:var(--ev-cell);position:relative}
 .ev-vc.hr,.ev-vt.hr{box-shadow:0 -1px 0 var(--line)}
@@ -4149,11 +4154,12 @@ var Calc=(function(){
       var dd=days.filter(function(x){return x.date===EV.day})[0],evs=dd.ev,l2=lab(dd.date);
       out+='<h2 style="margin:12px 0 8px">'+evEsc(l2.md)+'（'+l2.w+'）の詳細</h2>';
       if(!evs.length){out+='<p class="t">この日は、大きなイベントはありません。</p>'}else{
-        var cols='38px repeat('+evs.length+',minmax(0,1fr))';
-        out+='<div class="ev-vg" style="grid-template-columns:'+cols+'"><div></div>'+evs.map(function(ev){return '<div class="ev-vh">'+evEsc(ev.s||ev.n)+'<small>'+evEsc(ev.sv||ev.v)+'</small><span class="ev-pp">'+evEsc(ev.ps||ev.p)+'</span></div>'}).join('')+'</div>';
-        out+='<div class="ev-vg" style="grid-template-columns:'+cols+';margin-top:6px">';
+        // 5件以上の日は、列の幅を保って横にずらして見る（2026-12-09 本人：土曜などで名前と人数が崩れる）
+        var wide=evs.length>4,cols='40px repeat('+evs.length+','+(wide?'76px':'minmax(0,1fr)')+')';
+        if(wide)out+='<p class="t" style="margin:0 0 6px">イベントが'+evs.length+'件あります。横にずらして見られます ›</p>';
+        out+='<div class="ev-sc"><div class="ev-vg" style="grid-template-columns:'+cols+'"><div class="ev-vt ev-corner"></div>'+evs.map(function(ev){return '<div class="ev-vh"><span class="nm">'+evEsc(ev.s||ev.n)+'</span><small>'+evEsc(ev.sv||ev.v)+'</small><span class="ev-pp">'+evEsc(ev.ps||ev.p)+'</span></div>'}).join('');
         EV_SLOTS.forEach(function(m){var hr=m%60?'':' hr';out+='<div class="ev-vt'+hr+'">'+evFmt(m)+'</div>';evs.forEach(function(ev){var c=evCell(ev,m),first=c.st==='p'&&evState(c.blk,m-15)!=='p';out+='<div class="ev-vc '+c.st+hr+'">'+(first?'<b>'+evEsc(c.blk[2])+'</b>':'')+'</div>'})});
-        out+='</div>';
+        out+='</div></div>';
       }
     }else{
       var tk='<div class="ev-ticks">'+[10,12,14,16,18,20,22].map(function(x){return '<span>'+x+'時</span>'}).join('')+'</div>';
