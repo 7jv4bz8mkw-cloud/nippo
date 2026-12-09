@@ -381,6 +381,9 @@ body{font-size:16px}
 .tb-sl input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:26px;height:26px;margin-top:5px;border-radius:50%;background:var(--panel);border:3px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
 .tb-sl input[type=range]::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--accent);cursor:pointer}
 .tb-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
+.tb-endsel{display:flex;gap:8px;margin-top:8px}
+.tb-endsel label{flex:1;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.tb-endsel select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .tb-stk{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:8px 0 8px;background:var(--line)}
 .tb-stk i{display:block;height:100%}
 .tb-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -1163,7 +1166,8 @@ img.thumb{cursor:zoom-in}
           <input type="range" id="tb-b" step="30" aria-label="2つ目の区切りの時刻">
         </div>
         <div class="tb-ends"><span id="tb-lo"></span><span id="tb-hi"></span></div>
-        <p class="t" style="margin:6px 0 0">丸いつまみを左右に動かすと、30分ずつ区切りが変わります。</p>
+        <div class="tb-endsel"><label>左の端（出庫）<select id="tb-elo"></select></label><label>右の端（帰庫）<select id="tb-ehi"></select></label></div>
+        <p class="t" style="margin:6px 0 0">丸いつまみを左右に動かすと、30分ずつ区切りが変わります。「スタート」は、その日の出庫から数えます。</p>
       </div>
       <div id="tb-res" class="stack"></div>
       <div class="card">
@@ -2793,17 +2797,22 @@ var Calc=(function(){
     if(TB.cfg)return TB.cfg;var o=null;try{o=JSON.parse(localStorage.getItem(TB_KEY)||'null')}catch(e){}
     var c={cuts:null,groups:tbPreset('std')};
     if(o&&Array.isArray(o.cuts)&&o.cuts.length===2)c.cuts=[+o.cuts[0],+o.cuts[1]];
+    if(o&&Array.isArray(o.ends)&&o.ends.length===2)c.ends=[+o.ends[0],+o.ends[1]];
     if(o&&Array.isArray(o.groups)&&o.groups.length)c.groups=o.groups.map(function(g){return {name:String(g.name||'').slice(0,12),kinds:Array.isArray(g.kinds)?g.kinds.map(String):[]}});
     TB.cfg=c;return c;
   }
-  function tbSave(){try{localStorage.setItem(TB_KEY,JSON.stringify({v:1,cuts:TB.cfg.cuts,groups:TB.cfg.groups}))}catch(e){}}
+  function tbSave(){try{localStorage.setItem(TB_KEY,JSON.stringify({v:1,cuts:TB.cfg.cuts,ends:TB.cfg.ends||null,groups:TB.cfg.groups}))}catch(e){}}
   function tbHM(v){v=((v%1440)+1440)%1440;return Math.floor(v/60)+':'+pad2(v%60)}
   function tbMin(s,c){var m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));if(!m)return null;var h=+m[1],v=h*60+(+m[2]);if(h<c)v+=1440;return v}
   function tbKind(iso){return isHolidayJP(iso)?'h':String(Calc.dow(iso))}
   // 1日分：乗車ごとの {t,yen}、乗務の始まりと終わり、休憩。明細が無い日は null
   function tbDay(date,c){
-    var rows=loadMeisai(date);if(!rows)return null;var rides=[],st=null,en=null,br=[];
-    rows.forEach(function(x){if(!x)return;var a=tbMin(x.board,c),b=tbMin(x.alight,c);
+    var rows=loadMeisai(date);if(!rows)return null;var rides=[],st=null,en=null,br=[],a0=null;
+    // 出庫の時刻を基準に、それより前の時刻は次の日（日付が切り替わる時刻の設定に関係なく、22時出庫・翌10時帰庫も通しで数える。2026-12-10 本人）
+    rows.some(function(x){if(x&&x.kind==='出庫'){a0=tbMin(x.board,0);return a0!=null}return false});
+    if(a0==null)rows.some(function(x){a0=x?tbMin(x.board,0):null;return a0!=null});
+    var un=function(v){return v==null||a0==null?v:(v<a0-120?v+1440:v)};
+    rows.forEach(function(x){if(!x)return;var a=un(tbMin(x.board,0)),b=un(tbMin(x.alight,0));
       if(b!=null&&a!=null&&b<a)b+=1440;
       if(x.kind==='休憩'&&a!=null&&b!=null){br.push([a,b])}
       if(Calc.isRide(x)&&a!=null)rides.push({t:a,yen:(Number(x.fare)||0)/1.1});
@@ -2818,10 +2827,18 @@ var Calc=(function(){
     var to=todayIso(),from=groups[Math.min(n,groups.length)-1].term.start;
     return {days:out,miss:miss,from:from,to:to,label:TB.per==='all'?'全部の記録':TB.per==='3'?'直近3か月度':groups[0].term.label};
   }
+  // 横棒の左の端（出庫）と右の端（帰庫）：本人が選んだ時刻。選んでいない時は、明細の出庫・帰庫のまん中の日に合わせる（2026-12-10 本人）
   function tbRange(days){
-    var lo=null,hi=null;days.forEach(function(d){if(lo==null||d.st<lo)lo=d.st;if(hi==null||d.en>hi)hi=d.en});
-    if(lo==null){lo=960;hi=1920}
-    lo=Math.floor(lo/60)*60;hi=Math.ceil(hi/60)*60;if(hi-lo<180)hi=lo+180;return [lo,hi];
+    var e=tbLoad().ends;if(e&&e[1]-e[0]>=90)return [e[0],e[1]];
+    var st=days.map(function(d){return d.st}).sort(function(a,b){return a-b}),en=days.map(function(d){return d.en}).sort(function(a,b){return a-b});
+    if(!st.length)return [960,1920];
+    var lo=Math.floor(st[Math.floor(st.length/2)]/30)*30,hi=Math.ceil(en[Math.floor(en.length/2)]/30)*30;if(hi-lo<180)hi=lo+180;return [lo,hi];
+  }
+  function tbEndsSel(){
+    var c=Calc.dayCutOf(S.me),o='',A=$('tb-elo'),B=$('tb-ehi');
+    for(var m=0;m<2880;m+=30)o+='<option value="'+m+'">'+(m>=1440?'翌':'')+tbHM(m)+'</option>';
+    if(!A.options.length){A.innerHTML=o;B.innerHTML=o}
+    A.value=String(TB.lo);B.value=String(TB.hi);
   }
   function tbCuts(){
     var cfg=tbLoad(),lo=TB.lo,hi=TB.hi,a,b;
@@ -2836,7 +2853,7 @@ var Calc=(function(){
     [A,B].forEach(function(x){x.min=lo;x.max=hi});A.value=k[0];B.value=k[1];
     A.setAttribute('aria-valuetext',tbHM(k[0]));B.setAttribute('aria-valuetext',tbHM(k[1]));
     $('tb-f0').style.width=((k[0]-lo)/w*100)+'%';$('tb-f1').style.width=((k[1]-k[0])/w*100)+'%';$('tb-f2').style.width=((hi-k[1])/w*100)+'%';
-    $('tb-lo').textContent=tbHM(lo);$('tb-hi').textContent=tbHM(hi);
+    $('tb-lo').textContent=(lo>=1440?'翌':'')+tbHM(lo);$('tb-hi').textContent=(hi>=1440?'翌':'')+tbHM(hi);
     $('tb-lab').innerHTML=tbBands().map(function(b,i){return '<span class="tb-c'+i+'">'+esc(b[0])+'</span>'}).join('');
   }
   function tbCalc(days,bands){
@@ -2866,7 +2883,7 @@ var Calc=(function(){
   function renderTband(fromCmp){
     var cfg=tbLoad(),D=tbDays(),rg=tbRange(D.days);TB.lo=rg[0];TB.hi=rg[1];
     [].forEach.call($('tb-per').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.p===TB.per))});
-    tbSlider();
+    tbSlider();tbEndsSel();
     var bands=tbBands(),COL=['#2f7d6d','#3b5fa8','#8a4fa0'],h='';
     var C=TB.cmp&&TB.cmp.groups?TB.cmp.groups:[],ch='';
     if(TB.cmp&&TB.cmp.err)ch='みんなとの比べる数字を読み込めませんでした。電波の良い所で開き直してください。';
@@ -2914,7 +2931,7 @@ var Calc=(function(){
     api('saveSlots',{days:days}).then(function(){Object.keys(marks).forEach(function(d){sent[d]=marks[d]});try{localStorage.setItem(TB_SENT,JSON.stringify(sent))}catch(e){}TB.syncing=false;TB.cmpKey='';if(S.rcSub==='t')tbFetch()},function(){TB.syncing=false});
   }
   function tbReq(D){
-    var cfg=tbLoad(),c=Calc.dayCutOf(S.me),bands=tbBands(),kinds={},lo=c*60,hi=c*60+1440;
+    var cfg=tbLoad(),bands=tbBands(),kinds={},hi=TB.hi,lo=hi-1440;
     for(var t=Calc.parseD(D.from);t<=Calc.parseD(D.to);t+=Calc.DAY){var iso=new Date(t).toISOString().slice(0,10),k=tbKind(iso),gs=[];cfg.groups.forEach(function(g,i){if(g.kinds.indexOf(k)>=0)gs.push(i)});if(gs.length)kinds[iso]=gs}
     var bs=bands.map(function(b){var a=[];for(var i=0;i<48;i++){var m=i*30;if(m<lo)m+=1440;if(m>=Math.max(b[1],lo)&&m<Math.min(b[2],hi))a.push(i)}return a});
     return {from:D.from,to:D.to,groups:cfg.groups.length,kinds:kinds,bands:bs};
@@ -2933,7 +2950,9 @@ var Calc=(function(){
       if(which==='a'){a=Math.min(Math.max(a,TB.lo+30),k[1]-30);b=k[1]}else{b=Math.max(Math.min(b,TB.hi-30),k[0]+30);a=k[0]}
       cfg.cuts=[a,b];tbSave();renderTband();
     }};
-    $('tb-a').addEventListener('input',onCut('a'));$('tb-b').addEventListener('input',onCut('b'));
+    $('tb-a').addEventListener('input',onCut('a'));
+    var onEnd=function(){var cfg=tbLoad(),a=+$('tb-elo').value,b=+$('tb-ehi').value;if(b-a<90){if(this.id==='tb-elo')b=a+90;else a=b-90}cfg.ends=[a,b];tbSave();renderTband()};
+    $('tb-elo').addEventListener('change',onEnd);$('tb-ehi').addEventListener('change',onEnd);$('tb-b').addEventListener('input',onCut('b'));
     $('tb-gbtn').addEventListener('click',function(){TB.gOpen=!TB.gOpen;renderTband()});
     $('tb-pre').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;tbLoad().groups=tbPreset(b.dataset.k);tbSave();renderTband()});
     $('tb-gadd').addEventListener('click',function(){var g=tbLoad().groups;if(g.length>=8)return;g.push({name:'グループ'+(g.length+1),kinds:[]});tbSave();renderTband()});
