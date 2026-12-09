@@ -606,6 +606,7 @@ img.thumb{cursor:zoom-in}
 /* 高速道路の通行止め等：あるかないかの帯と、各社の公式ページへのリンクの一覧（2026-12-09 本人。中身は載せない） */
 .hw-band{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:14px;font-weight:700;text-align:left;border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;background:var(--panel);color:var(--muted)}
 .hw-band[hidden]{display:none}
+.hw-band.mini{padding:5px 10px;font-size:13px;gap:6px;border-radius:8px}.hw-band.mini .hw-i{font-size:13px}.hw-band.mini .hw-g{font-size:12px}
 .hw-band.on{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
 .hw-band .hw-i{flex:none;font-size:16px}.hw-band .hw-t{flex:1;min-width:0;line-height:1.35}.hw-band .hw-g{flex:none;color:var(--accent);font-size:13px}
 .hw-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -820,6 +821,7 @@ img.thumb{cursor:zoom-in}
   <!-- ホーム：今日 -->
   <section id="v-today" class="stack" hidden>
     <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="true">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button><button type="button" role="tab" data-home="event" aria-selected="false" class="ev-tab" hidden>イベント</button></div>
+    <button type="button" class="hw-band mini" id="hw-home" hidden></button>
     <div class="todo" id="td-todo"><div><b id="td-todo-t">今日の日報は、まだです</b><span class="t" id="td-todo-s">帰ったら、写真を1枚送るだけ</span></div><button type="button" class="btn" id="td-todo-btn">送る</button></div>
     <div class="card" id="ev-today" hidden></div>
     <div class="card" id="hm-goal">
@@ -4136,13 +4138,14 @@ var Calc=(function(){
   function setupEvents(){
     $('ev-body').addEventListener('click',function(e){var b=e.target.closest('button[data-evd]');if(!b)return;EV.day=b.dataset.evd;renderEvents()});
     $('ev-today').addEventListener('click',function(e){if(!e.target.closest('.more'))return;goTab('event')});
+    $('hw-home').addEventListener('click',function(){goTab('event');var sh=$('hw-sheet');sh.hidden=false;$('hw-band').setAttribute('aria-expanded','true');window.scrollTo(0,0)});
     $('hw-band').addEventListener('click',function(){var sh=$('hw-sheet'),op=sh.hidden;sh.hidden=!op;this.setAttribute('aria-expanded',String(op))});
     loadEvents();
   }
   function renderEvents(){
     var on=evOn();
     [].forEach.call(document.querySelectorAll('.hseg .ev-tab'),function(b){b.hidden=!on});
-    if(!on){$('ev-today').hidden=true;if(S.view==='event')show('today');return}
+    if(!on){$('ev-today').hidden=true;$('hw-home').hidden=true;if(S.view==='event')show('today');return}
     // 今日の終演ピークのカード（終演の早い順に3件まで）
     var td=evToday(),card=$('ev-today'),list=[];
     if(td)td.ev.forEach(function(ev){(ev.b||[]).forEach(function(b){var e=evMin(b[2]);if(e!=null)list.push({e:e,ev:ev})})});
@@ -4153,6 +4156,7 @@ var Calc=(function(){
       h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'7日間の一覧で見る ›</button>';
       card.innerHTML=h;card.hidden=false;
     }
+    hwHome();
     if(S.view!=='event')return;
     hwRender();
     EV.mode='week'; // 1日ごとの図はやめ、今日を含む7日間の一覧だけにする（2026-12-09 本人）
@@ -4192,6 +4196,15 @@ var Calc=(function(){
   var HW_HANSHIN_LIST='https://www.hanshin-exp.co.jp/drivers/news/?category=douro';
   var HW_NEXCO_ROADS=['1011','1912','1072','1073','1720','230D','1721','227E','1210','1020','1241','225A','226D','227F','227D','229B','226B','226C','1201','228C'];
   function hwNexcoUrl(){var f=todayIso(),t=Calc.addDays(f,7);return 'https://www2.w-nexco.co.jp/traffic_info/construction/traffic.php?order=2&fdate='+f.replace(/-/g,'')+'&tdate='+t.replace(/-/g,'')+'&ak=1&kisei%5B%5D=901&kisei%5B%5D=997&dirc%5B%5D=1&dirc%5B%5D=2&kansai-all=1'+HW_NEXCO_ROADS.map(function(r){return '&road%5B%5D='+r}).join('')}
+  // ホーム（今日）の一番上の細い帯。毎日出庫前に目に入るように（2026-12-09 本人）。押すとイベントタブの各社一覧へ
+  function hwHome(){
+    var b=$('hw-home'),h=S.hwy||{},live=!!(S.hwy&&!h.off);
+    if(!live){b.hidden=true;return}
+    var any=!!((h.hanshin&&h.hanshin.n)||(h.nexco&&h.nexco.has));
+    b.className='hw-band mini'+(any?' on':'');
+    b.innerHTML='<span class="hw-i" aria-hidden="true">'+(any?'⚠':'🛣')+'</span><span class="hw-t">'+(any?'高速道路の通行止め等の情報あり':'高速道路の通行止め予定：今のところなし')+'</span><span class="hw-g">詳しくは ›</span>';
+    b.hidden=false;
+  }
   function hwRender(){
     var band=$('hw-band'),sheet=$('hw-sheet'),h=S.hwy||{},live=!!(S.hwy&&!h.off);
     var hn=live&&h.hanshin?h.hanshin:null,nx=live&&h.nexco?h.nexco:null;
