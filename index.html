@@ -2069,7 +2069,7 @@ var Calc=(function(){
     $('td-reopen').addEventListener('click',function(){S.tdOpen=true;renderToday()});
     $('td-todo-btn').addEventListener('click',function(){var r=todayReport();if(r)openDay(r,'');else openReport()});
     $('hm-setgoal').addEventListener('click',function(){S.moGoalOpen=true;goTab('month')});
-    [].forEach.call(document.querySelectorAll('.hseg button'),function(b){b.addEventListener('click',function(){goTab(b.dataset.home)})});
+    [].forEach.call(document.querySelectorAll('.hseg button'),function(b){b.addEventListener('click',function(){$('hw-sheet').hidden=true;goTab(b.dataset.home)})});
     ['dep','ret'].forEach(function(k){
       var el=$('td-'+k);
       el.addEventListener('input',function(){S.today[k]=el.value;S.micMsg='';renderToday()});
@@ -4138,7 +4138,7 @@ var Calc=(function(){
   }
   function setupEvents(){
     $('ev-body').addEventListener('click',function(e){var b=e.target.closest('button[data-evd]');if(!b)return;EV.day=b.dataset.evd;renderEvents()});
-    $('ev-today').addEventListener('click',function(e){if(!e.target.closest('.more'))return;goTab('event')});
+    $('ev-today').addEventListener('click',function(e){if(!e.target.closest('.more'))return;$('hw-sheet').hidden=true;goTab('event');window.scrollTo(0,0)});
     $('hw-home').addEventListener('click',function(){goTab('event');var sh=$('hw-sheet');sh.hidden=false;$('hw-band').setAttribute('aria-expanded','true');window.scrollTo(0,0)});
     $('hw-band').addEventListener('click',function(){var sh=$('hw-sheet'),op=sh.hidden;sh.hidden=!op;this.setAttribute('aria-expanded',String(op))});
     loadEvents();
@@ -4212,7 +4212,7 @@ var Calc=(function(){
     var any=!!((hn&&hn.n)||(nx&&nx.has)),known=!!(hn||nx);
     band.className='hw-band'+(any?' on':'');
     band.innerHTML='<span class="hw-i" aria-hidden="true">'+(any?'⚠':'🛣')+'</span><span class="hw-t">'+(any?'高速道路の通行止め等の情報あり':known?'高速道路の通行止め予定：今のところなし':'高速道路の工事・通行止め情報')+'</span><span class="hw-g">'+(any?'詳しくは':'各社の情報')+' ›</span>';
-    band.hidden=false;
+    band.hidden=true; // イベントタブの帯は出さない。一覧はホームの帯から来たときだけ開く（2026-12-09 本人）
     var pill=function(on,ok){return ok?'<span class="hw-pill'+(on?' on':'')+'">'+(on?'あり':'なし')+'</span>':'<span class="hw-pill">—</span>'};
     var hLink=hn&&hn.n===1&&hn.links&&hn.links.length===1?'https://www.hanshin-exp.co.jp'+hn.links[0]:HW_HANSHIN_LIST;
     var out='<h2 style="margin:0 0 2px">高速道路の通行止め・出入口の閉鎖</h2><p class="t" style="margin:0 0 6px">今日から7日間の工事による予定です。中身は各社の公式ページで見てください。</p>';
