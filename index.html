@@ -13,7 +13,8 @@
 <script>
 /* ===== 着せ替え（デザインのテーマ）の一覧。足す時は、ここに1行と、下のCSSに1かたまり足す ===== */
 var SKINS=[
-  {id:'',name:'TAXI LAB（標準）',sw:['#0F172A','#F5B800'],bar:'#E2EDFA'},
+  {id:'',name:'TAXI LAB シンプル（標準）',sw:['#0F172A','#F5B800'],bar:'#E2EDFA'},
+  {id:'unique',name:'TAXI LAB ユニーク',sw:['#333A45','#F5B800'],bar:'#E2EDFA'},
   {id:'classic',name:'前の標準',bar:''},
   {id:'gold',name:'ブラックアンドゴールド',sw:['#0a0907','#e2c27a'],bar:'#0a0907'},
   {id:'navy',name:'ミッドナイトネイビー',sw:['#081127','#9cbcff'],bar:'#081127'},
@@ -663,82 +664,131 @@ img.thumb{cursor:zoom-in}
 /* 前の標準（今までの色。暗い表示には自動で合わせる） */
 :root[data-skin="classic"]{--field:var(--bg);--hair:var(--line);background-color:var(--bg)}
 /* ---- TAXI LAB（標準）の色 ---- */
-:root:not([data-skin]){--bg:#F4F7FA;--panel:#fff;--fg:#0F172A;--muted:#5C6B80;--line:#E2E8F0;--accent:#1D63ED;--accent-soft:#EEF3FC;--bar:#1D63ED;--good:#15803D;--good-soft:#E7F6EC;--bad:#C0352B;--sat:#1D63ED;--rec:#DC2626;--on-accent:#fff;--brand:#F5B800;--brand2:#FFCA00;--ink:#0F172A;--fline:#CBD5E1;--soft:#F1F5F9;--warn-bg:#FEF9E7;--shadow:0 1px 2px rgba(15,23,42,.05),0 10px 24px -14px rgba(15,23,42,.2);--ev-open:#cce3fd;--ev-show:#6aabf1;--ev-peak:#e8641e;--ev-x:#fbc3a6;--ev-cell:#eceff3;color-scheme:light;background-color:#F4F7FA}
-:root:not([data-skin]) body{background:#F4F7FA linear-gradient(180deg,#E2EDFA 0,#F4F7FA 240px) no-repeat}
+:root:is(:not([data-skin]),[data-skin="unique"]){--bg:#F4F7FA;--panel:#fff;--fg:#0F172A;--muted:#5C6B80;--line:#E2E8F0;--accent:#1D63ED;--accent-soft:#EEF3FC;--bar:#1D63ED;--good:#15803D;--good-soft:#E7F6EC;--bad:#C0352B;--sat:#1D63ED;--rec:#DC2626;--on-accent:#fff;--brand:#F5B800;--brand2:#FFCA00;--ink:#0F172A;--fline:#CBD5E1;--soft:#F1F5F9;--warn-bg:#FEF9E7;--shadow:0 1px 2px rgba(15,23,42,.05),0 10px 24px -14px rgba(15,23,42,.2);--ev-open:#cce3fd;--ev-show:#6aabf1;--ev-peak:#e8641e;--ev-x:#fbc3a6;--ev-cell:#eceff3;color-scheme:light;background-color:#F4F7FA}
+:root:is(:not([data-skin]),[data-skin="unique"]) body{background:#F4F7FA linear-gradient(180deg,#E2EDFA 0,#F4F7FA 240px) no-repeat}
 /* カード：白・角丸16・薄い影 */
-:root:not([data-skin]) .card{border:0;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
-:root:not([data-skin]) .card.sheet{border:2px solid var(--accent)}
-:root:not([data-skin]) .card.mine{border:2px solid var(--brand)}
-:root:not([data-skin]) .card.avgcard{padding:8px 16px}
-:root:not([data-skin]) .card .card{box-shadow:none;border:1px solid var(--line);border-radius:12px}
-@media (max-width:360px){:root:not([data-skin]) .card{padding:14px}:root:not([data-skin]) .nbox{padding:10px}:root:not([data-skin]) .nbox .nv{font-size:21px}}
-:root:not([data-skin]) .fold.foldcard{border:0;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
-:root:not([data-skin]) h2,:root:not([data-skin]) .card h4{font-weight:800}
-:root:not([data-skin]) .big,:root:not([data-skin]) .nbox .nv,:root:not([data-skin]) .kv .v,:root:not([data-skin]) .gv,:root:not([data-skin]) .rate{font-weight:800;letter-spacing:-.01em}
+:root:is(:not([data-skin]),[data-skin="unique"]) .card{border:0;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .card.sheet{border:2px solid var(--accent)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .card.mine{border:2px solid var(--brand)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .card.avgcard{padding:8px 16px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .card .card{box-shadow:none;border:1px solid var(--line);border-radius:12px}
+@media (max-width:360px){:root:is(:not([data-skin]),[data-skin="unique"]) .card{padding:14px}:root:is(:not([data-skin]),[data-skin="unique"]) .nbox{padding:10px}:root:is(:not([data-skin]),[data-skin="unique"]) .nbox .nv{font-size:21px}}
+:root:is(:not([data-skin]),[data-skin="unique"]) .fold.foldcard{border:0;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+:root:is(:not([data-skin]),[data-skin="unique"]) h2,:root:is(:not([data-skin]),[data-skin="unique"]) .card h4{font-weight:800}
+:root:is(:not([data-skin]),[data-skin="unique"]) .big,:root:is(:not([data-skin]),[data-skin="unique"]) .nbox .nv,:root:is(:not([data-skin]),[data-skin="unique"]) .kv .v,:root:is(:not([data-skin]),[data-skin="unique"]) .gv,:root:is(:not([data-skin]),[data-skin="unique"]) .rate{font-weight:800;letter-spacing:-.01em}
 /* 切り替えのタブ：選んでいる方はイエローのピル */
-:root:not([data-skin]) .seg{background:var(--panel);border-radius:999px;padding:4px;gap:2px;box-shadow:var(--shadow)}
-:root:not([data-skin]) .seg button{border-radius:999px;color:#334155}
-:root:not([data-skin]) .seg button[aria-selected="true"]{background:linear-gradient(180deg,var(--brand2),var(--brand));color:var(--ink);box-shadow:0 2px 6px -2px rgba(245,184,0,.8)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .seg{background:var(--panel);border-radius:999px;padding:4px;gap:2px;box-shadow:var(--shadow)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .seg button{border-radius:999px;color:#334155}
+:root:is(:not([data-skin]),[data-skin="unique"]) .seg button[aria-selected="true"]{background:linear-gradient(180deg,var(--brand2),var(--brand));color:var(--ink);box-shadow:0 2px 6px -2px rgba(245,184,0,.8)}
 /* 2段目の小さい切り替え（日別・月間）は、ネイビーにして上の段と見分ける */
-:root:not([data-skin]) .seg:not(.big){box-shadow:none;background:#E2E8F0;padding:3px}
-:root:not([data-skin]) .seg:not(.big) button[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:none}
-:root:not([data-skin]) .chips button,:root:not([data-skin]) .sw button,:root:not([data-skin]) .ev-days button{background:#fff;border-color:var(--fline)}
-:root:not([data-skin]) .chips button[aria-pressed="true"],:root:not([data-skin]) .sw button[aria-pressed="true"],:root:not([data-skin]) .ev-days button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--ink)}
-:root:not([data-skin]) body.ui-a #rk-metrics button[aria-pressed="true"],:root:not([data-skin]) body.ui-a #cp-metrics button[aria-pressed="true"]{border-bottom-color:var(--brand)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .seg:not(.big){box-shadow:none;background:#E2E8F0;padding:3px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .seg:not(.big) button[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:none}
+:root:is(:not([data-skin]),[data-skin="unique"]) .chips button,:root:is(:not([data-skin]),[data-skin="unique"]) .sw button,:root:is(:not([data-skin]),[data-skin="unique"]) .ev-days button{background:#fff;border-color:var(--fline)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .chips button[aria-pressed="true"],:root:is(:not([data-skin]),[data-skin="unique"]) .sw button[aria-pressed="true"],:root:is(:not([data-skin]),[data-skin="unique"]) .ev-days button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+:root:is(:not([data-skin]),[data-skin="unique"]) body.ui-a #rk-metrics button[aria-pressed="true"],:root:is(:not([data-skin]),[data-skin="unique"]) body.ui-a #cp-metrics button[aria-pressed="true"]{border-bottom-color:var(--brand)}
 /* 進み具合の棒：イエローからネイビー */
-:root:not([data-skin]) .track{height:8px;border-radius:99px;background:#E2E8F0}
-:root:not([data-skin]) .fill{border-radius:99px;background:linear-gradient(90deg,#F5B800,#17306B)}
-:root:not([data-skin]) .fill.good{background:var(--good)}
-:root:not([data-skin]) .prog i.on{background:var(--brand)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .track{height:8px;border-radius:99px;background:#E2E8F0}
+:root:is(:not([data-skin]),[data-skin="unique"]) .fill{border-radius:99px;background:linear-gradient(90deg,#F5B800,#17306B)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .fill.good{background:var(--good)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .prog i.on{background:var(--brand)}
 /* 目立つ枠 */
-:root:not([data-skin]) .need{border-radius:12px;background:radial-gradient(90% 120% at 100% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(135deg,#1D63ED,#1E3A8A);color:#fff}
-:root:not([data-skin]) .need .t,:root:not([data-skin]) .need .big{color:#fff}
-:root:not([data-skin]) .need:has(#mo-split){padding:10px 14px}
-:root:not([data-skin]) #mo-split .big{font-size:22px}
-:root:not([data-skin]) .need .mo-split.two>div+div{border-left-color:rgba(255,255,255,.6)}
-:root:not([data-skin]) .nbox{background:var(--soft);border-radius:12px}
-:root:not([data-skin]) .nbox.pace-ok{background:var(--good-soft)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .need{border-radius:12px;background:radial-gradient(90% 120% at 100% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(135deg,#1D63ED,#1E3A8A);color:#fff}
+:root:is(:not([data-skin]),[data-skin="unique"]) .need .t,:root:is(:not([data-skin]),[data-skin="unique"]) .need .big{color:#fff}
+:root:is(:not([data-skin]),[data-skin="unique"]) .need:has(#mo-split){padding:10px 14px}
+:root:is(:not([data-skin]),[data-skin="unique"]) #mo-split .big{font-size:22px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .need .mo-split.two>div+div{border-left-color:rgba(255,255,255,.6)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .nbox{background:var(--soft);border-radius:12px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .nbox.pace-ok{background:var(--good-soft)}
 /* 今月：出勤した日数や月の合計などの数字は、薄いグレーの枠に入れて見分けやすく（2026-12-09 本人） */
-:root:not([data-skin]) #v-month .kv{gap:8px}
-:root:not([data-skin]) #v-month .kv>div{background:var(--soft);border-radius:10px;padding:10px 12px}
-:root:not([data-skin]) .warn,:root:not([data-skin]) .confirm,:root:not([data-skin]) .old-note{background:var(--warn-bg);border-color:var(--brand)}
-:root:not([data-skin]) #rp-straight{border-color:var(--brand)!important}
-:root:not([data-skin]) .todo{border:1.5px solid var(--accent);border-radius:16px;box-shadow:var(--shadow)}
-:root:not([data-skin]) .todo.done{border-color:var(--good)}
+:root:is(:not([data-skin]),[data-skin="unique"]) #v-month .kv{gap:8px}
+:root:is(:not([data-skin]),[data-skin="unique"]) #v-month .kv>div{background:var(--soft);border-radius:10px;padding:10px 12px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .warn,:root:is(:not([data-skin]),[data-skin="unique"]) .confirm,:root:is(:not([data-skin]),[data-skin="unique"]) .old-note{background:var(--warn-bg);border-color:var(--brand)}
+:root:is(:not([data-skin]),[data-skin="unique"]) #rp-straight{border-color:var(--brand)!important}
+:root:is(:not([data-skin]),[data-skin="unique"]) .todo{border:1.5px solid var(--accent);border-radius:16px;box-shadow:var(--shadow)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .todo.done{border-color:var(--good)}
 /* 高速道路の帯：薄いイエローにイエローの枠 */
-:root:not([data-skin]) .hw-band{border-color:transparent;border-radius:12px;box-shadow:var(--shadow)}
-:root:not([data-skin]) .hw-band.on{background:var(--warn-bg);border-color:var(--brand);color:var(--ink);box-shadow:none}
-:root:not([data-skin]) .hw-band.on .hw-i{color:#B45309}
-:root:not([data-skin]) .hw-band.on .hw-g{color:var(--ink)}
-:root:not([data-skin]) .hw-pill.on{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .hw-band{border-color:transparent;border-radius:12px;box-shadow:var(--shadow)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .hw-band.on{background:var(--warn-bg);border-color:var(--brand);color:var(--ink);box-shadow:none}
+:root:is(:not([data-skin]),[data-skin="unique"]) .hw-band.on .hw-i{color:#B45309}
+:root:is(:not([data-skin]),[data-skin="unique"]) .hw-band.on .hw-g{color:var(--ink)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .hw-pill.on{background:var(--brand);border-color:var(--brand);color:var(--ink)}
 /* 入れる欄・ボタン */
-:root:not([data-skin]) input[type=text],:root:not([data-skin]) input[type=time],:root:not([data-skin]) input[type=date],:root:not([data-skin]) input[type=number],:root:not([data-skin]) input[type=search],:root:not([data-skin]) select,:root:not([data-skin]) textarea,:root:not([data-skin]) .rv{background:#fff;border-color:var(--fline);border-radius:10px}
-:root:not([data-skin]) .chk input{background:#fff;border-color:var(--fline)}
-:root:not([data-skin]) .chk input:checked{background:var(--accent);border-color:var(--accent)}
-:root:not([data-skin]) .btn{border-radius:12px}
-:root:not([data-skin]) .btn:not(.sub){box-shadow:0 6px 14px -8px rgba(29,99,237,.85)}
-:root:not([data-skin]) .btn.sub{background:#fff;border-color:var(--fline)}
-:root:not([data-skin]) .btn.xl{border-radius:16px}
-:root:not([data-skin]) .mini{background:#fff;border-width:1.5px;border-radius:10px}
-:root:not([data-skin]) .mnav button,:root:not([data-skin]) .topback,:root:not([data-skin]) .tx{background:#fff;border-color:var(--fline);border-radius:10px}
-:root:not([data-skin]) .skinbtn{background:#fff;border-radius:12px}
-:root:not([data-skin]) .ev-pp{background:#F8FAFC;border-color:var(--fline)}
-:root:not([data-skin]) .linkrow span:last-child{color:#94A3B8}
+:root:is(:not([data-skin]),[data-skin="unique"]) input[type=text],:root:is(:not([data-skin]),[data-skin="unique"]) input[type=time],:root:is(:not([data-skin]),[data-skin="unique"]) input[type=date],:root:is(:not([data-skin]),[data-skin="unique"]) input[type=number],:root:is(:not([data-skin]),[data-skin="unique"]) input[type=search],:root:is(:not([data-skin]),[data-skin="unique"]) select,:root:is(:not([data-skin]),[data-skin="unique"]) textarea,:root:is(:not([data-skin]),[data-skin="unique"]) .rv{background:#fff;border-color:var(--fline);border-radius:10px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .chk input{background:#fff;border-color:var(--fline)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .chk input:checked{background:var(--accent);border-color:var(--accent)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .btn{border-radius:12px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .btn:not(.sub){box-shadow:0 6px 14px -8px rgba(29,99,237,.85)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .btn.sub{background:#fff;border-color:var(--fline)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .btn.xl{border-radius:16px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .mini{background:#fff;border-width:1.5px;border-radius:10px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .mnav button,:root:is(:not([data-skin]),[data-skin="unique"]) .topback,:root:is(:not([data-skin]),[data-skin="unique"]) .tx{background:#fff;border-color:var(--fline);border-radius:10px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .skinbtn{background:#fff;border-radius:12px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .ev-pp{background:#F8FAFC;border-color:var(--fline)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .linkrow span:last-child{color:#94A3B8}
 /* 記録・順位 */
-:root:not([data-skin]) .rrow{border:0;border-radius:14px;box-shadow:var(--shadow)}
-:root:not([data-skin]) .rrow.off{border:1px dashed var(--fline);box-shadow:none}
-:root:not([data-skin]) .rrow.avg{border:1.5px solid var(--fg);box-shadow:none}
-:root:not([data-skin]) .rrow .r3,:root:not([data-skin]) .rrow .r4{background:var(--soft)}
-:root:not([data-skin]) .rgline{border:0;border-radius:12px;box-shadow:var(--shadow)}
-:root:not([data-skin]) .rk.me{background:var(--warn-bg);box-shadow:inset 3px 0 0 var(--brand)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .rrow{border:0;border-radius:14px;box-shadow:var(--shadow)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .rrow.off{border:1px dashed var(--fline);box-shadow:none}
+:root:is(:not([data-skin]),[data-skin="unique"]) .rrow.avg{border:1.5px solid var(--fg);box-shadow:none}
+:root:is(:not([data-skin]),[data-skin="unique"]) .rrow .r3,:root:is(:not([data-skin]),[data-skin="unique"]) .rrow .r4{background:var(--soft)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .rgline{border:0;border-radius:12px;box-shadow:var(--shadow)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .rk.me{background:var(--warn-bg);box-shadow:inset 3px 0 0 var(--brand)}
 /* 下のナビ：濃いネイビー。選んでいる所はイエロー。真ん中のカメラは青い丸 */
-:root:not([data-skin]) .tabbar{background:#0F172A;border-top:0;box-shadow:0 -8px 20px -12px rgba(15,23,42,.55)}
-:root:not([data-skin]) .tabbar .tb,:root:not([data-skin]) .midlab{color:#A8B3C4}
-:root:not([data-skin]) .tabbar .tb[aria-current="true"],:root:not([data-skin]) .mid.on .midlab{color:var(--brand2)}
-:root:not([data-skin]) .cam{background:linear-gradient(180deg,#3278F6,#1D63ED);color:#fff;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(29,99,237,.75)}
-:root:not([data-skin]) .tabbar button:focus-visible{outline-color:var(--brand2)}
-:root:not([data-skin]) .toast{background:#0F172A;color:#fff}
-:root:not([data-skin]) .demo{background:var(--brand);color:var(--ink)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar{background:#0F172A;border-top:0;box-shadow:0 -8px 20px -12px rgba(15,23,42,.55)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar .tb,:root:is(:not([data-skin]),[data-skin="unique"]) .midlab{color:#A8B3C4}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar .tb[aria-current="true"],:root:is(:not([data-skin]),[data-skin="unique"]) .mid.on .midlab{color:var(--brand2)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .cam{background:linear-gradient(180deg,#3278F6,#1D63ED);color:#fff;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(29,99,237,.75)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar button:focus-visible{outline-color:var(--brand2)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .toast{background:#0F172A;color:#fff}
+:root:is(:not([data-skin]),[data-skin="unique"]) .demo{background:var(--brand);color:var(--ink)}
+.lb-u{display:none}
+/* ---- TAXI LAB ユニーク（タクシー遊び心。2026-12-09 本人：Geminiの参考案）----
+   色と形は上の TAXI LAB と同じ。ここは、ユニークを選んだ時だけ足す飾り。数字の枠の中には絵を入れない */
+:root[data-skin="unique"]{--taxi:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 34%22%3E%3Cdefs%3E%3ClinearGradient id=%22b%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFE066%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23FBC313%22/%3E%3Cstop offset=%221%22 stop-color=%22%23E19C00%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22w%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23E6F4FF%22/%3E%3Cstop offset=%221%22 stop-color=%22%239CC9EC%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx=%2232%22 cy=%2231%22 rx=%2227%22 ry=%222.4%22 fill=%22%230F172A%22 opacity=%22.2%22/%3E%3Crect x=%2231%22 y=%222.6%22 width=%228.5%22 height=%224.6%22 rx=%221.2%22 fill=%22%23FFF4B8%22 stroke=%22%231E293B%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M4 24c-1-5 1-7 6-8l8-1.2C21 9 25 6.6 31 6.6h9c5 0 8 2.6 12 8.2l6 1.4c3 .8 4.2 2.600 4.200 5.600V24c0 1.500-.9 2-2 2H6c-1.400 0-2-1-2-2z%22 fill=%22url%28%23b%29%22 stroke=%22%23A86F00%22 stroke-width=%22.9%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M21.600 15c2-4 4.600-5.900 9-5.900H33.200V15z%22 fill=%22url%28%23w%29%22 stroke=%22%231E293B%22 stroke-width=%22.7%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M35.600 9.100H40c3.600 0 6 2 9.200 5.900H35.600z%22 fill=%22url%28%23w%29%22 stroke=%22%231E293B%22 stroke-width=%22.7%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M34.400 15.600V25.400M20 16v9.400M50 16.200v9.200%22 stroke=%22%23A86F00%22 stroke-width=%22.6%22 fill=%22none%22/%3E%3Cpath d=%22M15 18.6h2v2h-2zM19 18.6h2v2h-2zM23 18.6h2v2h-2zM27 18.6h2v2h-2zM31 18.6h2v2h-2zM35 18.6h2v2h-2zM39 18.6h2v2h-2zM43 18.6h2v2h-2zM47 18.6h2v2h-2zM17 20.6h2v2h-2zM21 20.6h2v2h-2zM25 20.6h2v2h-2zM29 20.6h2v2h-2zM33 20.6h2v2h-2zM37 20.6h2v2h-2zM41 20.6h2v2h-2zM45 20.6h2v2h-2z%22 fill=%22%231E293B%22/%3E%3Cpath d=%22M8 17.200c6-.9 44-.9 50 0%22 stroke=%22%23FFF1A8%22 stroke-width=%22.9%22 fill=%22none%22 opacity=%22.9%22/%3E%3Cellipse cx=%2260.300%22 cy=%2219%22 rx=%221.300%22 ry=%222%22 fill=%22%23FFFBE0%22 stroke=%22%23A86F00%22 stroke-width=%22.5%22/%3E%3Crect x=%223.600%22 y=%2217.800%22 width=%221.600%22 height=%223%22 rx=%22.7%22 fill=%22%23E5484D%22/%3E%3Crect x=%2257.500%22 y=%2223.200%22 width=%225%22 height=%222.200%22 rx=%221%22 fill=%22%2394A3B8%22/%3E%3Crect x=%223%22 y=%2223.200%22 width=%224.500%22 height=%222.200%22 rx=%221%22 fill=%22%2394A3B8%22/%3E%3Ccircle cx=%2216%22 cy=%2226%22 r=%225.300%22 fill=%22%231E293B%22/%3E%3Ccircle cx=%2216%22 cy=%2226%22 r=%222.600%22 fill=%22%23D5DCE5%22/%3E%3Ccircle cx=%2216%22 cy=%2226%22 r=%221%22 fill=%22%2364748B%22/%3E%3Ccircle cx=%2248%22 cy=%2226%22 r=%225.300%22 fill=%22%231E293B%22/%3E%3Ccircle cx=%2248%22 cy=%2226%22 r=%222.600%22 fill=%22%23D5DCE5%22/%3E%3Ccircle cx=%2248%22 cy=%2226%22 r=%221%22 fill=%22%2364748B%22/%3E%3C/svg%3E');--road:repeating-linear-gradient(90deg,#F7C81E 0 8px,transparent 8px 14px) 0 50%/100% 1.5px no-repeat}
+:root[data-skin="unique"] #hd-date::after{content:" 🚕"}
+:root[data-skin="unique"] .lb-n{display:none}
+:root[data-skin="unique"] .lb-u{display:inline}
+:root[data-skin="unique"] .hseg button[data-home="today"]::before{content:"🔥 "}
+:root[data-skin="unique"] .hseg button[data-home="month"]::before{content:"📅 "}
+:root[data-skin="unique"] .hseg button[data-home="event"]::before{content:"🎟 "}
+:root[data-skin="unique"] #rs-seg button[data-rs="rank"]::before{content:"🏆 "}
+:root[data-skin="unique"] #rs-seg button[data-rs="compare"]::before{content:"📈 "}
+:root[data-skin="unique"] #ev-today h2::before{content:"💡 "}
+:root[data-skin="unique"] #ev-today .more::before{content:"🔍 "}
+:root[data-skin="unique"] #ev-today .ev-pp::before{content:"🎵 "}
+:root[data-skin="unique"] #ev-today .ev-pp[data-big]{background:#FEE2E2;border-color:#FCA5A5;color:#B91C1C}
+:root[data-skin="unique"] #ev-today .ev-pp[data-big]::before{content:"🔥 大混雑 "}
+:root[data-skin="unique"] #hm-goal-l::before,:root[data-skin="unique"] #mo-h::before{content:"📊 "}
+:root[data-skin="unique"] #td-card>h2::before{content:"🚕 "}
+:root[data-skin="unique"] #td-need-card .g2>div:first-child>.t::before{content:"⏱ "}
+:root[data-skin="unique"] #td-need-card .g2>div:last-child>.t::before{content:"🎯 "}
+:root[data-skin="unique"] label[for="td-dep"]::after{content:" ⏰"}
+:root[data-skin="unique"] label[for="td-ret"]::after{content:" 🏁"}
+:root[data-skin="unique"] label[for="td-sales"]::after{content:" 💰"}
+:root[data-skin="unique"] #td-goalfold>span:first-child::before{content:"✏️ "}
+:root[data-skin="unique"] #td-haisha>p:first-child::before{content:"📲 "}
+:root[data-skin="unique"] #mo-card+.card>h4::before{content:"💰 "}
+:root[data-skin="unique"] #wk-card>h4::before{content:"🗓 "}
+:root[data-skin="unique"] #rk-mine>.t:first-child::before{content:"🏁 "}
+/* 高速道路の帯：トラ柄の枠 */
+:root[data-skin="unique"] .hw-band.on{border:4px solid transparent;background:linear-gradient(#FEF3C7,#FEF3C7) padding-box,repeating-linear-gradient(135deg,#F5B800 0 8px,#0F172A 8px 16px) border-box}
+:root[data-skin="unique"] .hw-band.on.mini{padding:4px 10px}
+/* 進み具合の棒：細い道路（黄色い破線）をタクシーが走り、右の端にチェッカーフラッグ（2026-12-09 本人の参考画像に合わせた） */
+:root[data-skin="unique"] #hm-goal .track,:root[data-skin="unique"] #mo-card .track{position:relative;overflow:visible;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#AAB4C2 0 8px,transparent 8px 14px) 0 50%/100% 1.5px no-repeat,#E3E8EF;box-shadow:none}
+:root[data-skin="unique"] #hm-goal .track{margin-top:30px!important;margin-right:10px}
+/* 今月の2本は、見出しと%を上の段、道路を下の段いっぱいに（タクシーと旗が重ならないように） */
+:root[data-skin="unique"] #mo-card .rbar{grid-template-columns:minmax(0,1fr) auto;gap:0 8px;margin-top:10px}
+:root[data-skin="unique"] #mo-card .rbar>span{grid-column:1;grid-row:1}
+:root[data-skin="unique"] #mo-card .rbar>b{grid-column:2;grid-row:1}
+:root[data-skin="unique"] #mo-card .rbar>.track{grid-column:1/-1;grid-row:2;margin:20px 12px 6px 0}
+:root[data-skin="unique"] #hm-goal .fill,:root[data-skin="unique"] #mo-card .fill{position:relative;height:100%;min-width:26px;max-width:100%;border-radius:4px;background:var(--road),#3D4551}
+:root[data-skin="unique"] #hm-goal .fill::after,:root[data-skin="unique"] #mo-card .fill::after{content:"";position:absolute;right:-24px;bottom:-4px;width:54px;height:29px;background:var(--taxi) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(15,23,42,.25))}
+:root[data-skin="unique"] #hm-goal .track::after,:root[data-skin="unique"] #mo-card .track::after{content:"🏁";position:absolute;right:-12px;bottom:7px;font-size:15px;line-height:1}
+/* 順位：1〜3位にメダル。あなたの順位の下に道路の飾り */
+:root[data-skin="unique"] #rk-list .rk[data-r="1"] .n,:root[data-skin="unique"] #rk-list .rk[data-r="2"] .n,:root[data-skin="unique"] #rk-list .rk[data-r="3"] .n{font-size:0}
+:root[data-skin="unique"] #rk-list .rk[data-r="1"] .n::before{content:"🥇";font-size:22px}
+:root[data-skin="unique"] #rk-list .rk[data-r="2"] .n::before{content:"🥈";font-size:22px}
+:root[data-skin="unique"] #rk-list .rk[data-r="3"] .n::before{content:"🥉";font-size:22px}
+:root[data-skin="unique"] #rk-mine::after{content:"🏁";display:block;height:34px;margin-top:10px;text-align:right;font-size:15px;line-height:18px;background:var(--taxi) 66% 1px/54px 29px no-repeat,repeating-linear-gradient(90deg,#F7C81E 0 8px,transparent 8px 14px) 0 calc(100% - 3.200px)/100% 1.5px no-repeat,linear-gradient(#3D4551,#3D4551) 0 100%/100% 8px no-repeat;border-radius:0 0 4px 4px}
 </style>
 </head>
 <body>
@@ -2744,7 +2794,7 @@ var Calc=(function(){
     d.rows.forEach(function(r){
       var place=d.metric==='long'&&(r.from||r.to)?'<small>'+esc(r.from)+' → '+esc(r.to)+'</small>':'';
       var val=d.metric==='rides'?r.value.toLocaleString('ja-JP')+'回':yen(r.value);
-      html+='<div class="rk'+(r.me?' me':'')+'"'+(r.me?' id="rk-me-row"':'')+'><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?'（あなた）':'')+place+'</span><b>'+val+'</b></div>';
+      html+='<div class="rk'+(r.me?' me':'')+'"'+(r.me?' id="rk-me-row"':'')+' data-r="'+r.rank+'"><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?'（あなた）':'')+place+'</span><b>'+val+'</b></div>';
     });
     list.innerHTML=html;
   }
@@ -4260,8 +4310,8 @@ var Calc=(function(){
     list.sort(function(a,b){return a.e-b.e});
     if(!list.length){card.hidden=true}else{
       var h='<h2>今日の終演ピーク（大阪）</h2>';
-      list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small>'+(x.ev.w?'<small class="ev-rain">☂ '+evEsc(x.ev.w)+'</small>':'')+'</span><span class="ev-pp">'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
-      h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'7日間の一覧で見る ›</button>';
+      list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small>'+(x.ev.w?'<small class="ev-rain">☂ '+evEsc(x.ev.w)+'</small>':'')+'</span><span class="ev-pp"'+(/万/.test(x.ev.ps||x.ev.p||'')?' data-big="1"':'')+'>'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
+      h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'<span class="lb-n">7日間の一覧で見る</span><span class="lb-u">7日間の稼ぎ時一覧を見る</span> ›</button>';
       card.innerHTML=h;card.hidden=false;
     }
     hwHome();
