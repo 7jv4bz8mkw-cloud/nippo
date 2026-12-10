@@ -687,7 +687,12 @@ img.thumb{cursor:zoom-in}
 .brand .bn b{font-size:20px;font-weight:800;letter-spacing:.07em}
 .brand .bn small{font-size:8px;font-weight:600;letter-spacing:.2em;color:var(--muted);margin-top:4px}
 .brand .demo{flex:none;margin-left:2px;vertical-align:0}
-.hd-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;flex:0 1 auto;max-width:46%}
+.hd-rr{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;max-width:58%}
+.hd-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;flex:0 1 auto}
+.gear{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:99px;background:var(--panel);color:var(--muted);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.gear svg{width:22px;height:22px}
+.aseg button{white-space:nowrap;padding-left:2px;padding-right:2px;letter-spacing:-.02em;font-size:min(1em,4.4vw)}
+.gear[aria-current="true"]{color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .tophd #hd-date{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .tophd #hd-user{font-size:11px;line-height:1.6;color:var(--muted);background:var(--panel);border-radius:99px;padding:0 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 0 0 1px var(--line)}
 /* 画面名は小さく薄く（2026-12-09 本人：黒い大きな字がごつく見えた） */
@@ -785,6 +790,8 @@ img.thumb{cursor:zoom-in}
 :root[data-skin="unique"] .hseg button[data-home="event"]::before{content:"🎟 "}
 :root[data-skin="unique"] #rs-seg button[data-rs="rank"]::before{content:"🏆 "}
 :root[data-skin="unique"] #rs-seg button[data-rs="compare"]::before{content:"📈 "}
+:root[data-skin="unique"] .aseg button[data-an="tband"]::before{content:"🕐 "}
+:root[data-skin="unique"] .aseg button[data-an="compare"]::before{content:"📈 "}
 :root[data-skin="unique"] #ev-today h2::before{content:"💡 "}
 :root[data-skin="unique"] #ev-today .more::before{content:"🔍 "}
 :root[data-skin="unique"] #ev-today .ev-pp::before{content:"🎵 "}
@@ -829,7 +836,7 @@ img.thumb{cursor:zoom-in}
 <div class="page" id="page">
   <header class="tophd">
     <div class="brand"><img class="blogo" alt="TL" width="36" height="36" src="data:image/jpeg;base64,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"><div class="bn"><b>TAXI LAB</b><small>DATA &amp; ANALYTICS</small></div><span class="demo" id="hd-demo" hidden>見本</span></div>
-    <div class="hd-r"><span id="hd-date"></span><small id="hd-user" hidden></small></div>
+    <div class="hd-rr"><div class="hd-r"><span id="hd-date"></span><small id="hd-user" hidden></small></div><button type="button" class="gear" id="hd-gear" aria-label="マイページ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   </header>
   <div class="pgt" id="hd-row" hidden><h1 id="hd-title">タクシー日報</h1><small id="hd-sub"></small></div>
   <div class="banner" id="banner" role="status" hidden></div>
@@ -1137,7 +1144,7 @@ img.thumb{cursor:zoom-in}
 
   <!-- 記録 -->
   <section id="v-records" class="stack" hidden>
-    <div class="seg big" id="rc-seg" role="tablist" aria-label="記録の切り替え"><button type="button" role="tab" data-rc="d" aria-selected="true">日ごと</button><button type="button" role="tab" data-rc="m" aria-selected="false">月ごと</button><button type="button" role="tab" data-rc="t" aria-selected="false">時間帯</button><button type="button" role="tab" data-rc="s" aria-selected="false">探す</button></div>
+    <div class="seg big" id="rc-seg" role="tablist" aria-label="記録の切り替え"><button type="button" role="tab" data-rc="d" aria-selected="true">日ごと</button><button type="button" role="tab" data-rc="m" aria-selected="false">月ごと</button><button type="button" role="tab" data-rc="s" aria-selected="false">探す</button></div>
 
     <div id="rc-d" class="stack">
       <div class="mnav"><button type="button" id="rc-prev" aria-label="前の月度を見る">‹ 前の月度</button><span class="num" id="rc-label"></span><button type="button" id="rc-next" aria-label="次の月度を見る">次の月度 ›</button></div>
@@ -1155,35 +1162,6 @@ img.thumb{cursor:zoom-in}
     </div>
 
     <!-- 時間帯別の売上（2026-12-10 本人）：つまみ2つで3つの時間帯に分け（30分刻み）、曜日の分け方ごとに1日平均を出す。全乗車明細（この電話の中）で、乗せた時刻の時間帯に運賃（税抜）を入れる -->
-    <div id="rc-t" class="stack" hidden>
-      <div class="seg" id="tb-per" role="tablist" aria-label="見る期間"><button type="button" role="tab" data-p="1" aria-selected="true">今月度</button><button type="button" role="tab" data-p="3" aria-selected="false">直近3か月度</button><button type="button" role="tab" data-p="all" aria-selected="false">全部</button></div>
-      <div class="card">
-        <h4>時間帯の区切り</h4>
-        <div class="tb-lab" id="tb-lab"></div>
-        <div class="tb-sl" id="tb-sl">
-          <div class="tb-track" id="tb-track"><i class="b0" id="tb-f0"></i><i class="b1" id="tb-f1"></i><i class="b2" id="tb-f2"></i></div>
-          <input type="range" id="tb-a" step="30" aria-label="1つ目の区切りの時刻">
-          <input type="range" id="tb-b" step="30" aria-label="2つ目の区切りの時刻">
-        </div>
-        <div class="tb-ends"><span id="tb-lo"></span><span id="tb-hi"></span></div>
-        <div class="tb-endsel"><label>左の端（出庫）<select id="tb-elo"></select></label><label>右の端（帰庫）<select id="tb-ehi"></select></label></div>
-        <p class="t" style="margin:6px 0 0">丸いつまみを左右に動かすと、30分ずつ区切りが変わります。「スタート」は、その日の出庫から数えます。</p>
-      </div>
-      <div id="tb-res" class="stack"></div>
-      <div class="card">
-        <button type="button" class="fold" id="tb-gbtn" aria-expanded="false"><span>曜日の分け方を変える</span><span id="tb-gic">▼</span></button>
-        <div id="tb-gbox" hidden>
-          <div class="t" style="margin:8px 0 6px">よく使う分け方</div>
-          <div class="chips" id="tb-pre"><button type="button" data-k="std">平日・土曜・日祝</button><button type="button" data-k="fri">平日・金曜・土曜・日祝</button><button type="button" data-k="we">平日・土日祝</button><button type="button" data-k="all">曜日ごと</button></div>
-          <div class="t" style="margin:10px 0 6px">自分で分ける：曜日を押すと、そのグループに入ります。名前も変えられます。祝日は、曜日より「祝」が先です。</div>
-          <div id="tb-groups" class="stack"></div>
-          <button type="button" class="mini" id="tb-gadd" style="margin-top:8px">＋ グループを足す</button>
-        </div>
-      </div>
-      <p class="t" style="margin:0">売上は、全乗車明細（この電話の中にだけあります）で、お客さんを乗せた時刻の時間帯に運賃（税抜）を入れています。1時間あたりは、その時間帯に乗務していた時間（休憩を除く）で割っています。区切りと曜日の分け方は、この電話に覚えます。</p>
-      <p class="t" style="margin:0">みんなと比べるために、30分ごとの売上の合計だけを、名前を付けずに送っています。乗せた場所などの明細は送りません。比べる数字は、同じ営業区域・同じ勤務の人が3人以上の時だけ出ます。</p>
-    </div>
-
     <!-- 過去の日を探す（2026-11-24 本人）：曜日・日にちの区切り・街の人の多さ。同じ段の中は「どれか」、段どうしは「全部」 -->
     <div id="rc-s" class="stack" hidden>
     <div class="card" id="sr-card">
@@ -1214,7 +1192,8 @@ img.thumb{cursor:zoom-in}
 
   <!-- 順位・平均と比べる（1つの画面の中で切り替える） -->
   <section id="v-rank" class="stack" hidden>
-    <div class="seg big" id="rs-seg" role="tablist" aria-label="順位・平均と比べる"><button type="button" role="tab" data-rs="rank" id="rs-rank" aria-selected="true">順位</button><button type="button" role="tab" data-rs="compare" aria-selected="false">平均と比べる</button></div>
+    <div class="seg big aseg" id="an-seg-r" role="tablist" aria-label="比較分析の切り替え"><button type="button" role="tab" data-an="tband" aria-selected="false">時間帯の分析・比較</button><button type="button" role="tab" data-an="compare" aria-selected="false">平均と比べる</button></div>
+    <div class="seg big" id="rs-seg" hidden role="tablist" aria-label="順位・平均と比べる"><button type="button" role="tab" data-rs="rank" id="rs-rank" aria-selected="true">順位</button><button type="button" role="tab" data-rs="compare" aria-selected="false">平均と比べる</button></div>
     <div class="seg" id="rk-mode" role="group" aria-label="日別・月間" style="margin:0"><button type="button" data-mode="daily" aria-selected="true">日別</button><button type="button" data-mode="month" aria-selected="false">月間</button></div>
     <button type="button" class="rgline" id="rg-line" aria-expanded="false"><b id="rg-text">—</b><span class="rgchg" id="rg-chg">変える ▾</span></button>
     <div class="card" id="rg-panel" hidden>
@@ -1265,6 +1244,40 @@ img.thumb{cursor:zoom-in}
     <p class="t" id="cp-crowdnote" style="margin:0">「街の人」は、その日の街の人の多さで、みんなの答えでいちばん多かったものです（同じ都道府県・勤務の人）。</p>
     <p class="t" style="margin:0">平均は、上で選んだ都道府県・営業区域・勤務の人の日報で出しています（あなたも含みます）。</p>
     </div>
+  </section>
+
+  <!-- 比較分析（2026-12-10 本人）：下のメニューの右下。記録にあった「時間帯」と、順位にあった「平均と比べる」をここにまとめた -->
+  <section id="v-tband" class="stack" hidden>
+    <div class="seg big aseg" role="tablist" aria-label="比較分析の切り替え"><button type="button" role="tab" data-an="tband" aria-selected="false">時間帯の分析・比較</button><button type="button" role="tab" data-an="compare" aria-selected="false">平均と比べる</button></div>
+    <div id="rc-t" class="stack">
+      <div class="seg" id="tb-per" role="tablist" aria-label="見る期間"><button type="button" role="tab" data-p="1" aria-selected="true">今月度</button><button type="button" role="tab" data-p="3" aria-selected="false">直近3か月度</button><button type="button" role="tab" data-p="all" aria-selected="false">全部</button></div>
+      <div class="card">
+        <h4>時間帯の区切り</h4>
+        <div class="tb-lab" id="tb-lab"></div>
+        <div class="tb-sl" id="tb-sl">
+          <div class="tb-track" id="tb-track"><i class="b0" id="tb-f0"></i><i class="b1" id="tb-f1"></i><i class="b2" id="tb-f2"></i></div>
+          <input type="range" id="tb-a" step="30" aria-label="1つ目の区切りの時刻">
+          <input type="range" id="tb-b" step="30" aria-label="2つ目の区切りの時刻">
+        </div>
+        <div class="tb-ends"><span id="tb-lo"></span><span id="tb-hi"></span></div>
+        <div class="tb-endsel"><label>左の端（出庫）<select id="tb-elo"></select></label><label>右の端（帰庫）<select id="tb-ehi"></select></label></div>
+        <p class="t" style="margin:6px 0 0">丸いつまみを左右に動かすと、30分ずつ区切りが変わります。「スタート」は、その日の出庫から数えます。</p>
+      </div>
+      <div id="tb-res" class="stack"></div>
+      <div class="card">
+        <button type="button" class="fold" id="tb-gbtn" aria-expanded="false"><span>曜日の分け方を変える</span><span id="tb-gic">▼</span></button>
+        <div id="tb-gbox" hidden>
+          <div class="t" style="margin:8px 0 6px">よく使う分け方</div>
+          <div class="chips" id="tb-pre"><button type="button" data-k="std">平日・土曜・日祝</button><button type="button" data-k="fri">平日・金曜・土曜・日祝</button><button type="button" data-k="we">平日・土日祝</button><button type="button" data-k="all">曜日ごと</button></div>
+          <div class="t" style="margin:10px 0 6px">自分で分ける：曜日を押すと、そのグループに入ります。名前も変えられます。祝日は、曜日より「祝」が先です。</div>
+          <div id="tb-groups" class="stack"></div>
+          <button type="button" class="mini" id="tb-gadd" style="margin-top:8px">＋ グループを足す</button>
+        </div>
+      </div>
+      <p class="t" style="margin:0">売上は、全乗車明細（この電話の中にだけあります）で、お客さんを乗せた時刻の時間帯に運賃（税抜）を入れています。1時間あたりは、その時間帯に乗務していた時間（休憩を除く）で割っています。区切りと曜日の分け方は、この電話に覚えます。</p>
+      <p class="t" style="margin:0">みんなと比べるために、30分ごとの売上の合計だけを、名前を付けずに送っています。乗せた場所などの明細は送りません。比べる数字は、同じ営業区域・同じ勤務の人が3人以上の時だけ出ます。</p>
+    </div>
+
   </section>
 
   <!-- マイページ -->
@@ -1487,7 +1500,7 @@ img.thumb{cursor:zoom-in}
   <button type="button" class="tb" id="b-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>記録</button>
   <div class="mid"><button type="button" class="cam" id="b-send" aria-label="日報を送る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><span class="midlab" id="b-send-l">日報を送る</span></div>
   <button type="button" class="tb" id="b-rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>順位</button>
-  <button type="button" class="tb" id="b-my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>マイページ</button>
+  <button type="button" class="tb" id="b-ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/><path d="M15 5h5v5"/></svg>比較分析</button>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -2145,9 +2158,10 @@ var Calc=(function(){
   }
 
   // ===== 画面の切り替え =====
-  // 下の5つのボタン：ホーム（今日・今月）・記録・日報を送る・順位（順位・平均と比べる）・マイページ（2026-12-01 本人が案Bに決めた）
-  var VIEWS=['msg','setup','today','month','event','records','rank','my','report','meisai','fb'];
-  var MAIN=['today','month','event','records','rank','compare','my'];
+  // 下の5つのボタン：ホーム（今日・今月）・記録（日ごと・月ごと・探す）・日報を送る・順位・比較分析（時間帯・平均と比べる）。マイページは右上の歯車（2026-12-10 本人）
+  // 2026-12-10 本人：マイページは右上の歯車へ。右下は「比較分析」（時間帯・平均と比べる）
+  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb'];
+  var MAIN=['today','month','event','records','rank','compare','tband','my'];
   var SECOF={compare:'rank'};
   // 下の5つのボタンを出すか。写真を確かめる間・数字を入れる間・設定を直す間などは出さない（やめる・保存を押し忘れないように）
   function barVisible(){
@@ -2158,12 +2172,13 @@ var Calc=(function(){
     return true;
   }
   function updateChrome(){
-    $('bar').hidden=!barVisible();
-    var v=S.view,tab=(v==='today'||v==='month'||v==='event')?'home':v==='records'?'records':(v==='rank'||v==='compare')?'rank':v==='report'?'send':(v==='my'||v==='setup'||v==='fb')?'my':'';
+    $('bar').hidden=!barVisible();$('hd-gear').hidden=!barVisible();
+    var v=S.view,tab=(v==='today'||v==='month'||v==='event')?'home':v==='records'?'records':v==='rank'?'rank':(v==='compare'||v==='tband')?'ana':v==='report'?'send':(v==='my'||v==='setup'||v==='fb')?'my':'';
     $('b-home').setAttribute('aria-current',String(tab==='home'));
     $('b-rec').setAttribute('aria-current',String(tab==='records'));
     $('b-rank').setAttribute('aria-current',String(tab==='rank'));
-    $('b-my').setAttribute('aria-current',String(tab==='my'));
+    $('b-ana').setAttribute('aria-current',String(tab==='ana'));
+    $('hd-gear').setAttribute('aria-current',String(tab==='my'));
     $('b-send').setAttribute('aria-current',String(tab==='send'));
     $('b-send').parentNode.classList.toggle('on',tab==='send');
   }
@@ -2177,6 +2192,8 @@ var Calc=(function(){
     $('pn-rank').hidden=view!=='rank';$('pn-cmp').hidden=view!=='compare';
     [].forEach.call(document.querySelectorAll('.hseg button'),function(b){b.setAttribute('aria-selected',String(b.dataset.home===view))});
     [].forEach.call($('rs-seg').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.rs===view))});
+    $('an-seg-r').hidden=view!=='compare';
+    [].forEach.call(document.querySelectorAll('.aseg button'),function(b){b.setAttribute('aria-selected',String(b.dataset.an===view))});
     if(view==='my'&&prev!=='my')S.myDetail=false;
     $('my-main').hidden=S.myDetail;$('my-detail').hidden=!S.myDetail;
     updateChrome();
@@ -2198,7 +2215,9 @@ var Calc=(function(){
     if(S.me){
       var t=curTerm(),v=S.view;
       if(v==='records')title='記録';
-      else if(v==='rank'||v==='compare'){title='みんなと比べる';subt=t.label}
+      else if(v==='rank'){title='順位';subt=t.label}
+      else if(v==='compare'){title='比較分析';subt=t.label}
+      else if(v==='tband')title='比較分析';
       else if(v==='my'||v==='fb')title='マイページ';
       else if(v==='meisai'){title='全乗車明細';subt=RP.mxDate?dlabel(RP.mxDate):''}
       else if(v==='setup'){title=S.firstTime?'はじめの設定':{self:'自分のこと',calc:'売上の計算',pay:'決済の手数料・手当',apps:'アプリ別の売上',skin:'見た目を変える'}[S.setMode.panel];subt=S.firstTime?'あとで直せます':'設定'}
@@ -2603,7 +2622,7 @@ var Calc=(function(){
     renderSearch();
     var sub=S.rcSub;
     [].forEach.call($('rc-seg').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.rc===sub))});
-    $('rc-d').hidden=sub!=='d';$('rc-m').hidden=sub!=='m';$('rc-s').hidden=sub!=='s';$('rc-t').hidden=sub!=='t';if(sub==='t')renderTband();
+    $('rc-d').hidden=sub!=='d';$('rc-m').hidden=sub!=='m';$('rc-s').hidden=sub!=='s';
     $('rc-small-d').checked=S.rcSmall.d;$('rc-small-m').checked=S.rcSmall.m;
     var groups=Calc.groupTerms(S.reports,S.me.closeDay,todayIso());
     var vi=groups.findIndex(function(g){return g.term.id===S.viewTerm});
@@ -2928,7 +2947,7 @@ var Calc=(function(){
       var o=JSON.parse(localStorage.getItem(k)||'null'),v=String(o&&o.savedAt||'1');if(sent[date]===v||days.length>=120)return;
       var s=tbSlots(date,c);if(s){days.push({date:date,slots:s});marks[date]=v}})}catch(e){}
     if(!days.length)return;TB.syncing=true;
-    api('saveSlots',{days:days}).then(function(){Object.keys(marks).forEach(function(d){sent[d]=marks[d]});try{localStorage.setItem(TB_SENT,JSON.stringify(sent))}catch(e){}TB.syncing=false;TB.cmpKey='';if(S.rcSub==='t')tbFetch()},function(){TB.syncing=false});
+    api('saveSlots',{days:days}).then(function(){Object.keys(marks).forEach(function(d){sent[d]=marks[d]});try{localStorage.setItem(TB_SENT,JSON.stringify(sent))}catch(e){}TB.syncing=false;TB.cmpKey='';if(S.view==='tband')tbFetch()},function(){TB.syncing=false});
   }
   function tbReq(D){
     var cfg=tbLoad(),bands=tbBands(),kinds={},hi=TB.hi,lo=hi-1440;
@@ -2940,7 +2959,7 @@ var Calc=(function(){
     if(!S.me)return;var D=tbDays(),q=tbReq(D),key=JSON.stringify(q);
     if(key===TB.cmpKey)return;TB.cmpKey=key;clearTimeout(TB.cmpT);
     TB.cmpT=setTimeout(function(){
-      api('bandCompare',q).then(function(j){if(TB.cmpKey!==key)return;TB.cmp=j;if(S.rcSub==='t')renderTband(true)},function(){if(TB.cmpKey===key){TB.cmp={err:true};if(S.rcSub==='t')renderTband(true)}});
+      api('bandCompare',q).then(function(j){if(TB.cmpKey!==key)return;TB.cmp=j;if(S.view==='tband')renderTband(true)},function(){if(TB.cmpKey===key){TB.cmp={err:true};if(S.view==='tband')renderTband(true)}});
     },500);
   }
   function initTband(){
@@ -4516,7 +4535,7 @@ var Calc=(function(){
   }
 
   // ===== まとめ =====
-  function renderAll(){renderHead();renderToday();renderMonth();renderEvents();renderRecords();if(S.view==='rank')renderRank();if(S.view==='compare')renderCompare()}
+  function renderAll(){renderHead();renderToday();renderMonth();renderEvents();renderRecords();if(S.view==='rank')renderRank();if(S.view==='compare')renderCompare();if(S.view==='tband')renderTband()}
   // ===== イベント情報（大阪だけ。2026-12-09 本人が案Aに決めた） =====
   // 同じ場所の events.json を読む（週2回の自動更新で作り直す）。営業する都道府県が大阪府の人だけに出す
   var EV={data:null,mode:'day',day:null,loading:false};
@@ -4631,6 +4650,7 @@ var Calc=(function(){
       if(S.cmp.mode!==S.rank.mode)S.cmp.mode=S.rank.mode;
     }
     show(tab);renderAll();
+    if(tab==='compare'||tab==='tband')S.anSub=tab;
     if(tab==='compare')loadCompare();
     if(tab==='rank')loadRank();
   }
@@ -4676,7 +4696,9 @@ var Calc=(function(){
     $('b-home').addEventListener('click',function(){goTab('today')});
     $('b-rec').addEventListener('click',function(){goTab('records')});
     $('b-rank').addEventListener('click',function(){goTab('rank')});
-    $('b-my').addEventListener('click',function(){S.myDetail=false;show('my')});
+    $('b-ana').addEventListener('click',function(){goTab(S.anSub||'tband')});
+    [].forEach.call(document.querySelectorAll('.aseg button'),function(b){b.addEventListener('click',function(){goTab(b.dataset.an)})});
+    $('hd-gear').addEventListener('click',function(){S.myDetail=false;show('my')});
     $('my-set-self').addEventListener('click',function(){openSetup('self')});
     $('my-set-calc').addEventListener('click',function(){openSetup('calc')});
     $('my-set-apps').addEventListener('click',function(){openSetup('apps')});
