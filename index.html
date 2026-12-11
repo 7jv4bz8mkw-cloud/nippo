@@ -1455,7 +1455,7 @@ img.thumb{cursor:zoom-in}
           <div class="t" id="rp-night" hidden style="margin-top:4px">夜中（<span id="rp-night-h">6</span>時より前）の出庫なので、前の日の日報にしています。</div>
           <label class="f" for="rp-sales">税抜売上（円）</label><input type="text" id="rp-sales" inputmode="numeric" autocomplete="off" placeholder="例 55,000">
           <label class="f" for="rp-rides">営業回数（回）</label><input type="text" id="rp-rides" inputmode="numeric" autocomplete="off" placeholder="例 20">
-          <label class="f" for="rp-time">乗務時間（時:分）</label><input type="time" id="rp-time">
+          <label class="f" for="rp-time">乗務時間（時間と分）</label><input type="text" id="rp-time" inputmode="numeric" autocomplete="off" placeholder="例 1211（12時間11分）"><p class="t" style="margin:4px 0 0">数字を4けたで続けて入れます。12時間11分なら 1211、9時間5分なら 0905 か 905。</p>
         </div>
         <div class="card" id="rp-card2">
           <div class="f-like" style="margin:0;font-size:15px;font-weight:700;color:var(--fg)">入れなくてもよい</div>
@@ -1726,6 +1726,7 @@ var Calc=(function(){
   // ありえない数字の日報は、平均に入れない：1日の税抜売上が20万円を超える・乗務時間が24時間を超える・時間平均単価が1万5千円を超える（ちょうどは入る）
   function plausible(e){
     var m=e.minutes||0;
+    if(e.shift&&m>=(e.shift==='隔日勤務'?23*60:14*60))return false; // 勤務ごとの乗務時間の上限（昼勤・夜勤14時間、隔日勤務23時間。2026-12-11 本人）
     return e.sales<=200000&&m<=1440&&!(m>0&&e.sales*60>15000*m);
   }
   // 1日ぶんの平均。平均に入れるのは、手で入れた日報も含む全部（ただし、ありえない数字は外す）。entries は平均に使う数字の日報
@@ -4395,14 +4396,24 @@ var Calc=(function(){
       setMsg($('pp-msg'),e.message==='decode'?'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。':e.message,true);
     });
   }
+  // 乗務時間（時間と分）を読む。iPhone の時刻の欄は押すと今の時刻が入り、乗務時間が23時間台になった日があったので、数字を打つ欄にした（2026-12-11 本人）
+  // 1211・905・12:11・12.11・１２：１１ を読む。分は59まで、時間は47まで。読めない時は null
+  function parseDur(v){
+    v=String(v||'').replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0)}).replace(/\s/g,'');
+    var m=/^(\d{1,2})[:：.．時](\d{1,2})分?$/.exec(v)||/^(\d{1,2})(\d{2})$/.exec(v);
+    if(!m)return null;
+    var h=Number(m[1]),mi=Number(m[2]);
+    if(mi>59||h>47)return null;
+    return [v,h,mi];
+  }
   function collectReport(){
-    var date=$('rp-date').value,sales=toNum($('rp-sales').value),rides=toNum($('rp-rides').value),tm=/^(\d{1,2}):(\d{2})$/.exec($('rp-time').value||'');
+    var date=$('rp-date').value,sales=toNum($('rp-sales').value),rides=toNum($('rp-rides').value),tm=parseDur($('rp-time').value);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return {err:'出庫日を入れてください。',id:'rp-date'};
     if(date>Calc.jstNow(Date.now()).iso)return {err:'今日より先の日付は入れられません。',id:'rp-date'};
     if(!RP.edit&&photoDayText(date))return {err:photoDayText(date),id:'rp-date',quiet:true}; // 赤字は出さず、黄色の枠だけ（2026-11-20 本人）
     if(sales==null||isNaN(sales)||sales<0)return {err:'税抜売上を数字で入れてください。',id:'rp-sales'};
     if(rides==null||isNaN(rides)||rides<0||Math.floor(rides)!==rides)return {err:'営業回数を整数で入れてください。',id:'rp-rides'};
-    if(!tm)return {err:'乗務時間を「時:分」で入れてください（例 12:11）。',id:'rp-time'};
+    if(!tm)return {err:'乗務時間を数字で入れてください（例 12時間11分なら 1211）。',id:'rp-time'};
     var lf=toNum($('rp-long').value);
     if(lf!==null&&(isNaN(lf)||lf<=0))return {err:'ロングの金額を数字で入れてください（空でもかまいません）。',id:'rp-long'};
     var minutes=Number(tm[1])*60+Number(tm[2]);
