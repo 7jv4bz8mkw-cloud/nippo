@@ -170,10 +170,10 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--bar);outline-of
 .rk-row .sw button{flex:1 1 0;min-width:0;padding:5px 0;font-size:13px;text-align:center}
 /* 順位：勤務はチェックの形、数字はタブの形にして見分けやすく（2026-11-18 本人がA案に決めた） */
 #rk-shifts,#cp-shifts{justify-content:space-between}
-#rk-shifts button,#cp-shifts button{background:none;border:0;border-radius:0;padding:0;display:inline-flex;align-items:center;gap:4px;color:var(--fg);font-size:13.5px;flex:0 0 auto;white-space:nowrap}
-#rk-shifts button::before,#cp-shifts button::before{content:"";width:17px;height:17px;border:2px solid var(--line);border-radius:4px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--panel)}
-#rk-shifts button[aria-pressed="true"],#cp-shifts button[aria-pressed="true"]{background:none;color:var(--fg)}
-#rk-shifts button[aria-pressed="true"]::before,#cp-shifts button[aria-pressed="true"]::before{content:"✓";background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#rk-kinds button,#rk-shifts button,#cp-shifts button{background:none;border:0;border-radius:0;padding:0;display:inline-flex;align-items:center;gap:4px;color:var(--fg);font-size:13.5px;flex:0 0 auto;white-space:nowrap}
+#rk-kinds button::before,#rk-shifts button::before,#cp-shifts button::before{content:"";width:17px;height:17px;border:2px solid var(--line);border-radius:4px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--panel)}
+#rk-kinds button[aria-pressed="true"],#rk-shifts button[aria-pressed="true"],#cp-shifts button[aria-pressed="true"]{background:none;color:var(--fg)}
+#rk-kinds button[aria-pressed="true"]::before,#rk-shifts button[aria-pressed="true"]::before,#cp-shifts button[aria-pressed="true"]::before{content:"✓";background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 body.ui-a #rk-metrics,body.ui-a #cp-metrics{flex-wrap:nowrap;gap:0;border-bottom:2px solid var(--line);margin-bottom:10px}
 body.ui-a #rk-metrics button,body.ui-a #cp-metrics button{flex:1 1 auto;border:0;border-radius:0;background:none;padding:7px 2px;margin-bottom:-2px;border-bottom:3px solid transparent;font-size:13.5px;white-space:nowrap;color:var(--muted)}
 body.ui-a #rk-metrics button[aria-pressed="true"],body.ui-a #cp-metrics button[aria-pressed="true"]{background:none;color:var(--fg);border-bottom-color:var(--accent)}
@@ -183,6 +183,9 @@ body.ui-a #rk-metrics button[aria-pressed="true"],body.ui-a #cp-metrics button[a
 .rk .n{font-weight:800;text-align:center}
 .rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk.me{background:var(--accent-soft);border-radius:8px}
+.rk.ref{background:var(--accent-soft);border-radius:8px;border:1px dashed var(--accent)} /* 個人タクシーの人が法人の組を見る時の「あなた（参考）」の行（2026-12-11 本人） */
+#rk-kinds{justify-content:flex-start;gap:18px}
+#rk-shifts button:disabled{opacity:.4}
 .tablewrap{overflow-x:auto;margin-top:8px}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th{font-size:12px;font-weight:500;color:var(--muted);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -1003,7 +1006,7 @@ body.rd-on .tabbar{z-index:9}
       <label class="f" for="su-name">ニックネーム</label>
       <input type="text" id="su-name" autocomplete="off" maxlength="20" placeholder="例 よし">
       <small class="t" style="display:block;margin-top:4px">ランキングにも、このニックネームが出ます。本名は入れないでください。</small>
-      <label class="chk" id="su-join-wrap" style="margin-top:8px"><input type="checkbox" id="su-join"><span>ランキングに参加する<small>参加した人どうしで、昼勤・夜勤・隔勤に分けた順位を見られます</small></span></label>
+      <label class="chk" id="su-join-wrap" style="margin-top:8px"><input type="checkbox" id="su-join"><span>ランキングに参加する<small>参加した人どうしで、昼勤・夜勤・隔勤に分けた順位を見られます（個人タクシーの人は「個人タクシー」の順位）</small></span></label>
       <div id="su-nick-wrap" hidden>
         <label class="f" for="su-nick">ランキングでの呼び名（ほかの人に見える名前）</label>
         <input type="text" id="su-nick" autocomplete="off" maxlength="20">
@@ -1307,7 +1310,9 @@ body.rd-on .tabbar{z-index:9}
       <label class="f" for="rk-pref" style="margin-top:4px">都道府県</label>
       <select id="rk-pref" aria-label="都道府県で分ける"></select>
       <label class="chk areachk" id="rk-areawrap" hidden><input type="checkbox" id="rk-area"><span><span id="rk-area-l"></span>に絞る<small>あなたの営業区域の人だけで見る</small></span></label>
-      <div class="f-like" style="margin:12px 0 4px">勤務</div>
+      <div class="f-like" style="margin:12px 0 4px">比べる相手</div>
+      <div class="sw" id="rk-kinds" role="group" aria-label="法人タクシーか個人タクシーか"><button type="button" data-kind="法人" aria-pressed="true">法人タクシー</button><button type="button" data-kind="個人" aria-pressed="false">個人タクシー</button></div>
+      <div class="f-like" style="margin:12px 0 4px" id="rk-shift-l">勤務</div>
       <div class="sw" id="rk-shifts" role="group" aria-label="勤務で分ける"><button type="button" data-shift="昼勤" aria-pressed="true">昼勤</button><button type="button" data-shift="夜勤" aria-pressed="false">夜勤</button><button type="button" data-shift="隔日勤務" aria-pressed="false">隔勤</button></div>
       <button type="button" class="btn wide" id="rg-ok">これで見る</button>
     </div>
@@ -1317,7 +1322,7 @@ body.rd-on .tabbar{z-index:9}
       <div class="mnav" id="rk-day"><button type="button" id="rk-prev">‹ 前の日</button><span class="num" id="rk-date"></span><button type="button" id="rk-next">次の日 ›</button></div>
       <div class="mnav" id="rk-mo" hidden><button type="button" disabled>‹ 前の月度</button><span class="num" id="rk-mdate"></span><button type="button" disabled>次の月度 ›</button></div>
       <div class="t center" id="rk-state" hidden></div>
-      <div class="sw" id="rk-metrics" role="group" aria-label="並べる数字"><button type="button" data-metric="sales" aria-pressed="false">売上</button><button type="button" data-metric="hour" aria-pressed="true">時間平均単価</button><button type="button" data-metric="rides" data-daily="1" aria-pressed="false">営業回数</button><button type="button" data-metric="long" data-daily="1" aria-pressed="false">ロング</button></div>
+      <div class="sw" id="rk-metrics" role="group" aria-label="並べる数字"><button type="button" data-metric="sales" aria-pressed="true">売上</button><button type="button" data-metric="hour" aria-pressed="false">時間平均単価</button><button type="button" data-metric="rides" data-daily="1" aria-pressed="false">営業回数</button><button type="button" data-metric="long" data-daily="1" aria-pressed="false">ロング</button></div>
       <button type="button" class="card mine" id="rk-mine" hidden><div class="t">あなたの順位</div><div class="mrow"><span class="big num" id="rk-mine-v"></span><span class="mof" id="rk-mine-of"></span><b class="num mval" id="rk-mine-val"></b></div><div class="t" id="rk-mine-avg"></div><div class="t" id="rk-mine-s"></div></button>
       <div class="card avgcard" id="rk-avg" hidden><div><span class="t" id="rk-avg-l">平均</span><small class="t" id="rk-avg-s"></small></div><b class="num" id="rk-avg-v"></b></div>
       <div class="card" id="rk-card"><div class="t" id="rk-head">読み込んでいます</div><div id="rk-list"></div></div>
@@ -1842,6 +1847,9 @@ var Calc=(function(){
     return {value:v,n:n};
   }
   // ありえない数字の日報は、平均に入れない：1日の税抜売上が20万円を超える・乗務時間が24時間を超える・時間平均単価が1万5千円を超える（ちょうどは入る）
+  // 順位・平均で比べる組（2026-12-11 本人）：法人タクシーは勤務ごと、個人タクシーは勤務に関わらず「個人」の1組。裏の grp_ と同じ
+  function grp(e){return e.kind==='個人タクシー'?'個人':e.shift}
+  function myGroup(me){return me&&me.kind==='個人タクシー'?'個人':((me&&me.shift)||'昼勤')}
   function plausible(e){
     var m=e.minutes||0;
     if(e.shift&&m>=(e.shift==='隔日勤務'?23*60:14*60))return false; // 勤務ごとの乗務時間の上限（昼勤・夜勤14時間、隔日勤務23時間。2026-12-11 本人）
@@ -1851,7 +1859,7 @@ var Calc=(function(){
   function avgOneDay(entries,o){
     var g={};
     entries.forEach(function(e){
-      if(e.shift!==o.shift||e.date!==o.date||!inPref(e,o.pref)||!plausible(e))return;
+      if(grp(e)!==o.shift||e.date!==o.date||!inPref(e,o.pref)||!plausible(e))return;
       if(!g[e.who])g[e.who]=e;
     });
     return groupAvg(Object.keys(g).map(function(k){return g[k]}),o.metric);
@@ -1860,7 +1868,7 @@ var Calc=(function(){
   function avgOneMonth(entries,o,start,end){
     var by={};
     entries.forEach(function(e){
-      if(e.shift!==o.shift||!inPref(e,o.pref)||e.date<start||e.date>end||!plausible(e))return;
+      if(grp(e)!==o.shift||!inPref(e,o.pref)||e.date<start||e.date>end||!plausible(e))return;
       var b=by[e.who]||(by[e.who]={sales:0,minutes:0,rides:null,kt:!!e.kt});
       b.sales+=e.sales;b.minutes+=e.minutes||0;
       if(e.rides!=null)b.rides=(b.rides||0)+e.rides;
@@ -1872,7 +1880,7 @@ var Calc=(function(){
   function dailyRank(entries,o){
     var people={},best={},n=0;
     entries.forEach(function(e){
-      if(e.manual||e.shift!==o.shift||e.date!==o.date||!inPref(e,o.pref))return;
+      if(e.manual||grp(e)!==o.shift||e.date!==o.date||!inPref(e,o.pref))return;
       if(!people[e.who]){people[e.who]=true;n++}
       var v=rankValue(e,o.metric);
       if(v==null)return;
@@ -1896,7 +1904,7 @@ var Calc=(function(){
   function dateRange(entries,shift,max,pref){
     var first=null,latest=null;
     entries.forEach(function(e){
-      if(e.manual||e.shift!==shift||(max&&e.date>max)||!inPref(e,pref))return;
+      if(e.manual||grp(e)!==shift||(max&&e.date>max)||!inPref(e,pref))return;
       if(!first||e.date<first)first=e.date;
       if(!latest||e.date>latest)latest=e.date;
     });
@@ -1907,7 +1915,7 @@ var Calc=(function(){
   function monthRank(entries,o){
     var by={},who={};
     entries.forEach(function(e){
-      if(e.manual||e.shift!==o.shift||!inPref(e,o.pref))return;
+      if(e.manual||grp(e)!==o.shift||!inPref(e,o.pref))return;
       who[e.who]=true;
       if(e.date<o.start||e.date>o.end)return;
       var b=by[e.who]||(by[e.who]={who:e.who,sales:0,minutes:0,me:!!e.me,kt:!!e.kt});
@@ -2129,7 +2137,7 @@ var Calc=(function(){
   function podiumCounts(entries,o){
     var out={daily:{hour:[0,0,0],sales:[0,0,0],rides:[0,0,0],long:[0,0,0]},month:{hour:[0,0,0],sales:[0,0,0]}},dates={},terms={};
     entries.forEach(function(e){
-      if(!e.me||e.manual||e.shift!==o.shift||!inPref(e,o.pref))return;
+      if(!e.me||e.manual||grp(e)!==o.shift||!inPref(e,o.pref))return;
       dates[e.date]=true;var t=termOf(e.date,o.closeDay);terms[t.id]=t;
     });
     Object.keys(dates).forEach(function(d){
@@ -2189,7 +2197,7 @@ var Calc=(function(){
     (rows||[]).forEach(function(x){if(!isRide(x))return;var k=t[x.app]?x.app:'none';t[k].n++;t[k].yen+=Number(x.fare)||0});
     return t;
   }
-  return {AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
+  return {AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -2219,7 +2227,7 @@ var Calc=(function(){
   var K='';
   document.body.classList.add('ui-a'); // 順位の数字は下線のタブ（2026-11-18 本人がA案に決めた）
   var S={me:null,reports:[],terms:{},today:{dep:'',ret:'',sales:'',goal:'',date:''},main:'today',viewTerm:null,
-    rank:{mode:'daily',pref:null,shift:null,metric:'hour',date:null,data:null,loading:false},cmp:{mode:'daily',pref:null,shift:null,metric:'hour',termId:null,data:null,loading:false},view:'msg',firstTime:false,loadedAt:0,micMsg:'',
+    rank:{mode:'daily',pref:null,shift:null,metric:'sales',/* 順位を開いた時は売上（2026-12-12 本人） */date:null,data:null,loading:false},cmp:{mode:'daily',pref:null,shift:null,metric:'hour',termId:null,data:null,loading:false},view:'msg',firstTime:false,loadedAt:0,micMsg:'',
     setMode:{kind:'edit',panel:'self',page:1},rcSub:'d',rcSmall:{d:false,m:false},tdOpen:false,tdGoalOpen:false,moGoalOpen:false,moPlanOpen:false,moMore:false,myDetail:false,rgOpen:false,rgDraft:null,suMore:false};
   // 記録の「小さい字で並べる」は、日ごと・月ごと別々に、この電話に覚える（2026-12-01 本人）
   function loadSmall(k){try{return localStorage.getItem('nippo_rc_small_'+k)==='1'}catch(e){return false}}
@@ -3108,7 +3116,7 @@ var Calc=(function(){
   }
 
   // ===== 順位 =====
-  function shiftLabel(s){return s==='隔日勤務'?'隔勤':s}
+  function shiftLabel(s){return s==='隔日勤務'?'隔勤':s==='個人'?'個人タクシー':s}
   // この日の街の人の多さ：数から、いちばん多い答え（同じ数なら並べる）。だれも答えていなければ ''
   function crowdTop(c){
     if(!c)return '';
@@ -3139,10 +3147,24 @@ var Calc=(function(){
     }
     // あなたの順位：人数が増えても、下まで探さずに分かるよう、順位の上に大きく出す。押すと表の自分の行へ動く（2026-11-29 本人）。平均との差も、この中に入れる（2026-12-01 本人）
     var mine=null,mi=-1;d.rows.forEach(function(r,i){if(r.me&&!mine){mine=r;mi=i}});
-    var canMine=!!(S.me.rankJoin&&S.me.reportType!=='手書き日報');
-    $('rk-mine').hidden=!canMine||!d.rows.length&&!mine;
-    var avgIn=false;
-    if(canMine){
+    var canMine=!!(S.me.rankJoin&&S.me.reportType!=='手書き日報'),ref=d.ref||null;
+    $('rk-mine').hidden=!canMine||!d.rows.length&&!mine&&!ref;
+    $('rk-mine').firstElementChild.textContent=ref?'あなたの数字なら':'あなたの順位';
+    var avgIn=false,refIn=!!(ref&&ref.value!=null&&(d.metric!=='long'||ref.rank<=10));
+    if(canMine&&ref){
+      // 個人タクシーの人が法人の組を見ている時：順位には並ばないので、何位に当たるかを参考で出す（2026-12-11 本人）
+      if(refIn){
+        $('rk-mine-v').textContent=ref.rank+'位に当たる';
+        $('rk-mine-of').textContent=d.metric==='long'?'':'／'+d.rows.length+'人';
+        $('rk-mine-val').textContent=fmtV(ref.value,d.metric);
+        var ra='';if(d.avg&&d.metric!=='long'){var rdf=ref.value-d.avg.value;ra='平均 '+fmtV(d.avg.value,d.metric)+' より '+(rdf===0?'±':signOf(rdf))+fmtV(Math.abs(rdf),d.metric);avgIn=true}
+        $('rk-mine-avg').textContent=ra;$('rk-mine-s').textContent='個人タクシーなので、この順位には並びません';
+      }else{
+        $('rk-mine-v').textContent='—';$('rk-mine-of').textContent='';$('rk-mine-val').textContent='';$('rk-mine-avg').textContent='';
+        $('rk-mine-s').textContent=ref.value!=null?'ベスト10に入りません':(daily?'この日のあなたの日報は、まだありません':'この月度のあなたの数字は、まだありません');
+      }
+      $('rk-mine').dataset.i='-1';
+    }else if(canMine){
       if(mine){
         var mv=d.metric==='rides'?mine.value.toLocaleString('ja-JP')+'回':yen(mine.value);
         $('rk-mine-v').textContent=mine.rank+'位';
@@ -3174,11 +3196,14 @@ var Calc=(function(){
       $('rk-crowd-v').textContent=cTop;
       $('rk-crowd-s').textContent='みんなの声（'+pl+'・'+shiftLabel(d.shift)+'の'+cn+'人）：多い '+(d.crowd['多い']||0)+'人・普通 '+(d.crowd['普通']||0)+'人・少ない '+(d.crowd['少ない']||0)+'人';
     }
+    var refRow=refIn?'<div class="rk ref" id="rk-me-row"><span class="n">—</span><span class="nm">'+esc(S.me.nick||'')+'（あなた・参考）</span><b>'+fmtV(ref.value,d.metric)+'</b></div>':'',refDone=false;
     d.rows.forEach(function(r){
+      if(refRow&&!refDone&&r.value<ref.value){html+=refRow;refDone=true}
       var place=d.metric==='long'&&(r.from||r.to)?'<small>'+esc(r.from)+' → '+esc(r.to)+'</small>':'';
       var val=d.metric==='rides'?r.value.toLocaleString('ja-JP')+'回':yen(r.value);
       html+='<div class="rk'+(r.me?' me':'')+'"'+(r.me?' id="rk-me-row"':'')+' data-r="'+r.rank+'"><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?'（あなた）':'')+place+'</span><b>'+val+'</b></div>';
     });
+    if(refRow&&!refDone)html+=refRow;
     list.innerHTML=html;
   }
   function loadRank(){
@@ -3197,7 +3222,7 @@ var Calc=(function(){
   // 見ている範囲（都道府県・営業区域・勤務）。順位と平均と比べるで、同じ物を使う（2026-12-01 本人）
   function rangeText(){
     var rk=S.rank,pref=rk.pref||'全国',area=rk.area&&S.me.area&&pref===S.me.pref?S.me.area:'';
-    return pref+(area?'・'+area:'')+'・'+shiftLabel(rk.shift||S.me.shift||'昼勤');
+    return pref+(area?'・'+area:'')+'・'+shiftLabel(rk.shift||Calc.myGroup(S.me));
   }
   function renderRange(){
     $('rg-text').textContent=rangeText();
@@ -3210,7 +3235,10 @@ var Calc=(function(){
       // 自分の営業区域に絞る：自分の都道府県を見ている時だけ出す（2026-11-29 本人）
       var canArea=!!(S.me.area&&d.pref===S.me.pref);
       $('rk-areawrap').hidden=!canArea;$('rk-area').checked=canArea&&!!d.area;$('rk-area-l').textContent=S.me.area||'';
-      [].forEach.call($('rk-shifts').querySelectorAll('[data-shift]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.shift===d.shift))});
+      var kj=d.shift==='個人';
+      [].forEach.call($('rk-kinds').querySelectorAll('[data-kind]'),function(b){b.setAttribute('aria-pressed',String((b.dataset.kind==='個人')===kj))});
+      [].forEach.call($('rk-shifts').querySelectorAll('[data-shift]'),function(b){b.setAttribute('aria-pressed',String(!kj&&b.dataset.shift===d.shift));b.disabled=kj});
+      $('rk-shift-l').textContent=kj?'勤務（個人タクシーは分けません）':'勤務';
     }
   }
   function loadCurrent(){if(S.view==='compare')loadCompare();else loadRank()}
@@ -3218,12 +3246,14 @@ var Calc=(function(){
     fillPrefs($('rk-pref'),true);
     $('rg-line').addEventListener('click',function(){
       S.rgOpen=!S.rgOpen;
-      if(S.rgOpen)S.rgDraft={pref:S.rank.pref||'全国',area:!!S.rank.area,shift:S.rank.shift||S.me.shift||'昼勤'};
+      if(S.rgOpen){var sh0=S.rank.shift||Calc.myGroup(S.me);S.rgDraft={pref:S.rank.pref||'全国',area:!!S.rank.area,shift:sh0,hs:sh0==='個人'?(S.me.shift||'昼勤'):sh0}}
       renderRange();
     });
     $('rk-pref').addEventListener('change',function(){S.rgDraft.pref=this.value;renderRange()});
     $('rk-area').addEventListener('change',function(){S.rgDraft.area=this.checked});
-    [].forEach.call($('rk-shifts').querySelectorAll('[data-shift]'),function(b){b.addEventListener('click',function(){S.rgDraft.shift=b.dataset.shift;renderRange()})});
+    [].forEach.call($('rk-shifts').querySelectorAll('[data-shift]'),function(b){b.addEventListener('click',function(){S.rgDraft.shift=S.rgDraft.hs=b.dataset.shift;renderRange()})});
+    // 法人タクシー・個人タクシーの切り替え。法人に戻す時は、前に選んでいた勤務に（2026-12-11 本人）
+    [].forEach.call($('rk-kinds').querySelectorAll('[data-kind]'),function(b){b.addEventListener('click',function(){var d=S.rgDraft;d.shift=b.dataset.kind==='個人'?'個人':(d.hs||'昼勤');renderRange()})});
     // 「これで見る」：選んだ範囲を、順位にも平均と比べるにも使う
     $('rg-ok').addEventListener('click',function(){
       var d=S.rgDraft;S.rgOpen=false;
@@ -3235,7 +3265,7 @@ var Calc=(function(){
     $('rk-mine').addEventListener('click',function(){var el=$('rk-me-row');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})});
     [].forEach.call($('rk-mode').querySelectorAll('[data-mode]'),function(b){b.addEventListener('click',function(){
       S.rank.mode=S.cmp.mode=b.dataset.mode;
-      if(S.rank.mode==='month'&&(S.rank.metric==='rides'||S.rank.metric==='long'))S.rank.metric='hour';
+      if(S.rank.mode==='month'&&(S.rank.metric==='rides'||S.rank.metric==='long'))S.rank.metric='sales';
       loadCurrent()})});
     [].forEach.call(document.querySelectorAll('#rk-metrics [data-metric]'),function(b){b.addEventListener('click',function(){S.rank.metric=b.dataset.metric;loadRank()})});
     $('rk-prev').addEventListener('click',function(){if(S.rank.data&&S.rank.data.date){S.rank.date=Calc.addDays(S.rank.data.date,-1);loadRank()}});
@@ -3380,7 +3410,7 @@ var Calc=(function(){
     $('cp-tablecard').hidden=!tb.children.length;
   }
   function loadCompare(){
-    var c=S.cmp;if(!c.pref)c.pref=S.rank.pref||S.me.pref||'大阪府';if(!c.shift)c.shift=S.rank.shift||S.me.shift||'昼勤';c.loading=true;c.err='';renderCompare();
+    var c=S.cmp;if(!c.pref)c.pref=S.rank.pref||S.me.pref||'大阪府';if(!c.shift)c.shift=S.rank.shift||Calc.myGroup(S.me);c.loading=true;c.err='';renderCompare();
     var want={mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:'',area:!!(c.area&&S.me.area&&c.pref===S.me.pref)};
     var key=JSON.stringify(want);
     if(c.mode==='daily')loadDist(false);else loadMonthDist(false);
@@ -3509,7 +3539,7 @@ var Calc=(function(){
     if(p){var m=Math.round(p.min);info.textContent=(p.me?'あなた':p.nick)+'：売上 '+yen(p.sales)+'・乗務時間 '+Math.floor(m/60)+'時間'+(m%60)+'分・時間平均単価 '+yen(p.sales/(p.min/60))}
     else info.textContent='点を押すと、その人の数字が出ます。';
     var per=daily?'この日':'この月度';
-    note.textContent=(avg>0?'点線は、'+per+'の平均の時間平均単価（'+yen(avg)+'）です。点線より上の人は、平均より1時間あたりで多く売っています。':'')+(meP&&meP.out?' 「あなた」は、ランキングには出ていません（平均にも入っていません）。':'');
+    note.textContent=(avg>0?'点線は、'+per+'の平均の時間平均単価（'+yen(avg)+'）です。点線より上の人は、平均より1時間あたりで多く売っています。':'')+(meP&&meP.out?(S.me.kind==='個人タクシー'&&d.shift!=='個人'?' 「あなた」は個人タクシーなので、この順位と平均には入っていません（参考で出しています）。':' 「あなた」は、ランキングには出ていません（平均にも入っていません）。'):'');
   }
 
   // ===== Googleドライブと連携（乗務員の電話から、本人のドライブのシートへ直接書く。こちらの裏は通らない。2026-12-07） =====
@@ -3989,7 +4019,7 @@ var Calc=(function(){
         $('su-go').disabled=false;
         var first=S.firstTime;S.firstTime=false;S.suMore=false;
         S.viewTerm=null;
-        S.rank.shift=S.me.shift;S.rank.pref=S.me.pref||'大阪府';S.rank.area=false;S.rank.date=null;S.rank.data=null;S.cmp.shift=S.me.shift;S.cmp.pref=S.me.pref||'大阪府';S.cmp.area=false;S.cmp.termId=null;S.cmp.data=null;
+        S.rank.shift=Calc.myGroup(S.me);S.rank.pref=S.me.pref||'大阪府';S.rank.area=false;S.rank.date=null;S.rank.data=null;S.cmp.shift=Calc.myGroup(S.me);S.cmp.pref=S.me.pref||'大阪府';S.cmp.area=false;S.cmp.termId=null;S.cmp.data=null;
         applySeg();renderAll();show(first?'today':'my');
         showToast(first?'はじめの設定ができました':'設定を保存しました');
       },function(e){$('su-go').disabled=false;err(e.message)});
@@ -5190,7 +5220,7 @@ var Calc=(function(){
     if(tab==='rank'&&!Calc.tabAccess(S.me).rank)tab='compare'; // 順位に入れない人は、平均と比べるだけ
     if(tab==='rank'||tab==='compare'){
       // 順位と平均と比べるは、同じ範囲（都道府県・営業区域・勤務）と同じ日別・月間で見る（2026-12-01 本人）
-      if(!S.rank.shift)S.rank.shift=S.me.shift||'昼勤';if(!S.rank.pref)S.rank.pref=S.me.pref||'大阪府';
+      if(!S.rank.shift)S.rank.shift=Calc.myGroup(S.me);if(!S.rank.pref)S.rank.pref=S.me.pref||'大阪府';
       S.cmp.pref=S.rank.pref;S.cmp.shift=S.rank.shift;S.cmp.area=!!S.rank.area;
       if(S.cmp.mode!==S.rank.mode)S.cmp.mode=S.rank.mode;
     }
@@ -5211,7 +5241,7 @@ var Calc=(function(){
     applySeg();
     if(first){
       S.firstTime=!S.me.configured;
-      if(!S.rank.shift)S.rank.shift=S.me.shift||'昼勤';if(!S.rank.pref)S.rank.pref=S.me.pref||'大阪府';
+      if(!S.rank.shift)S.rank.shift=Calc.myGroup(S.me);if(!S.rank.pref)S.rank.pref=S.me.pref||'大阪府';
       if(S.firstTime){S.setMode={kind:'first',panel:'self',page:1};S.suMore=false;fillSetup();show('setup')}
       else{show('today');renderAll()} // 開いた時の最初の画面はホーム（2026-11-19 本人）
     }else renderAll();
@@ -5311,14 +5341,16 @@ var Calc=(function(){
     // ほかの人：昼勤5人・夜勤3人・隔日勤務3人。やはり昨日から100日ぶん。休みの日・ロングが空の日がある
     var others=[['昼勤','タク太郎','大阪府'],['昼勤','なにわ号','大阪府'],['昼勤','しんちゃん','京都府'],['昼勤','ベテランK','兵庫県'],['昼勤','まーくん','大阪府'],['夜勤','ナイト山','東京都'],['夜勤','ふくちゃん','大阪府'],['夜勤','月夜のヒロ','京都府'],['隔日勤務','ぎんちゃん','大阪府'],['隔日勤務','ひとし','京都府'],['隔日勤務','ミドリ','大阪府'],
       /* 売上の分布の図に点が10人前後出るよう、昼勤・大阪府を足した（既存の人の番号は変えない。2026-11-25 本人） */
-      ['昼勤','あべのハル','大阪府'],['昼勤','ミナミ号','大阪府'],['昼勤','天満のジロー','大阪府'],['昼勤','ゆうちゃん','大阪府'],['昼勤','北新地ナオ','大阪府'],['昼勤','堺のケンジ','大阪府'],['昼勤','じゅん','大阪府'],['昼勤','ひがしの','大阪府']];
+      ['昼勤','あべのハル','大阪府'],['昼勤','ミナミ号','大阪府'],['昼勤','天満のジロー','大阪府'],['昼勤','ゆうちゃん','大阪府'],['昼勤','北新地ナオ','大阪府'],['昼勤','堺のケンジ','大阪府'],['昼勤','じゅん','大阪府'],['昼勤','ひがしの','大阪府'],
+      /* 個人タクシーの人（個人の部の試し用。2026-12-11 本人） */
+      ['昼勤','なにわ個人','大阪府','個人タクシー'],['夜勤','キタの個人','大阪府','個人タクシー'],['昼勤','ベテラン個人','大阪府','個人タクシー'],['昼勤','京の個人','京都府','個人タクシー']];
     var oreps=[];
     others.forEach(function(o,oi){
       for(var i=0;i<=100;i++){ // ほかの人は今日の分から（自分は昨日から）。今日は、まだ自分の日報が無い
         var n=oi>=11?(i*13+oi*31+oi*i+5)%1000:(i*13+oi*29+oi*i)%1000; // 11番目からは分布の図用（今日の分も休みにならない番号。2026-11-25 本人）
         if(oi!==1&&(n+oi)%6===0)continue;
         if(oi===1&&i%2!==0)continue; // 嘱託は出勤できる日が少ない（2日に1日）
-        var e={who:'o'+oi,nick:o[1],pref:o[2],area:o[2]==='大阪府'?(oi%4===3?'北摂交通圏':oi%4===2?'泉州交通圏':'大阪市域交通圏'):'',shift:o[0],date:Calc.addDays(iso0,-i),sales:r10(38000+((n*37+oi*911)%42000)),rides:12+(n%24),minutes:600+((n*11)%190),longFare:null,longFrom:'',longTo:'',me:false,kt:oi===1}; // なにわ号は嘱託（月の出勤が少ない）
+        var e={who:'o'+oi,nick:o[1],pref:o[2],area:o[2]==='大阪府'?(oi%4===3?'北摂交通圏':oi%4===2?'泉州交通圏':'大阪市域交通圏'):'',shift:o[0],kind:o[3]||'法人タクシー',date:Calc.addDays(iso0,-i),sales:r10(38000+((n*37+oi*911)%42000)),rides:12+(n%24),minutes:600+((n*11)%190),longFare:null,longFrom:'',longTo:'',me:false,kt:oi===1}; // なにわ号は嘱託（月の出勤が少ない）
         if(n%5!==0){e.longFare=r10(4000+((n*131+oi*777)%20000));e.longFrom=PL_FROM[(n+oi)%4];e.longTo=PL_TO[(n+oi*2)%6]}
         oreps.push(e);
       }
@@ -5326,14 +5358,14 @@ var Calc=(function(){
     // 平均用の日報（手で入れた日報も入る。平均に使う数字＝締め切りまでの数字）。自分は、ランキングに参加する人と、手書き日報の人だけ
     function avgEntries(){
       var all=oreps.slice();
-      if(me.rankJoin||me.reportType==='手書き日報')reports.forEach(function(r){var e=Calc.avgEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,area:me.area||'',shift:me.shift,manual:!!r.manual,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
+      if(me.rankJoin||me.reportType==='手書き日報')reports.forEach(function(r){var e=Calc.avgEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,area:me.area||'',shift:me.shift,kind:me.kind,manual:!!r.manual,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
       return all;
     }
     // 見本の「人の多さ」：ほかの人は日付と人から決まった答え、自分は日報で選んだ答え
     function demoCrowd(shift,pref,from,to,area){
       var out={},seen={},C=['多い','普通','少ない','多い','普通'];
-      oreps.concat(reports.map(function(r){return {who:'me',shift:me.shift,pref:me.pref,area:me.area||'',date:r.date,crowd:r.crowd||''}})).forEach(function(x){
-        if(x.shift!==shift||(pref!=='全国'&&x.pref!==pref)||(area&&x.area!==area)||x.date<from||x.date>to)return;
+      oreps.concat(reports.map(function(r){return {who:'me',shift:me.shift,kind:me.kind,pref:me.pref,area:me.area||'',date:r.date,crowd:r.crowd||''}})).forEach(function(x){
+        if(Calc.grp(x)!==shift||(pref!=='全国'&&x.pref!==pref)||(area&&x.area!==area)||x.date<from||x.date>to)return;
         var c=x.who==='me'?x.crowd:C[(x.who.length*7+Number(x.date.slice(8)))%5];
         if(!c||seen[x.who+x.date])return;seen[x.who+x.date]=true;
         var g=out[x.date]||(out[x.date]={'多い':0,'普通':0,'少ない':0});g[c]+=1;
@@ -5342,7 +5374,7 @@ var Calc=(function(){
     }
     function entries(){
       var all=oreps.slice();
-      if(me.rankJoin)reports.forEach(function(r){var e=Calc.rankEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,area:me.area||'',shift:me.shift,manual:false,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
+      if(me.rankJoin)reports.forEach(function(r){var e=Calc.rankEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,area:me.area||'',shift:me.shift,kind:me.kind,manual:false,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
       return all;
     }
     // 見本の全乗車明細（作った場所と金額。本物の日報ではない）。n回の乗車のうち2回はGO配車（手配料200円込み）
@@ -5418,20 +5450,25 @@ var Calc=(function(){
       if(a==='ranking'){
         if(!Calc.tabAccess(me).rank)return Promise.reject(Object.assign(new Error('ランキングに参加していません。'),{code:'not_joined'}));
         var to=Calc.jstNow(Date.now()).iso,all=entries(),nicks={},avA=avgEntries();
+        // 個人タクシーの人が法人の組を見る時の「参考」の順位（裏の refOf_ と同じ。ロングはベスト10の外も数える）
+        var wantRef=me.kind==='個人タクシー'&&d.shift!=='個人'&&me.rankJoin&&me.reportType!=='手書き日報';
+        var demoRef=function(rows,v){if(v==null)return {value:null,rank:0};v=Math.round(v);return {value:v,rank:rows.filter(function(x){return x.value>v}).length+1}};
         var zA=inArea(all,d,d.pref||'全国'),zB=inArea(avA,d,d.pref||'全国'),ar=zA.ar;all=zA.list;avA=zB.list;
         all.forEach(function(x){nicks[x.who]=x.nick});
         if(d.mode==='daily'){
           var pf=d.pref||'全国',rg=Calc.dateRange(all,d.shift,to,pf),date=/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')&&d.date<=to?d.date:(rg.latest||to);
           var rr=Calc.dailyRank(all,{shift:d.shift,date:date,metric:d.metric,pref:pf,avgEntries:avA});
-          return delay({ok:true,ranking:{mode:'daily',crowd:demoCrowd(d.shift,pf,date,date,ar)[date]||null,pref:pf,area:ar,shift:d.shift,metric:d.metric,date:date,first:rg.first,today:to,final:Calc.rankState(date,Calc.jstStamp(Date.now())).final,closeAt:Calc.rankState(date,Calc.jstStamp(Date.now())).closeAt,count:rr.count,avg:rr.avg,rows:rr.rows.map(function(x){var o={rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me};if(d.metric==='long'){o.from=x.from;o.to=x.to}return o})}});
+          if(wantRef){var mv=null;all.forEach(function(x){if(x.me&&x.date===date){var v=Calc.rankValue(x,d.metric);if(v!=null&&(mv==null||v>mv))mv=v}});rr.ref=demoRef(rr.rows,mv)}
+          return delay({ok:true,ranking:{ref:rr.ref,mode:'daily',crowd:demoCrowd(d.shift,pf,date,date,ar)[date]||null,pref:pf,area:ar,shift:d.shift,metric:d.metric,date:date,first:rg.first,today:to,final:Calc.rankState(date,Calc.jstStamp(Date.now())).final,closeAt:Calc.rankState(date,Calc.jstStamp(Date.now())).closeAt,count:rr.count,avg:rr.avg,rows:rr.rows.map(function(x){var o={rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me};if(d.metric==='long'){o.from=x.from;o.to=x.to}return o})}});
         }
         var cur=Calc.termOf(to,RANK_CLOSE_DAY),pf2=d.pref||'全国';
         var mr=Calc.monthRank(all,{shift:d.shift,pref:pf2,start:cur.start,end:cur.end,metric:d.metric,avgEntries:avA});
-        return delay({ok:true,ranking:{mode:'month',pref:pf2,area:ar,shift:d.shift,metric:d.metric,count:mr.count,avg:mr.avg,from:cur.start,to:to,rows:mr.rows.map(function(x){return {rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me}})}});
+        if(wantRef){var mm=Calc.monthRank(all.filter(function(x){return x.me}),{shift:'個人',pref:'全国',start:cur.start,end:cur.end,metric:d.metric}).rows[0];mr.ref=demoRef(mr.rows,mm?mm.value:null)}
+        return delay({ok:true,ranking:{ref:mr.ref,mode:'month',pref:pf2,area:ar,shift:d.shift,metric:d.metric,count:mr.count,avg:mr.avg,from:cur.start,to:to,rows:mr.rows.map(function(x){return {rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me}})}});
       }
       if(a==='podium'){
         if(!(me.rankJoin&&me.reportType!=='手書き日報'))return Promise.reject(Object.assign(new Error('ランキングに参加していません。'),{code:'not_joined'}));
-        return delay({ok:true,podium:Calc.podiumCounts(entries(),{shift:me.shift,pref:me.pref,nowStamp:Calc.jstStamp(Date.now()),today:Calc.jstNow(Date.now()).iso,closeDay:RANK_CLOSE_DAY})});
+        return delay({ok:true,podium:Calc.podiumCounts(entries(),{shift:Calc.myGroup(me),pref:me.pref,nowStamp:Calc.jstStamp(Date.now()),today:Calc.jstNow(Date.now()).iso,closeDay:RANK_CLOSE_DAY})});
       }
       if(a==='compare'){
         var to2=Calc.jstNow(Date.now()).iso,all2=avgEntries(),pf3=d.pref||'全国',z3=inArea(all2,d,pf3),ar3=z3.ar;all2=z3.list;
