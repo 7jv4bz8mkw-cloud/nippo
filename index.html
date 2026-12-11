@@ -2705,7 +2705,7 @@ var Calc=(function(){
     if(gs.length){
       var sum=0,n5=0,n30=0;gs.forEach(function(g){sum+=g.m;if(g.m<=5)n5++;if(g.m>=30)n30++});
       var one=function(g){
-        var f=String(g.u.x.to||'').trim(),t=String(g.v.x.from||'').trim(),lg=(Number(g.u.x.fare)||0)>=5000;
+        var f=String(g.u.x.to||'').trim(),t=String(g.v.x.from||'').trim(),lg=(Number(g.u.x.fare)||0)>=10000; // 「ロングの後」は運賃1万円以上の乗車の後（2026-12-11 本人。前は5,000円以上）
         var s=g.rl.map(function(z){return '<div class="rk-rest">'+esc(z.x.board)+'〜'+esc(z.x.alight)+' 休憩（数えない）</div>'}).join('');
         return '<div class="rk-gap'+(g.m>=30?' long':'')+'"><div class="l"><span>'+esc(g.u.x.alight)+' 降ろす → '+esc(g.v.x.board)+' 乗せる'+(lg?'<span class="rk-pill">ロングの後</span>':'')+'</span><span class="m">'+g.m+'分</span></div>'+
           '<div class="p">'+(f&&f===t?esc(f)+'（同じ所）':esc(f)+' → '+esc(t))+'</div></div>'+s};
