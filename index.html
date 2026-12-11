@@ -524,6 +524,15 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .cmp3 td:first-child{font-weight:500;color:var(--muted)}
 .mx{font-size:13px}
 #rp-wthumb{max-height:110px}
+#rp-limg{max-height:min(52vh,460px)}
+.lres{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.lres li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--good-soft);font-size:14px}
+.lres li b{flex:none;width:1.4em;text-align:center}
+.lres li.ok b{color:var(--good)}
+.lres li.mid{background:var(--accent-soft)} .lres li.mid b{color:var(--accent)}
+.lres li.ng{background:var(--accent-soft);outline:2px solid var(--bad)} .lres li.ng b{color:var(--bad)}
+.lres small{display:block;color:var(--muted);font-size:12px}
+.zoomv .znote{color:#fff;font-size:13px;margin:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;text-align:center;font-weight:700}
 img.thumb{cursor:zoom-in}
 .busy{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
 .busy>div{background:var(--panel);color:var(--fg);border-radius:14px;padding:22px 28px;text-align:center;min-width:190px}
@@ -829,6 +838,103 @@ img.thumb{cursor:zoom-in}
 :root[data-skin="unique"] #rk-list .rk[data-r="2"] .n::before{content:"🥈";font-size:22px}
 :root[data-skin="unique"] #rk-list .rk[data-r="3"] .n::before{content:"🥉";font-size:22px}
 :root[data-skin="unique"] #rk-mine::after{content:"🏁";display:block;height:34px;margin-top:10px;text-align:right;font-size:15px;line-height:18px;background:var(--taxi) 66% 1px/54px 29px no-repeat,repeating-linear-gradient(90deg,#F7C81E 0 8px,transparent 8px 14px) 0 calc(100% - 3.200px)/100% 1.5px no-repeat,linear-gradient(#3D4551,#3D4551) 0 100%/100% 8px no-repeat;border-radius:0 0 4px 4px}
+/* ===== 乗車・降車ボタン（手書き日報の人。2026-12-10 本人）：下の真ん中の丸をタクシーにし、押すと乗車・降車の画面を出す ===== */
+.cam.taxi{background:linear-gradient(180deg,#FFD43B,#F5B800);color:#0F172A;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(245,184,0,.8)}
+.cam.taxi.riding{background:linear-gradient(180deg,#22C55E,#15803D);color:#fff;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(21,128,61,.8)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .cam.taxi{background:linear-gradient(180deg,#FFD43B,#F5B800);color:#0F172A;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(245,184,0,.8)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .cam.taxi.riding{background:linear-gradient(180deg,#22C55E,#15803D);color:#fff;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(21,128,61,.8)}
+.cam.taxi svg{width:32px;height:32px}
+.mid.riding .midlab{color:#4ADE80!important;font-weight:700}
+body.rd-on .tabbar{z-index:9}
+.rd-dim{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:7}
+.rd-sheet{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--bg);color:var(--fg);border-radius:22px 22px 0 0;z-index:8;padding:8px 16px 44px;box-shadow:0 -10px 30px -10px rgba(15,23,42,.4);overflow:auto;overscroll-behavior:contain}
+.rd-grab{width:40px;height:5px;border-radius:3px;background:#CBD5E1;margin:0 auto 10px}
+.rd-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.rd-hd h2{margin:0;font-size:18px}
+.rd-x{flex:none;border:0;background:#E2E8F0;width:36px;height:36px;border-radius:50%;font-size:18px;color:#334155;cursor:pointer}
+.rd-back{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;padding:6px 0;cursor:pointer}
+.rd-st{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.rd-lamp{flex:none;font-weight:800;font-size:15px;letter-spacing:.1em;padding:6px 10px;border-radius:8px;border:2px solid}
+.rd-lamp.ku{color:#DC2626;border-color:#DC2626;background:#FEF2F2}
+.rd-lamp.ji{color:#15803D;border-color:#15803D;background:#ECFDF3}
+.rd-lamp.ky{color:#475569;border-color:#94A3B8;background:#F1F5F9}
+.rd-st .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.rd-st .sub{font-size:13px;color:var(--muted)}
+.rd-where{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px;background:var(--panel);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.rd-where svg{flex:none;width:18px;height:18px;margin-top:2px;color:#1D63ED}
+.rd-where b{display:block}
+.rd-where small{color:var(--muted)}
+.rd-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}
+.rd-btn{font:inherit;border:0;border-radius:18px;height:112px;font-size:26px;font-weight:800;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;touch-action:manipulation}
+.rd-btn small{font-size:12.5px;font-weight:600;opacity:.95}
+.rd-btn.board{background:linear-gradient(180deg,#22C55E,#15803D);box-shadow:0 10px 20px -10px rgba(21,128,61,.9)}
+.rd-btn.alight{background:linear-gradient(180deg,#FB923C,#EA580C);box-shadow:0 10px 20px -10px rgba(234,88,12,.9)}
+.rd-btn[disabled]{background:#E2E8F0;color:#94A3B8;box-shadow:none;cursor:default}
+.rd-note{font-size:12.5px;color:var(--muted);text-align:center;margin:4px 0 12px}
+.rd-hs{margin:2px 0 8px}
+.rd-hs .lb{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+.rd-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rd-chips button{font:inherit;font-size:14.5px;font-weight:700;border:1.5px solid #CBD5E1;background:var(--panel);color:var(--fg);border-radius:999px;padding:9px 4px;cursor:pointer}
+.rd-chips button[aria-pressed="true"]{border-color:#1D63ED;background:#EEF3FC;color:#1D63ED}
+.rd-card{background:var(--panel);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);margin-top:12px}
+.rd-card h3{margin:0 0 8px;font-size:15px}
+.rd-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.rd-sum div{background:#F1F5F9;border-radius:10px;padding:8px 4px}
+.rd-sum b{display:block;font-size:18px}
+.rd-sum small{font-size:11.5px;color:var(--muted)}
+.rd-list{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px}
+.rd-list li{border-top:1px solid #EEF2F6}
+.rd-list button{display:flex;gap:8px;width:100%;padding:9px 0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rd-list .n{flex:none;width:22px;color:var(--muted)}
+.rd-list .t{flex:none;width:92px;font-variant-numeric:tabular-nums}
+.rd-list .p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-list .y{flex:none;font-weight:700}
+.rd-list .y.no{color:#DC2626;font-weight:600}
+.rd-link{display:block;margin:6px auto 0;border:0;background:none;color:#1D63ED;font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}
+.rd-done{background:var(--panel);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.rd-done .ok{display:flex;align-items:center;gap:8px;color:#15803D;font-weight:800;font-size:17px;margin-bottom:10px}
+.rd-trip{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.rd-trip span{color:var(--muted)}
+.rd-f{margin-top:14px}
+.rd-f label,.rd-f .lb{display:block;font-size:13.5px;font-weight:700;margin:12px 0 6px}
+.rd-f label:first-child{margin-top:0}
+.rd-in{display:flex;align-items:center;gap:6px;border:1.5px solid #CBD5E1;border-radius:12px;padding:4px 12px;background:var(--panel)}
+.rd-in.main{border:2px solid #1D63ED;padding:6px 12px}
+.rd-in span{font-size:17px;font-weight:700}
+.rd-in.main span{font-size:22px}
+.rd-in input{border:0!important;font:inherit;font-size:20px;font-weight:800;width:100%;outline:0;background:transparent!important;padding:4px 0;min-width:0}
+.rd-in.main input{font-size:26px}
+.rd-f input.rd-tx{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px}
+.rd-f input[type=time]{width:100%;box-sizing:border-box;font:inherit;font-size:18px;border:1.5px solid #CBD5E1;border-radius:12px;padding:8px 12px}
+.rd-disc{display:flex;align-items:center;gap:10px;margin-top:8px}
+.rd-disc button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #CBD5E1;background:var(--panel);color:var(--fg);border-radius:999px;padding:8px 14px;cursor:pointer}
+.rd-disc button[aria-pressed="true"]{border-color:#1D63ED;background:#EEF3FC;color:#1D63ED}
+.rd-disc span{font-weight:800;color:#1D63ED}
+.rd-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rd-row2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}
+.rd-row2 button{font:inherit;height:52px;border-radius:14px;font-weight:800;font-size:16px;border:0;cursor:pointer}
+.rd-row2 .later{background:#E2E8F0;color:#334155}
+.rd-row2 .save{background:#1D63ED;color:#fff}
+.rd-err{color:#DC2626;font-size:13.5px;font-weight:700;margin:10px 0 0}
+.rd-day{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.rd-day button{font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid #CBD5E1;background:var(--panel);color:var(--fg);border-radius:12px;padding:10px 4px;cursor:pointer;line-height:1.3}
+.rd-day button small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
+.rd-day button.on{border-color:#475569;background:#F1F5F9}
+.rd-day button.brk{border-color:#EA580C;background:#EA580C;color:#fff}
+.rd-day button.brk small{color:#FFEDD5}
+.rd-day button[disabled]{color:#94A3B8;cursor:default}
+.rd-ask{background:#FEF9E7;border:1.5px solid #F5B800;border-radius:12px;padding:12px;margin-top:10px;font-size:14px}
+.rd-ask .rd-row2{margin-top:10px}
+.rd-big{display:block;width:100%;font:inherit;font-size:17px;font-weight:800;border:0;border-radius:14px;padding:15px;background:#1D63ED;color:#fff;margin-top:12px;cursor:pointer}
+.rd-big.sub{background:#E2E8F0;color:#334155;font-size:15px;padding:12px}
+.rd-del{display:block;margin:18px auto 0;border:0;background:none;color:#DC2626;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.rd-tag{display:inline-block;font-size:12px;font-weight:700;color:#1D63ED;border:1.5px solid #1D63ED;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.rd-dark{position:fixed;inset:0;background:#000;z-index:8}
+.rd-dark .rd-btn{position:fixed}
+.rd-dark p{position:fixed;left:0;right:0;bottom:110px;text-align:center;color:#64748B;font-size:13px;margin:0}
+.rd-ban{display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;background:#ECFDF3;border:1.5px solid #15803D;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:#0F172A;cursor:pointer}
+.rd-ban b{color:#15803D}
+.rd-ban .tm{margin-left:auto;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:#15803D}
 </style>
 </head>
 <body>
@@ -1376,6 +1482,17 @@ img.thumb{cursor:zoom-in}
       <p class="t" id="rp-waitsub" style="margin:0">10秒ほどかかります。このまま待ってください。</p>
     </div>
 
+    <!-- 読み取りの前に、写真をこの電話の中だけで確かめる（ピンぼけ・傾き・暗さ）。ここではまだAIの読み取りをしない（2026-12-10 本人） -->
+    <div class="card" id="rp-look" hidden>
+      <h2 style="font-size:18px;margin-top:0" id="rp-lh">この写真で読み取りますか</h2>
+      <p class="t" style="margin:0 0 10px">まだ読み取りはしていません。写真を押すと、線を重ねて大きく見られます。表の横線が青い線と平行なら、まっすぐです。</p>
+      <img class="thumb" id="rp-limg" alt="撮った写真（線つき）">
+      <ul class="lres" id="rp-lres"></ul>
+      <div class="foot" style="margin-top:12px"><div class="footbtns"><button type="button" class="btn sub" id="rp-lretake">撮り直す</button><button type="button" class="btn" id="rp-lsend">この写真で読み取る</button></div></div>
+      <button type="button" class="linkrow" id="rp-lcancel" style="margin-top:8px"><span>やめる</span><span>›</span></button>
+      <div style="height:84px" aria-hidden="true"></div>
+    </div>
+
     <!-- 写真を送ったあと：数字は変えられない表示（荒らし対策）。記録から開いた写真の日報も、アプリ別だけ直せる -->
     <div id="rp-photo" class="stack" hidden>
       <div id="pp-body" class="stack">
@@ -1456,6 +1573,7 @@ img.thumb{cursor:zoom-in}
           <label class="f" for="rp-sales">税抜売上（円）</label><input type="text" id="rp-sales" inputmode="numeric" autocomplete="off" placeholder="例 55,000">
           <label class="f" for="rp-rides">営業回数（回）</label><input type="text" id="rp-rides" inputmode="numeric" autocomplete="off" placeholder="例 20">
           <label class="f" for="rp-time">乗務時間（時間と分）</label><input type="text" id="rp-time" inputmode="numeric" autocomplete="off" placeholder="例 1211（12時間11分）"><p class="t" style="margin:4px 0 0">数字を4けたで続けて入れます。12時間11分なら 1211、9時間5分なら 0905 か 905。</p>
+          <div id="rp-kmw" hidden><label class="f" for="rp-km">営業キロ（km）</label><input type="text" id="rp-km" inputmode="decimal" autocomplete="off" placeholder="例 185"><p class="t" style="margin:4px 0 0">メーターのジャーナルの営業キロを入れてください。この電話の中に残します。</p></div>
         </div>
         <div class="card" id="rp-card2">
           <div class="f-like" style="margin:0;font-size:15px;font-weight:700;color:var(--fg)">入れなくてもよい</div>
@@ -2182,6 +2300,7 @@ var Calc=(function(){
     $('hd-gear').setAttribute('aria-current',String(tab==='my'));
     $('b-send').setAttribute('aria-current',String(tab==='send'));
     $('b-send').parentNode.classList.toggle('on',tab==='send');
+    rdChrome();if(RD.mode!==rideMode())rdTick();
   }
   function show(view){
     busyOff();
@@ -2226,6 +2345,7 @@ var Calc=(function(){
         var st=RP.stage;
         if(st==='photo')title=RP.mode==='apps'&&RP.date?dlabel(RP.date)+'の日報':'数字を確かめる';
         else if(st==='check')title=RP.edit?'日報の数字を直す':'手で入れる';
+        else if(st==='look')title='写真を確かめる';
         else title='日報を送る';
       }
     }
@@ -3889,7 +4009,7 @@ var Calc=(function(){
   }
   // 記録から開いた日の画面（写真の日報＝apps、手で入れた日報＝edit）だけ、左上に「戻る」を出す（2026-11-24 本人）
   function rpBackShow(s){$('rp-back').hidden=!((s==='photo'&&RP.mode==='apps')||(s==='check'&&RP.edit))}
-  function rpStage(s){RP.stage=s;rpBackShow(s);$('rp-pick').hidden=s!=='pick';$('rp-wait').hidden=s!=='wait';$('rp-check').hidden=s!=='check';$('rp-photo').hidden=s!=='photo';if(S.me){updateChrome();renderHead()}}
+  function rpStage(s){RP.stage=s;rpBackShow(s);$('rp-pick').hidden=s!=='pick';$('rp-wait').hidden=s!=='wait';$('rp-look').hidden=s!=='look';$('rp-check').hidden=s!=='check';$('rp-photo').hidden=s!=='photo';if(S.me){updateChrome();renderHead()}}
   // 同じ日がもう入っている時の確かめ：今入っている数字と新しい数字を横に並べる（2026-12-01 本人）
   function fillConfirm(id,e,n){
     var f=function(o,k){if(!o||o[k]==null)return '—';return k==='sales'?yen(o[k]):k==='rides'?o[k]+'回':(o[k]?hmShort(o[k]):'—')};
@@ -4191,12 +4311,336 @@ var Calc=(function(){
   var HLAB={go:'GO',uber:'Uber',didi:'DiDi',other:'その他アプリ'},HS={last:null,tm:null};
   function loadTaps(date){try{var o=JSON.parse(localStorage.getItem('nippo_haisha_'+date)||'null');return o&&Array.isArray(o.taps)?o.taps:[]}catch(e){return []}}
   function saveTaps(date,taps){try{localStorage.setItem('nippo_haisha_'+date,JSON.stringify({v:1,taps:taps}))}catch(e){}}
+  // ===== 乗車・降車ボタン（手書き日報の人。2026-12-10 本人） =====
+  // 下の真ん中の丸をタクシーにし、押すと乗車・降車の画面を出す。押した時刻と、GPSの場所（乗った所・降りた所だけ。走った道は取らない）を電話の中に残す。
+  // 記録は全乗車明細（nippo_meisai_）の形にも書くので、時間帯の売上・記録の明細にそのまま使える。日報の数字（売上・回数・時間）は、帰庫の後に乗車の記録から入れる
+  var RD={open:false,view:'main',editId:null,date:null,fresh:null,askRet:false,askDel:false,err:'',darkT:null,tick:null,camSvg:''};
+  var RD_KINDS=[['tsuke','付け待ち'],['go','GO'],['uber','Uber'],['didi','DiDi'],['other','その他アプリ'],['musen','無線']];
+  var RD_PAYS=[['credit','クレジット'],['qr','QRコード'],['ic','交通系IC'],['ticket','チケット'],['gopay','GO Pay'],['uber','Uber']]; // 何も選ばない時は現金（2026-12-10 本人）
+  var RD_TAXI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h5V5h-5z"/><path d="M5.2 10.5l1.5-4a2 2 0 0 1 1.9-1.3h6.8a2 2 0 0 1 1.9 1.3l1.5 4"/><rect x="3" y="10.5" width="18" height="6.5" rx="2"/><path d="M6 20v-3M18 20v-3"/><path d="M7 13.8h.01M17 13.8h.01"/></svg>';
+  var RD_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  // 写真を読み取らない人（手書き日報の人）だけ、真ん中をタクシーにする
+  function rideMode(){return !!(S.me&&S.me.configured&&!Calc.tabAccess(S.me).photo)}
+  function rdKindName(k){for(var i=0;i<RD_KINDS.length;i++)if(RD_KINDS[i][0]===k)return RD_KINDS[i][1];return '流し'}
+  function rdPayName(k){for(var i=0;i<RD_PAYS.length;i++)if(RD_PAYS[i][0]===k)return RD_PAYS[i][1];return '現金'}
+  function rdLoad(d){try{var o=JSON.parse(localStorage.getItem('nippo_ride_'+d)||'null');if(o&&Array.isArray(o.rides)){o.breaks=o.breaks||[];return o}}catch(e){}return {v:1,date:d,dep:null,ret:null,breaks:[],rides:[]}}
+  function rdStart(o){return o.dep?o.dep.t:(o.rides[0]?o.rides[0].bt:Date.now())}
+  // 今の勤務の日：出庫（か最初の乗車）から帰庫を押すまでは、その日の記録に足す。20時間を過ぎても帰庫が無い時は、押し忘れとみなして新しい日にする
+  function rdCurDate(){
+    var c=null;try{c=localStorage.getItem('nippo_ride_cur')}catch(e){}
+    if(c){var o=rdLoad(c);if(!o.ret&&(o.dep||o.rides.length)&&Date.now()-rdStart(o)<20*3600000)return c}
+    return Calc.haishaDay(Date.now(),Calc.dayCutOf(S.me));
+  }
+  function rdHM(ms){return hsTime(ms)}
+  function rdSave(o){
+    o.rides.sort(function(a,b){return a.bt-b.bt});o.breaks.sort(function(a,b){return a.s-b.s});
+    try{localStorage.setItem('nippo_ride_'+o.date,JSON.stringify(o));
+      var c=localStorage.getItem('nippo_ride_cur');
+      if(!o.ret&&(o.dep||o.rides.length)){if(o.date>=(c||''))localStorage.setItem('nippo_ride_cur',o.date)}else if(c===o.date)localStorage.removeItem('nippo_ride_cur');
+    }catch(e){}
+    rdMeisai(o);rdToday(o);
+  }
+  function rdFind(o,id){if(id==='dep')return o.dep;if(id==='ret')return o.ret;for(var i=0;i<o.rides.length;i++)if(o.rides[i].id===id)return o.rides[i];return null}
+  function rdPatch(date,id,fn){var o=rdLoad(date),x=rdFind(o,id);if(!x)return;fn(x);rdSave(o);rdRender(true)}
+  function rdRiding(o){for(var i=0;i<o.rides.length;i++)if(!o.rides[i].at)return o.rides[i];return null}
+  function rdOnBreak(o){for(var i=0;i<o.breaks.length;i++)if(!o.breaks[i].e)return o.breaks[i];return null}
+  function rdDone(o){return o.rides.filter(function(r){return r.at})}
+  // GPS：押した時に1回だけ取る。取れるまで待たずに時刻は先に残し、場所は取れた時に書き足す
+  function rdPos(){
+    return new Promise(function(res){
+      if(DEMO||!navigator.geolocation)return res(DEMO?{lat:34.6654,lng:135.5013,acc:12}:null);
+      var done=false,t=setTimeout(function(){if(!done){done=true;res(null)}},15000);
+      navigator.geolocation.getCurrentPosition(function(p){if(done)return;done=true;clearTimeout(t);res({lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),acc:Math.round(p.coords.accuracy||0)})},
+        function(){if(done)return;done=true;clearTimeout(t);res(null)},{enableHighAccuracy:true,timeout:12000,maximumAge:20000});
+    });
+  }
+  // 場所の名前：国土地理院の住所の逆引き（町名まで。例「難波三丁目」）。電波が無い時などは名前なしで、緯度経度だけ残す
+  function rdPlace(p){
+    if(!p)return Promise.resolve('');
+    if(DEMO)return Promise.resolve(['難波三丁目','梅田一丁目','心斎橋筋二丁目','中之島五丁目'][Math.floor(Date.now()/1000)%4]);
+    return fetch('https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat='+p.lat+'&lon='+p.lng).then(function(r){return r.json()}).then(function(j){var n=j&&j.results&&j.results.lv01Nm||'';return /^[－\-]?$/.test(n)?'':n}).catch(function(){return ''});
+  }
+  function rdGeo(date,id,w){
+    rdPos().then(function(p){
+      rdPatch(date,id,function(x){if(p)x[w+'Pos']=p;else x[w+'Gps']='ng'});
+      if(p)rdPlace(p).then(function(n){if(n)rdPatch(date,id,function(x){if(!x[w+'Place'])x[w+'Place']=n})});
+    });
+  }
+  function rdPlaceText(x,w){
+    if(!x)return '';if(x[w+'Place'])return x[w+'Place'];
+    if(x[w+'Pos'])return '地図の位置を記録しました';if(x[w+'Gps']==='ng')return '場所が取れませんでした';return '場所を取っています…';
+  }
+  // 全乗車明細の形にする（写真の明細と同じ列。運賃は税込・高速料金は別。乗車の印 src:'ride'）
+  function rdMeisai(o){
+    var done=rdDone(o),rows=[],z=function(k,t,a,f,to){return {kind:k,no:0,board:t,alight:a||'',pickup:false,from:f||'',to:to||'',km:0,fare:0,cash:0,unpaid:0,mark:''}};
+    if(o.dep)rows.push(z('出庫',rdHM(o.dep.t),'',o.dep.pPlace));
+    done.forEach(function(r,i){var k=r.kind||'';rows.push({kind:'乗車',no:i+1,board:rdHM(r.bt),alight:rdHM(r.at),pickup:/^(go|uber|didi|other|musen)$/.test(k),from:r.bPlace||'',to:r.aPlace||'',km:0,fare:Number(r.fare)||0,cash:0,unpaid:0,mark:'',app:/^(go|uber|didi|other)$/.test(k)?k:'',hwy:Number(r.hwy)||0,pay:r.pay||'cash',kind2:k||'nagashi',src:'ride'})});
+    o.breaks.forEach(function(b){if(b.e)rows.push(z('休憩',rdHM(b.s),rdHM(b.e)))});
+    if(o.ret)rows.push(z('入庫',rdHM(o.ret.t),'',o.ret.pPlace));
+    var old=loadMeisai(o.date);
+    if(old&&old.length&&!old.some(function(x){return x&&x.src==='ride'})&&old.some(Calc.isRide))return; // 写真で読んだ明細がある日は、上書きしない
+    if(!done.length){if(old&&old.some(function(x){return x&&x.src==='ride'})){try{localStorage.removeItem('nippo_meisai_'+o.date)}catch(e){}}return}
+    saveMeisai(o.date,rows);
+  }
+  // ホームの「今日のリアルタイム売上」：出庫の時刻と、入れた料金の合計（税抜）を入れる
+  function rdToday(o){
+    if(!S.today||o.date!==todayIso())return;var ch=false;
+    if(o.dep&&!S.today.dep){S.today.dep=rdHM(o.dep.t);ch=true}
+    var sum=rdDone(o).reduce(function(a,r){return a+(Number(r.fare)||0)},0);
+    if(sum>0){var v=Math.round(sum/1.1).toLocaleString('ja-JP');if(S.today.sales!==v){S.today.sales=v;ch=true}}
+    if(ch){saveToday();try{renderToday()}catch(e){}}
+  }
+  function rdSum(o){
+    var d=rdDone(o),yenSum=0,min=0,unf=0;
+    d.forEach(function(r){yenSum+=Number(r.fare)||0;min+=Math.max(0,Math.round((r.at-r.bt)/60000));if(r.fare==null)unf++});
+    return {n:d.length,yen:yenSum,min:min,unf:unf};
+  }
+  // 障害者割引：メーター料金の1割引。10円未満は四捨五入（会社によって違う時は、後から直す画面で料金を直す）。高速料金は割り引かない
+  function rdDisc(v){return Math.round(v*0.9/10)*10}
+  function rdEl(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+  function rdMins(ms){return Math.max(0,Math.floor(ms/60000))}
+  function rdClock(ms){var s=Math.max(0,Math.floor(ms/1000)),m=Math.floor(s/60);return (m>=60?Math.floor(m/60)+':'+pad2(m%60):String(m))+':'+pad2(s%60)}
+  function rdDur(m){return m>=60?Math.floor(m/60)+'時間'+(m%60?(m%60)+'分':''):m+'分'}
+
+  // ----- 下の真ん中の丸 -----
+  function rdChrome(){
+    var b=$('b-send'),l=$('b-send-l');if(!b)return;
+    if(!RD.camSvg)RD.camSvg=b.innerHTML;
+    var on=rideMode();
+    if(!on){if(b.classList.contains('taxi')){b.classList.remove('taxi','riding');b.parentNode.classList.remove('riding');b.innerHTML=RD.camSvg;b.setAttribute('aria-label','日報を送る');l.textContent='日報を送る'}rdBanner(null);return}
+    var o=rdLoad(rdCurDate()),r=rdRiding(o),br=rdOnBreak(o);
+    if(!b.classList.contains('taxi')){b.classList.add('taxi');b.innerHTML=RD_TAXI;b.setAttribute('aria-label','乗車・降車')}
+    b.classList.toggle('riding',!!r);b.parentNode.classList.toggle('riding',!!r);
+    l.textContent=r?'乗車中 '+rdMins(Date.now()-r.bt)+'分':br?'休憩中':'乗車・降車';
+    rdBanner(r);
+  }
+  // 乗車中は、ホームの一番上に帯を出す（押すと乗車・降車の画面）
+  function rdBanner(r){
+    var v=$('v-today');if(!v)return;var b=$('rd-ban');
+    if(!r){if(b)b.remove();return}
+    if(!b){b=rdEl('<button type="button" class="rd-ban" id="rd-ban"><span class="rd-lamp ji" style="font-size:12px;padding:3px 6px">実車</span><span><b>乗車中</b><br><small id="rd-ban-s"></small></span><span class="tm" id="rd-ban-t"></span></button>');b.addEventListener('click',function(){rdOpen()});v.insertBefore(b,v.firstChild)}
+    $('rd-ban-s').textContent=rdHM(r.bt)+'　'+(r.bPlace||'')+(r.bPlace?' から':'');$('rd-ban-t').textContent=rdClock(Date.now()-r.bt);
+  }
+
+  // ----- 乗車・降車の画面 -----
+  function rdOpen(){
+    RD.open=true;RD.view='main';RD.date=rdCurDate();RD.askRet=false;RD.err='';
+    if(!$('rd-dim')){
+      document.body.appendChild(rdEl('<div class="rd-dim" id="rd-dim"></div>'));
+      var s=rdEl('<div class="rd-sheet" id="rd-sheet" role="dialog" aria-modal="true" aria-label="乗車・降車"></div>');document.body.appendChild(s);
+      $('rd-dim').addEventListener('click',rdClose);
+      s.addEventListener('pointerdown',rdDarkLater);
+    }
+    document.body.classList.add('rd-on');rdRender();rdTick();
+  }
+  function rdClose(){
+    RD.open=false;clearTimeout(RD.darkT);var a=['rd-dim','rd-sheet','rd-dark'];a.forEach(function(id){var e=$(id);if(e)e.remove()});
+    document.body.classList.remove('rd-on');rdChrome();rdTick();
+  }
+  function rdPos2(s){var bar=$('bar');s.style.bottom=(bar&&!bar.hidden?bar.offsetHeight:0)+'px';s.style.maxHeight='calc(100% - '+((bar&&!bar.hidden?bar.offsetHeight:0)+40)+'px)'}
+  // soft：時計だけ・場所が取れた時など。入れている途中の画面は描き直さない
+  function rdRender(soft){
+    rdChrome();if(!RD.open)return;var s=$('rd-sheet');if(!s)return;
+    if(soft&&(RD.view==='edit'||RD.view==='done')){if(RD.view==='done'){var o0=rdLoad(RD.date),r0=rdFind(o0,RD.editId);if(r0&&$('rd-pb')){$('rd-pb').textContent=rdPlaceText(r0,'b');$('rd-pa').textContent=rdPlaceText(r0,'a')}}return}
+    rdPos2(s);var h='<div class="rd-grab"></div>';
+    if(RD.view==='main')h+=rdMainHtml();else if(RD.view==='done')h+=rdDoneHtml();else if(RD.view==='list')h+=rdListHtml();else if(RD.view==='edit')h+=rdEditHtml();else if(RD.view==='after')h+=rdAfterHtml();
+    var st=s.scrollTop;s.innerHTML=h;if(soft)s.scrollTop=st;else s.scrollTop=0;
+    rdWire(s);rdDarkLater();
+  }
+  function rdHead(t,back){return '<div class="rd-hd">'+(back?'<button type="button" class="rd-back" data-go="'+back+'">‹ もどる</button>':'<h2>'+esc(t)+'</h2>')+'<button type="button" class="rd-x" data-x="1" aria-label="閉じる">×</button></div>'+(back?'<h2 style="margin:0 0 10px;font-size:18px">'+esc(t)+'</h2>':'')}
+  function rdChipsHtml(list,cur,attr){return '<div class="rd-chips" role="group">'+list.map(function(k){return '<button type="button" '+attr+'="'+k[0]+'" aria-pressed="'+(cur===k[0])+'">'+esc(k[1])+'</button>'}).join('')+'</div>'}
+  function rdTodayCard(o){
+    var sm=rdSum(o),d=rdDone(o),h='<div class="rd-card"><h3>今日の乗車'+(o.dep?'（出庫 '+rdHM(o.dep.t)+' から）':'')+'</h3><div class="rd-sum"><div><b>'+sm.n+'回</b><small>乗車</small></div><div><b>'+rdDur(sm.min)+'</b><small>実車の時間</small></div><div><b>'+sm.yen.toLocaleString('ja-JP')+'円</b><small>入れた料金</small></div></div>';
+    if(d.length){h+='<ul class="rd-list">'+d.slice().reverse().slice(0,3).map(function(r){var i=d.indexOf(r);return '<li><button type="button" data-edit="'+esc(r.id)+'"><span class="n">'+(i+1)+'</span><span class="t">'+rdHM(r.bt)+'〜'+rdHM(r.at)+'</span><span class="p">'+esc((r.bPlace||'—')+' → '+(r.aPlace||'—'))+'</span><span class="y'+(r.fare==null?' no':'')+'">'+(r.fare==null?'料金まだ':Number(r.fare).toLocaleString('ja-JP')+'円')+'</span></button></li>'}).join('')+'</ul>'}
+    h+='<button type="button" class="rd-link" data-go="list">'+(d.length?'全部の乗車を見る・直す・足す':'押し忘れた乗車を足す')+'</button></div>';
+    return h;
+  }
+  function rdDayBtns(o,r){
+    var br=rdOnBreak(o),h='<div class="rd-day">';
+    h+='<button type="button" data-day="dep"'+(o.dep?' class="on" disabled':'')+'>出庫<small>'+(o.dep?rdHM(o.dep.t)+' ✓':'押していない')+'</small></button>';
+    h+='<button type="button" data-day="brk"'+(br?' class="brk"':'')+(r?' disabled':'')+'>'+(br?'休憩解除':'休憩')+'<small>'+(br?rdHM(br.s)+'から '+rdMins(Date.now()-br.s)+'分':o.breaks.length?o.breaks.length+'回 ✓':'押していない')+'</small></button>';
+    h+='<button type="button" data-day="ret"'+(r?' disabled':'')+'>帰庫<small>'+(o.ret?rdHM(o.ret.t)+' ✓':'押していない')+'</small></button>';
+    h+='</div>';
+    if(RD.askRet)h+='<div class="rd-ask"><b>帰庫にしますか？</b><br>今日の勤務を終わりにします。<div class="rd-row2"><button type="button" class="later" data-ret="no">やめる</button><button type="button" class="save" data-ret="yes">帰庫にする</button></div></div>';
+    return h;
+  }
+  function rdMainHtml(){
+    var o=rdLoad(RD.date),r=rdRiding(o),br=rdOnBreak(o),now=Date.now(),h=rdHead('乗車・降車');
+    if(r){
+      h+='<div class="rd-st"><span class="rd-lamp ji">実車</span><div><div class="big" id="rd-clock">'+rdClock(now-r.bt)+'</div><div class="sub">乗ってからの時間</div></div></div>';
+      h+='<div class="rd-where">'+RD_PIN+'<div><b>乗車：'+rdHM(r.bt)+'　'+esc(rdPlaceText(r,'b'))+(r.kind?'<span class="rd-tag">'+esc(rdKindName(r.kind))+'</span>':'')+'</b><small>'+(r.bPos?'GPSで取得':'')+'</small></div></div>';
+    }else if(br){
+      h+='<div class="rd-st"><span class="rd-lamp ky">休憩</span><div><div class="big" id="rd-clock">'+rdMins(now-br.s)+'分</div><div class="sub">休憩を始めて（'+rdHM(br.s)+'）から。乗車を押しても終わります</div></div></div>';
+    }else{
+      var d=rdDone(o),last=d.length?d[d.length-1]:null,from=last?last.at:o.dep?o.dep.t:null;
+      h+='<div class="rd-st"><span class="rd-lamp ku">空車</span><div>'+(from?'<div class="big" id="rd-clock">'+rdDur(rdMins(now-from))+'</div><div class="sub">'+(last?'前の降車（'+rdHM(last.at)+'）から':'出庫（'+rdHM(o.dep.t)+'）から')+'</div>':'<div class="big" style="font-size:22px">待機中</div><div class="sub">お客さんが乗ったら「乗車」を押します</div>')+'</div></div>';
+    }
+    h+='<div class="rd-btns"><button type="button" class="rd-btn board" id="rd-b"'+(r?' disabled':'')+'>乗車<small>'+(r?'乗車中です':'お客さんが乗った')+'</small></button><button type="button" class="rd-btn alight" id="rd-a"'+(r?'':' disabled')+'>降車<small>'+(r?'お客さんが降りた':'乗車中だけ押せます')+'</small></button></div>';
+    var cur=r?r.kind||'':RD.fresh||'';
+    h+='<div class="rd-hs"><p class="lb">乗車の種類'+(r?'':'（乗車の前か後に選ぶ）')+'。何も選ばない時は「流し」として記録します</p>'+rdChipsHtml(RD_KINDS,cur,'data-kind')+'</div>';
+    h+=r?'<button type="button" class="rd-link" data-undo="1">まちがえて押した時は、乗車を取り消す</button>':'<p class="rd-note">押した時刻と、GPSで乗った所・降りた所を、この電話に残します。</p>';
+    h+=rdTodayCard(o)+rdDayBtns(o,r);
+    h+='<button type="button" class="rd-big sub" data-go="report">日報の数字を入れる</button>';
+    return h;
+  }
+  function rdDoneHtml(){
+    var o=rdLoad(RD.date),r=rdFind(o,RD.editId);if(!r)return rdMainHtml();
+    var d=rdDone(o),n=d.indexOf(r)+1;
+    return rdHead(n+'回目の乗車')+'<div class="rd-done"><div class="ok">✓ 降車を記録しました</div><div class="rd-trip"><span>時刻</span><b>'+rdHM(r.bt)+' 〜 '+rdHM(r.at)+'（'+rdDur(rdMins(r.at-r.bt))+'）</b><span>乗車</span><b id="rd-pb">'+esc(rdPlaceText(r,'b'))+'</b><span>降車</span><b id="rd-pa">'+esc(rdPlaceText(r,'a'))+'</b><span>種類</span><b>'+esc(rdKindName(r.kind))+'</b></div>'+rdFareHtml(r)+'<div class="rd-row2"><button type="button" class="later" data-save="later">あとで入れる</button><button type="button" class="save" data-save="done">保存</button></div></div><p class="rd-note" style="margin-top:10px">料金は、帰ってから日報を見て入れても大丈夫です。</p>';
+  }
+  function rdFareHtml(r){
+    return '<div class="rd-f"><label for="rd-yen">料金（高速料金を除くメーター料金）</label><div class="rd-in main"><input id="rd-yen" inputmode="numeric" autocomplete="off" placeholder="0" value="'+(r.meter!=null?Number(r.meter).toLocaleString('ja-JP'):r.fare!=null?Number(r.fare).toLocaleString('ja-JP'):'')+'"><span>円</span></div>'+
+      '<div class="rd-disc"><button type="button" id="rd-disc" aria-pressed="'+(!!r.disc)+'">障害者割引（1割引）</button><span id="rd-disc-t"></span></div>'+
+      '<label for="rd-hwy">高速料金</label><div class="rd-in"><input id="rd-hwy" inputmode="numeric" autocomplete="off" placeholder="0" value="'+(r.hwy?Number(r.hwy).toLocaleString('ja-JP'):'')+'"><span>円</span></div>'+
+      '<span class="lb">決済方法（何も選ばない時は「現金」として記録します）</span>'+rdChipsHtml(RD_PAYS,r.pay||'','data-pay')+'<p class="rd-err" id="rd-err" hidden></p></div>';
+  }
+  function rdListHtml(){
+    var o=rdLoad(RD.date),d=rdDone(o),h=rdHead(dlabel(RD.date)+'の乗車','main');
+    h+='<div class="rd-f" style="margin-top:0"><label for="rd-date">日を変える</label><input type="date" id="rd-date" class="rd-tx" value="'+RD.date+'" max="'+Calc.jstNow(Date.now()).iso+'"></div>';
+    h+='<div class="rd-card"><h3>出庫・帰庫</h3><div class="rd-g2 rd-f" style="margin-top:0"><div><label for="rd-dep">出庫</label><input type="time" id="rd-dep" value="'+(o.dep?rdHM(o.dep.t):'')+'"></div><div><label for="rd-ret">帰庫</label><input type="time" id="rd-ret" value="'+(o.ret?rdHM(o.ret.t):'')+'"></div></div></div>';
+    h+='<div class="rd-card"><h3>乗車 '+d.length+'回</h3>';
+    h+=d.length?'<ul class="rd-list">'+d.map(function(r,i){return '<li><button type="button" data-edit="'+esc(r.id)+'"><span class="n">'+(i+1)+'</span><span class="t">'+rdHM(r.bt)+'〜'+rdHM(r.at)+'</span><span class="p">'+esc((r.bPlace||'—')+' → '+(r.aPlace||'—'))+'</span><span class="y'+(r.fare==null?' no':'')+'">'+(r.fare==null?'料金まだ':Number(r.fare).toLocaleString('ja-JP')+'円')+'</span></button></li>'}).join('')+'</ul>':'<p class="t" style="margin:0">この日の乗車の記録はありません。</p>';
+    h+='<p class="t" style="margin:8px 0 0">行を押すと、時刻・場所・料金を直せます。</p></div>';
+    h+='<button type="button" class="rd-big" data-new="1">＋ 乗車を足す</button>';
+    if(d.length)h+='<button type="button" class="rd-big sub" data-go="report">この日の日報の数字を入れる</button>';
+    return h;
+  }
+  function rdEditHtml(){
+    var o=rdLoad(RD.date),r=RD.editId==='new'?{id:'new',bt:null,at:null,kind:'',fare:null,hwy:null,pay:''}:rdFind(o,RD.editId);if(!r)return rdListHtml();
+    var h=rdHead(RD.editId==='new'?'乗車を足す':'乗車を直す','list');
+    h+='<div class="rd-card rd-f" style="margin-top:0"><div class="rd-g2"><div><label for="rd-bt">乗車の時刻</label><input type="time" id="rd-bt" value="'+(r.bt?rdHM(r.bt):'')+'"></div><div><label for="rd-at">降車の時刻</label><input type="time" id="rd-at" value="'+(r.at?rdHM(r.at):'')+'"></div></div>';
+    h+='<label for="rd-bp">乗車地</label><input type="text" class="rd-tx" id="rd-bp" maxlength="30" placeholder="例 難波三丁目" value="'+esc(r.bPlace||'')+'"><label for="rd-ap">降車地</label><input type="text" class="rd-tx" id="rd-ap" maxlength="30" placeholder="例 梅田一丁目" value="'+esc(r.aPlace||'')+'">';
+    h+='<span class="lb">乗車の種類（何も選ばない時は「流し」）</span>'+rdChipsHtml(RD_KINDS,r.kind||'','data-kind')+rdFareHtml(r);
+    h+='<div class="rd-row2"><button type="button" class="later" data-go="list">やめる</button><button type="button" class="save" data-save="edit">保存</button></div></div>';
+    if(RD.editId!=='new'){h+=RD.askDel?'<div class="rd-ask"><b>この乗車を消しますか？</b><div class="rd-row2"><button type="button" class="later" data-del="no">やめる</button><button type="button" class="save" data-del="yes" style="background:#DC2626">消す</button></div></div>':'<button type="button" class="rd-del" data-del="ask">この乗車を消す</button>'}
+    return h;
+  }
+  function rdAfterHtml(){
+    var o=rdLoad(RD.date),sm=rdSum(o);
+    return rdHead('帰庫しました')+'<div class="rd-done"><div class="ok">✓ おつかれさまでした</div><div class="rd-trip"><span>出庫</span><b>'+(o.dep?rdHM(o.dep.t):'—')+'</b><span>帰庫</span><b>'+rdHM(o.ret.t)+'</b><span>乗車</span><b>'+sm.n+'回</b><span>料金</span><b>'+sm.yen.toLocaleString('ja-JP')+'円（税込）</b></div>'+(sm.unf?'<p class="rd-err">料金をまだ入れていない乗車が '+sm.unf+'回あります。</p>':'')+'</div>'+
+      '<button type="button" class="rd-big" data-go="report">この記録から日報の数字を入れる</button>'+(sm.unf?'<button type="button" class="rd-big sub" data-go="list">先に料金を入れる</button>':'');
+  }
+  // 入れた金額を数にする（空は null）
+  function rdNum(id){var e=$(id);if(!e)return null;var v=String(e.value||'').replace(/[,，円\s]/g,'').replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)});if(v==='')return null;var n=Number(v);return isFinite(n)&&n>=0?Math.round(n):NaN}
+  // 時刻（HH:MM）を、その勤務の日の時刻（ミリ秒）にする。出庫（無ければ日付の切り替え時刻）より2時間以上前の時刻は、次の日にする
+  function rdMs(date,hm,o){
+    var m=/^(\d{1,2}):(\d{2})$/.exec(hm||'');if(!m)return null;var base=Date.parse(date+'T00:00:00+09:00'),v=(+m[1])*60+(+m[2]);
+    var ref=o&&o.dep?Math.round((o.dep.t-base)/60000):Calc.dayCutOf(S.me)*60+120;
+    if(v<ref-120)v+=1440;return base+v*60000;
+  }
+  function rdWire(s){
+    var q=function(sel,fn){Array.prototype.forEach.call(s.querySelectorAll(sel),function(b){b.addEventListener('click',function(e){fn(b,e)})})};
+    q('[data-x]',function(){rdClose()});
+    q('[data-go]',function(b){var g=b.dataset.go;RD.err='';RD.askDel=false;if(g==='report'){rdToReport();return}if(g==='main')RD.date=rdCurDate();RD.view=g;rdRender()});
+    var bb=$('rd-b');if(bb)bb.addEventListener('click',rdBoard);
+    var ab=$('rd-a');if(ab)ab.addEventListener('click',rdAlight);
+    q('[data-kind]',function(b){
+      var k=b.dataset.kind;
+      if(RD.view==='main'){var o=rdLoad(RD.date),r=rdRiding(o);if(r){r.kind=r.kind===k?'':k;rdSave(o)}else RD.fresh=RD.fresh===k?'':k;rdRender(true);return}
+      var on=b.getAttribute('aria-pressed')!=='true';Array.prototype.forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed',String(on));
+    });
+    q('[data-pay]',function(b){var on=b.getAttribute('aria-pressed')!=='true';Array.prototype.forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed',String(on))});
+    q('[data-undo]',function(){var o=rdLoad(RD.date),r=rdRiding(o);if(!r)return;o.rides=o.rides.filter(function(x){return x!==r});rdSave(o);showToast('乗車を取り消しました');rdRender()});
+    q('[data-edit]',function(b){RD.editId=b.dataset.edit;RD.view='edit';RD.err='';RD.askDel=false;rdRender()});
+    q('[data-new]',function(){RD.editId='new';RD.view='edit';RD.err='';rdRender()});
+    q('[data-save]',function(b){rdSaveForm(b.dataset.save)});
+    var dc=$('rd-disc'),yi=$('rd-yen'),dt2=function(){var t=$('rd-disc-t');if(!t)return;var on=dc.getAttribute('aria-pressed')==='true',v=rdNum('rd-yen');t.textContent=on&&v>0?'割引後 '+rdDisc(v).toLocaleString('ja-JP')+'円':''};
+    if(dc){dc.addEventListener('click',function(){dc.setAttribute('aria-pressed',String(dc.getAttribute('aria-pressed')!=='true'));dt2()});yi.addEventListener('input',dt2);dt2()}
+    q('[data-del]',function(b){var v=b.dataset.del;if(v==='ask'){RD.askDel=true;rdRender(true);return}if(v==='no'){RD.askDel=false;rdRender(true);return}var o=rdLoad(RD.date);o.rides=o.rides.filter(function(x){return x.id!==RD.editId});rdSave(o);RD.askDel=false;RD.view='list';showToast('乗車を消しました');rdRender()});
+    q('[data-day]',function(b){rdDay(b.dataset.day)});
+    q('[data-ret]',function(b){if(b.dataset.ret==='no'){RD.askRet=false;rdRender(true);return}rdReturn()});
+    var dt=$('rd-date');if(dt)dt.addEventListener('change',function(){if(/^\d{4}-\d{2}-\d{2}$/.test(dt.value)){RD.date=dt.value;rdRender()}});
+    ['dep','ret'].forEach(function(k){var el=$('rd-'+k);if(!el)return;el.addEventListener('change',function(){
+      var o=rdLoad(RD.date);if(!el.value){o[k]=null}else{var t=rdMs(RD.date,el.value,k==='dep'?null:o);if(k==='dep')t=Date.parse(RD.date+'T'+el.value+':00+09:00')+(+el.value.slice(0,2)<Calc.dayCutOf(S.me)?86400000:0);if(o[k])o[k].t=t;else o[k]={id:k,t:t,hand:true}}
+      rdSave(o);showToast((k==='dep'?'出庫':'帰庫')+'の時刻を直しました');
+    })});
+  }
+  function rdBoard(){
+    var date=rdCurDate(),o=rdLoad(date),now=Date.now();if(rdRiding(o))return;
+    var br=rdOnBreak(o);if(br)br.e=now; // 休憩中に乗車を押したら、休憩はそこで終わり
+    var id='r'+now.toString(36);o.rides.push({id:id,bt:now,at:null,kind:RD.fresh||'',fare:null,hwy:null,pay:''});
+    RD.fresh='';RD.date=date;rdSave(o);rdGeo(date,id,'b');
+    if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+    RD.view='main';rdRender();
+  }
+  function rdAlight(){
+    var o=rdLoad(RD.date),r=rdRiding(o);if(!r)return;r.at=Date.now();rdSave(o);rdGeo(RD.date,r.id,'a');
+    if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+    rdUndark();RD.editId=r.id;RD.view='done';RD.err='';rdRender();
+  }
+  function rdDay(k){
+    var o=rdLoad(RD.date),now=Date.now();
+    if(k==='dep'){if(o.dep)return;o.dep={id:'dep',t:now};rdSave(o);rdGeo(RD.date,'dep','p');showToast('出庫 '+rdHM(now)+' を記録しました');rdRender(true);return}
+    if(k==='brk'){if(rdRiding(o))return;var br=rdOnBreak(o);if(br){br.e=now;showToast('休憩を終わりました（'+rdDur(rdMins(now-br.s))+'）')}else{o.breaks.push({s:now,e:null});showToast('休憩 '+rdHM(now)+' から')}rdSave(o);rdRender(true);return}
+    if(k==='ret'){if(rdRiding(o))return;RD.askRet=true;rdRender(true)}
+  }
+  function rdReturn(){
+    var o=rdLoad(RD.date),now=Date.now();if(rdRiding(o))return;var br=rdOnBreak(o);if(br)br.e=now;
+    o.ret={id:'ret',t:now};rdSave(o);rdGeo(RD.date,'ret','p');RD.askRet=false;
+    if(S.today&&o.date===todayIso()){S.today.ret=rdHM(now);saveToday();try{renderToday()}catch(e){}}
+    RD.view='after';rdRender();
+  }
+  function rdSaveForm(kind){
+    var o=rdLoad(RD.date),r,err=function(t){var e=$('rd-err');if(e){e.textContent=t;e.hidden=false}};
+    if(kind==='later'){RD.view='main';RD.date=rdCurDate();rdRender();return}
+    var fare=rdNum('rd-yen'),hwy=rdNum('rd-hwy'),payB=document.querySelector('#rd-sheet [data-pay][aria-pressed="true"]'),pay=payB?payB.dataset.pay:'';
+    if(fare!==null&&isNaN(fare)||hwy!==null&&isNaN(hwy)){err('金額は数字で入れてください。');return}
+    if(fare!=null&&fare>200000){err('料金が大きすぎます。数字を確かめてください。');return}
+    var disc=$('rd-disc')&&$('rd-disc').getAttribute('aria-pressed')==='true',meter=fare;if(disc&&fare!=null)fare=rdDisc(fare);
+    if(kind==='done'){r=rdFind(o,RD.editId);if(!r)return;r.meter=disc?meter:null;r.disc=disc;r.fare=fare;r.hwy=hwy||null;r.pay=pay;rdSave(o);showToast('保存しました');RD.view='main';RD.date=rdCurDate();rdRender();return}
+    // 後から直す・足す
+    var bt=rdMs(RD.date,$('rd-bt').value,o),at=rdMs(RD.date,$('rd-at').value,o);
+    if(bt==null||at==null){err('乗車と降車の時刻を入れてください。');return}
+    if(at<bt)at+=86400000;if(at-bt>5*3600000){err('乗車から降車までが5時間を超えています。時刻を確かめてください。');return}
+    var kB=document.querySelector('#rd-sheet [data-kind][aria-pressed="true"]');
+    if(RD.editId==='new'){r={id:'r'+Date.now().toString(36),hand:true};o.rides.push(r)}else{r=rdFind(o,RD.editId);if(!r)return}
+    r.bt=bt;r.at=at;r.kind=kB?kB.dataset.kind:'';r.meter=disc?meter:null;r.disc=disc;r.fare=fare;r.hwy=hwy||null;r.pay=pay;
+    var bp=$('rd-bp').value.trim(),ap=$('rd-ap').value.trim();r.bPlace=bp;r.aPlace=ap;
+    rdSave(o);showToast(RD.editId==='new'?'乗車を足しました':'直しました');RD.view='list';rdRender();
+  }
+  // 乗車の記録から、日報の数字（売上・営業回数・乗務時間・ロング・アプリ別）を入れた「手で入れる」画面を開く
+  function rdToReport(){
+    var o=rdLoad(RD.date||rdCurDate()),d=rdDone(o),sm=rdSum(o),rep={date:o.date,sales:null,rides:null,minutes:0,night:false};
+    if(d.length){
+      rep.sales=sm.yen>0?Math.round(sm.yen/1.1):null;rep.rides=d.length;
+      var st=Math.min(o.dep?o.dep.t:Infinity,d[0].bt),en=Math.max(o.ret?o.ret.t:0,d.reduce(function(m,r){return Math.max(m,r.at)},0));rep.minutes=Math.max(0,Math.round((en-st)/60000));
+      var lg=null;d.forEach(function(r){if(r.fare!=null&&(!lg||r.fare>lg.fare))lg=r});if(lg&&lg.fare>0){rep.longFare=lg.fare;rep.longFrom=lg.bPlace||'';rep.longTo=lg.aPlace||''}
+      var ak={go:['appGo','cntGo'],uber:['appUber','cntUber'],didi:['appDidi','cntDidi'],other:['appOther','cntOther']};
+      d.forEach(function(r){var a=ak[r.kind];if(!a)return;rep[a[1]]=(rep[a[1]]||0)+1;rep[a[0]]=(rep[a[0]]||0)+(Number(r.fare)||0)});rep.appTax='税込';
+    }
+    rdClose();openReport();RP.thumb='';RP.mode='hand';fillCheck(rep,'',d.length?['乗車・降車ボタンの記録から入れました。日報の紙と同じか確かめてから保存してください。'+(sm.unf?'（料金を入れていない乗車が '+sm.unf+'回あります）':'')]:[],'hand');
+  }
+  // ----- 乗車中は、5秒さわらないと降車ボタンのほかを暗くする（お客さんに画面が見えないように）。画面にふれると元に戻る -----
+  function rdDarkLater(){
+    clearTimeout(RD.darkT);if(!RD.open||RD.view!=='main')return;var o=rdLoad(RD.date);if(!rdRiding(o))return;
+    RD.darkT=setTimeout(rdDark,5000);
+  }
+  function rdDark(){
+    if(!RD.open||RD.view!=='main'||$('rd-dark'))return;var a=$('rd-a');if(!a||a.disabled)return;var r=a.getBoundingClientRect();
+    var bar=$('bar'),d=rdEl('<div class="rd-dark" id="rd-dark"><button type="button" class="rd-btn alight">降車<small>お客さんが降りた</small></button><p>画面にふれると元に戻ります</p></div>');
+    var b=d.querySelector('button');b.style.left=r.left+'px';b.style.top=r.top+'px';b.style.width=r.width+'px';b.style.height=r.height+'px';
+    b.addEventListener('click',function(e){e.stopPropagation();rdAlight()});d.addEventListener('click',function(){rdUndark();rdDarkLater()});
+    document.body.appendChild(d);
+  }
+  function rdUndark(){clearTimeout(RD.darkT);var d=$('rd-dark');if(d)d.remove()}
+  // 時計：画面を開いている間は1秒ごと、閉じている間は30秒ごと（真ん中の丸の「乗車中 〇分」）
+  function rdTickText(){
+    var c=$('rd-clock');if(!c||RD.view!=='main')return;var o=rdLoad(RD.date),r=rdRiding(o),br=rdOnBreak(o),now=Date.now();
+    if(r)c.textContent=rdClock(now-r.bt);else if(br)c.textContent=rdMins(now-br.s)+'分';else{var d=rdDone(o),l=d.length?d[d.length-1].at:o.dep?o.dep.t:null;if(l)c.textContent=rdDur(rdMins(now-l))}
+  }
+  function rdTick(){clearInterval(RD.tick);RD.mode=rideMode();if(!rideMode())return;RD.tick=setInterval(function(){if(document.hidden)return;rdChrome();rdTickText()},RD.open?1000:30000)}
+  function setupRide(){
+    // 真ん中の丸：手書き日報の人は乗車・降車、ほかの人は今までどおり日報を送る
+    $('b-send').addEventListener('click',function(e){if(!rideMode())return;e.stopImmediatePropagation();if(RD.open)rdClose();else rdOpen()},true);
+    window.addEventListener('resize',function(){var s=$('rd-sheet');if(s)rdPos2(s)});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden){rdChrome();rdTickText()}});
+  }
   // 配車ボタンは全員に出す（2026-11-25 本人。前は明細を読める作り手だけだった）
   function isMaker(){return true}
   function markMaker(){try{localStorage.setItem('nippo_maker','1')}catch(e){}renderHaisha()}
   function hsTime(ms){var m=Calc.jstNow(ms).min,h=Math.floor(m/60),n=m%60;return (h<10?'0':'')+h+':'+(n<10?'0':'')+n}
   function renderHaisha(){
-    var box=$('td-haisha');box.hidden=!isMaker();if(box.hidden)return;
+    var box=$('td-haisha');box.hidden=!isMaker()||rideMode();if(box.hidden)return; // 手書き日報の人は、乗車・降車の画面で選ぶので出さない（2026-12-10 本人）
     var c={},s=[];loadTaps(Calc.haishaDay(Date.now(),Calc.dayCutOf(S.me))).forEach(function(p){c[p.app]=(c[p.app]||0)+1});
     ['go','uber','didi','other'].forEach(function(k){if(c[k])s.push(HLAB[k]+' '+c[k]+'回')});
     renderPayBtns();
@@ -4315,6 +4759,76 @@ var Calc=(function(){
       return cv.toDataURL('image/jpeg',0.85);
     });
   }
+  // ===== 読み取りの前の写真の確かめ（この電話の中だけで計算。AIは使わない。2026-12-10 本人） =====
+// 写真の確かめ（携帯の中だけで計算する）
+  function photoQuality(g,w,h){
+    // g: 0..255 の明るさ（長い辺 約800px）
+    var i,x,y,n=w*h,sum=0;for(i=0;i<n;i++)sum+=g[i];var mean=sum/n;
+    // ピンぼけ：真ん中 80% のラプラシアンの強い所の上位の平均（文字の縁のくっきり度）
+    var x0=Math.floor(w*.1),x1=Math.ceil(w*.9),y0=Math.floor(h*.1),y1=Math.ceil(h*.9),lap=[];
+    for(y=y0;y<y1;y++)for(x=x0;x<x1;x++){var k=y*w+x;var v=4*g[k]-g[k-1]-g[k+1]-g[k-w]-g[k+w];lap.push(Math.abs(v))}
+    lap.sort(function(a,b){return b-a});var top=Math.max(1,Math.floor(lap.length*.01)),s=0;for(i=0;i<top;i++)s+=lap[i];var sharp=s/top;
+    // 傾き：表の横線の向きを探す。横向きの縁を、角度を変えながら行ごとに足して、いちばん揃う角度を選ぶ
+    var pts=[];
+    for(y=y0;y<y1;y++)for(x=x0;x<x1;x++){var k2=y*w+x;
+      var gy=(g[k2+w-1]+2*g[k2+w]+g[k2+w+1])-(g[k2-w-1]+2*g[k2-w]+g[k2-w+1]);
+      var gx=(g[k2-w+1]+2*g[k2+1]+g[k2+w+1])-(g[k2-w-1]+2*g[k2-1]+g[k2+w-1]);
+      if(Math.abs(gy)>160&&Math.abs(gy)>2*Math.abs(gx))pts.push(x,y)}
+    var tilt=0,bestS=-1,H=h*2,acc=new Float64Array(H+4*w);
+    for(var deg=-10;deg<=10.001;deg+=0.25){var tn=Math.tan(deg*Math.PI/180),off=Math.ceil(Math.abs(tn)*w)+1;acc.fill(0);
+      for(i=0;i<pts.length;i+=2){acc[Math.round(pts[i+1]-pts[i]*tn)+off]+=1}
+      var sc=0;for(i=0;i<acc.length;i++)sc+=acc[i]*acc[i];if(sc>bestS){bestS=sc;tilt=deg}}
+    var tiltN=pts.length/2;
+    return {mean:mean,sharp:sharp,tilt:tilt,n:tiltN};
+  }
+  // 縮めた写真・線を重ねた見る用の写真・確かめの結果を作る
+  function prepPhoto(file){
+    return loadImage(file).then(function(img){
+      var w=img.width||img.naturalWidth,h=img.height||img.naturalHeight;
+      if(!w||!h)throw new Error('decode');
+      var sc=Math.min(1,1600/Math.max(w,h)),cw=Math.round(w*sc),ch=Math.round(h*sc);
+      var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+      var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);cx.drawImage(img,0,0,cw,ch);
+      var dataUrl=cv.toDataURL('image/jpeg',0.85);
+      // 確かめ用：長い辺800pxの明るさ
+      var s2=Math.min(1,800/Math.max(cw,ch)),aw=Math.round(cw*s2),ah=Math.round(ch*s2);
+      var av=document.createElement('canvas');av.width=aw;av.height=ah;var ax=av.getContext('2d');ax.drawImage(cv,0,0,aw,ah);
+      var d=ax.getImageData(0,0,aw,ah).data,g=new Float32Array(aw*ah);
+      for(var i=0,j=0;i<g.length;i++,j+=4)g[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2];
+      var q=photoQuality(g,aw,ah);
+      // 見る用：青い線を重ねる（読み取りに送る写真には線を入れない）
+      var lw=Math.max(1,Math.round(cw/500));cx.strokeStyle='rgba(0,150,255,.75)';cx.lineWidth=lw;cx.beginPath();
+      for(var k=1;k<16;k++){var y=Math.round(ch*k/16)+.5;cx.moveTo(0,y);cx.lineTo(cw,y)}
+      for(k=1;k<6;k++){var x=Math.round(cw*k/6)+.5;cx.moveTo(x,0);cx.lineTo(x,ch)}
+      cx.stroke();cx.lineWidth=lw*3;cx.strokeRect(lw*1.5,lw*1.5,cw-lw*3,ch-lw*3);
+      return {dataUrl:dataUrl,view:cv.toDataURL('image/jpeg',0.8),q:q};
+    });
+  }
+  // 確かめの結果を3つの行にする。lv：ok・mid（気をつけて）・ng（撮り直しをすすめる）
+  function judgePhoto(q){
+    var r=[],blurNg=q.sharp<60;
+    r.push(blurNg?{lv:'ng',t:'ぼやけています',s:'数字が読み違えられやすくなります。日報に近づきすぎず、ピントが合ってから撮ってください。'}:q.sharp<100?{lv:'mid',t:'少しぼやけています',s:'写真を大きくして、小さい数字が読めるか確かめてください。'}:{lv:'ok',t:'ピントは合っています'});
+    var a=Math.abs(q.tilt),deg='約'+(Math.round(a*2)/2).toFixed(1).replace(/\.0$/,'')+'度';
+    if(blurNg)r.push({lv:'mid',t:'ぼやけているため、傾きは測れませんでした'});
+    else if(q.n<3000)r.push({lv:'mid',t:'傾きを測れませんでした',s:'日報全体が写っているか、表の線が見えるか確かめてください。'});
+    else r.push(a>=3?{lv:'ng',t:'傾いています（'+deg+'）',s:'金額が1行ずれて読まれる元になります。日報を真上から、まっすぐ撮ってください。'}:a>=2?{lv:'mid',t:'少し傾いています（'+deg+'）',s:'できれば、まっすぐ撮り直してください。'}:{lv:'ok',t:'まっすぐです'});
+    r.push(q.mean<55?{lv:'ng',t:'暗すぎます',s:'明るい所で撮ってください。'}:q.mean<80?{lv:'mid',t:'少し暗いです',s:'明るい所で撮ると、読み違いが減ります。'}:{lv:'ok',t:'明るさは大丈夫です'});
+    return r;
+  }
+  // which：1＝1枚目、2＝2枚目。src：撮り直す時に開く入口（in-cam・in-file・in-cam2・in-file2）
+  function showLook(p,which,src){
+    RP.look={p:p,which:which,src:src};
+    var r=judgePhoto(p.q),bad=r.some(function(x){return x.lv==='ng'});
+    $('rp-limg').src=p.view;
+    $('rp-lh').textContent=which===2?'2枚目をこの写真で読み取りますか':'この写真で読み取りますか';
+    $('rp-lres').innerHTML=r.map(function(x){return '<li class="'+x.lv+'"><b aria-hidden="true">'+(x.lv==='ok'?'✓':x.lv==='mid'?'!':'✕')+'</b><span>'+esc(x.t)+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></li>'}).join('');
+    // 撮り直しをすすめる時は「撮り直す」を目立たせる
+    $('rp-lretake').className=bad?'btn':'btn sub';$('rp-lsend').className=bad?'btn sub':'btn';
+    $('rp-lsend').textContent=bad?'このまま読み取る':'この写真で読み取る';
+    $('rp-lretake').textContent=/file/.test(src)?'選び直す':'撮り直す';
+    RP.lookNote=r.filter(function(x){return x.lv!=='ok'}).map(function(x){return x.t}).join('・')||'ピント・傾き・明るさは大丈夫です';
+    rpStage('look');window.scrollTo(0,0);
+  }
   // 写真で送った日報がある日を選んだ時の文（手で入れる時）。その日の日報は手では直せない
   function photoDayText(d){var r=S.reports.find(function(x){return x.date===d&&!x.manual});return r?mdLabel(d)+' には写真で送った日報があります。数字が違う時は、写真を送り直してください。':''}
   function updPhotoNote(){var n=$('rp-photonote'),tx=RP.edit?'':photoDayText($('rp-date').value);n.hidden=!tx;n.textContent=tx}
@@ -4330,6 +4844,7 @@ var Calc=(function(){
     $('rp-time').value=r.minutes?pad2(Math.floor(r.minutes/60))+':'+pad2(r.minutes%60):'';
     $('rp-long').value=r.longFare>0?Number(r.longFare).toLocaleString('ja-JP'):'';$('rp-from').value=r.longFrom||'';$('rp-to').value=r.longTo||'';
     $('rp-apps').hidden=!S.me.appSales;$('rp-manualnote').hidden=false;
+    $('rp-kmw').hidden=!rideMode();if(rideMode()){var kmv=null;try{kmv=localStorage.getItem('nippo_km_'+(r.date||''))}catch(e){}$('rp-km').value=r.bizKm!=null?r.bizKm:(kmv||'')} // 営業キロ（手書き日報の人。アプリ版はGPSで出した数をはじめから入れる。2026-12-10 本人）
     writeApps('rp',r);fillPayInputs(r,mode);
     var anyApp=APPK.some(function(a){return r[a[2]]>0||r[a[3]]>0}); // 手で入れるアプリ別は、「入れる」を押すか、もう入っている時だけ開く
     $('rp-appgrid').hidden=!anyApp;$('rp-appopen').hidden=anyApp;
@@ -4351,13 +4866,20 @@ var Calc=(function(){
   function onPhoto(file){
     if(!file)return;
     setMsg($('rp-pickmsg'),'');
-    rpStage('wait');$('rp-waittext').textContent='写真を準備しています';$('rp-waitsub').textContent='このまま待ってください。';$('rp-wthumb').hidden=true;RP.held=true;RP.mode='photo';RP.crowd_pp='';RP.rows=null;RP.inTax=null;RP.autoSig='';$('pp-autonote').hidden=true;
-    shrink(file).then(function(dataUrl){
-      RP.thumb=dataUrl;RP.img1=dataUrl.split(',')[1];RP.img2=null;
-      $('rp-wthumb').src=dataUrl;$('rp-wthumb').hidden=false;
-      $('rp-waittext').textContent='写真を読み取っています';$('rp-waitsub').textContent='10秒ほどかかります。このまま待ってください。';
-      return api('read',{b64:RP.img1,mediaType:'image/jpeg'});
-    }).then(function(j){
+    rpStage('wait');$('rp-waittext').textContent='写真を確かめています';$('rp-waitsub').textContent='このまま待ってください。';$('rp-wthumb').hidden=true;RP.held=true;
+    var src=RP.pickSrc||'in-cam';
+    prepPhoto(file).then(function(p){showLook(p,1,src)},function(e){
+      RP.held=false;rpStage('pick');
+      setMsg($('rp-pickmsg'),'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。手で入れることもできます。',true);
+    });
+  }
+  // 確かめたあと「読み取る」を押した時だけ、AIに送る
+  function readFirst(dataUrl){
+    rpStage('wait');RP.held=true;RP.mode='photo';RP.crowd_pp='';RP.rows=null;RP.inTax=null;RP.autoSig='';$('pp-autonote').hidden=true;
+    RP.thumb=dataUrl;RP.img1=dataUrl.split(',')[1];RP.img2=null;
+    $('rp-wthumb').src=dataUrl;$('rp-wthumb').hidden=false;
+    $('rp-waittext').textContent='写真を読み取っています';$('rp-waitsub').textContent='10秒ほどかかります。このまま待ってください。';
+    api('read',{b64:RP.img1,mediaType:'image/jpeg'}).then(function(j){
       if(j.notReport){RP.held=false;rpStage('pick');setMsg($('rp-pickmsg'),'日報の写真ではないようです。日報全体が写った写真を選び直すか、手で入れてください。',true);return}
       RP.ticket=j.ticket;
       var wl=(j.plan.warnings||[]).slice();if(j.plan.night)wl.push('夜中（'+Calc.dayCutOf(S.me)+'時より前）の出庫なので、前の日の日報にしています。');if(j.report.note)wl.push('読み取りの時のメモ：'+j.report.note);
@@ -4374,10 +4896,16 @@ var Calc=(function(){
   // 2枚目（営業の続き）を足して、1枚目と一緒に読み直す。結果は新しい番号に置き換わる
   function onSecondPhoto(file){
     if(!file||!RP.img1)return;
+    var src=RP.pickSrc2||'in-cam2';
+    rpStage('wait');$('rp-waittext').textContent='2枚目を確かめています';$('rp-waitsub').textContent='このまま待ってください。';
+    prepPhoto(file).then(function(p){showLook(p,2,src)},function(){rpStage('photo');setMsg($('pp-msg'),'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。',true)});
+  }
+  function readSecond(dataUrl){
+    if(!RP.img1)return;
     var untouched=!!RP.autoSig&&RP.autoSig===appSig();
     var keep={};APPK.forEach(function(a){['a','n'].forEach(function(k){var id='pp-'+k+'-'+a[0];keep[id]=$(id).value})});
-    rpStage('wait');$('rp-waittext').textContent='2枚目を準備しています';$('rp-waitsub').textContent='このまま待ってください。';
-    shrink(file).then(function(dataUrl){
+    rpStage('wait');
+    Promise.resolve(dataUrl).then(function(dataUrl){
       var img2=dataUrl.split(',')[1];
       $('rp-waittext').textContent='読み取っています';$('rp-waitsub').textContent='2枚分で、15秒ほどかかります。このまま待ってください。';
       return api('read',{images:[{b64:RP.img1,mediaType:'image/jpeg'},{b64:img2,mediaType:'image/jpeg'}],prevTicket:RP.ticket||''}).then(function(j){return {j:j,img2:img2}});
@@ -4461,8 +4989,13 @@ var Calc=(function(){
       var q=location.search||'';if(!/[?&]k=/.test(q)&&K)q=(q?q+'&':'?')+'k='+encodeURIComponent(K);
       location.href='intent://'+location.host+location.pathname+q+'#Intent;scheme=https;package=com.android.chrome;end';
     });
-    $('rp-cam').addEventListener('click',function(){if(!consented()){showConsent('cam');return}$('in-cam').click()});
-    $('rp-file').addEventListener('click',function(){if(!consented()){showConsent('file');return}$('in-file').click()});
+    $('rp-cam').addEventListener('click',function(){RP.pickSrc='in-cam';if(!consented()){showConsent('cam');return}$('in-cam').click()});
+    $('rp-file').addEventListener('click',function(){RP.pickSrc='in-file';if(!consented()){showConsent('file');return}$('in-file').click()});
+    // 読み取りの前の確かめの画面
+    $('rp-lsend').addEventListener('click',function(){var L=RP.look;if(!L)return;RP.look=null;if(L.which===2)readSecond(L.p.dataUrl);else readFirst(L.p.dataUrl)});
+    $('rp-lretake').addEventListener('click',function(){var L=RP.look;if(!L)return;$(L.src).click()});
+    $('rp-lcancel').addEventListener('click',function(){var L=RP.look;RP.look=null;if(L&&L.which===2){rpStage('photo');return}RP.held=false;rpStage('pick')});
+    $('rp-limg').addEventListener('click',function(){if(RP.look&&window.zoomOpen)window.zoomOpen(RP.look.p.view,RP.lookNote)});
     $('rp-privacy').addEventListener('click',function(){showConsent(null)});
     $('rp-agree').addEventListener('click',function(){
       var pend=RP.pending;RP.pending=null;
@@ -4474,8 +5007,8 @@ var Calc=(function(){
     $('in-cam').addEventListener('change',function(){onPhoto(this.files[0]);this.value=''});
     $('in-file').addEventListener('change',function(){onPhoto(this.files[0]);this.value=''});
     $('pp-add2').addEventListener('click',function(){$('pp-add2pick').hidden=!$('pp-add2pick').hidden});
-    $('pp-cam2').addEventListener('click',function(){$('in-cam2').click()});
-    $('pp-file2').addEventListener('click',function(){$('in-file2').click()});
+    $('pp-cam2').addEventListener('click',function(){RP.pickSrc2='in-cam2';$('in-cam2').click()});
+    $('pp-file2').addEventListener('click',function(){RP.pickSrc2='in-file2';$('in-file2').click()});
     $('in-cam2').addEventListener('change',function(){onSecondPhoto(this.files[0]);this.value=''});
     $('in-file2').addEventListener('change',function(){onSecondPhoto(this.files[0]);this.value=''});
     $('rp-hand').addEventListener('click',function(){RP.thumb='';RP.mode='hand';fillCheck({date:todayIso(),sales:null,rides:null,minutes:0,night:false},'',[],'hand')});
@@ -4538,6 +5071,7 @@ var Calc=(function(){
     $('rp-cancel2').addEventListener('click',function(){show(S.main||'today')});
     ['input','change'].forEach(function(t){$('rp-body').addEventListener(t,rpDirty)});$('rp-body').addEventListener('click',function(){setTimeout(rpDirty,0)});
     ['input','change'].forEach(function(t){$('pp-body').addEventListener(t,ppDirty)});$('pp-body').addEventListener('click',function(){setTimeout(ppDirty,0)});
+    $('rp-save').addEventListener('click',function(){if(!$('rp-kmw').hidden){var kv=String($('rp-km').value||'').replace(/[^0-9.]/g,''),dk=$('rp-date').value;try{if(dk){if(kv)localStorage.setItem('nippo_km_'+dk,kv);else localStorage.removeItem('nippo_km_'+dk)}}catch(e){}}});
     $('rp-save').addEventListener('click',function(){doSave(false)});
     $('rp-over').addEventListener('click',function(){rpConfirmShow(false);doSave(true)});
     $('rp-keep').addEventListener('click',function(){rpConfirmShow(false);setMsg($('rp-msg'),'')});
@@ -4702,7 +5236,7 @@ var Calc=(function(){
     // 2026-12-05 の公開（数分だけ）で、見本の全乗車明細が本物の画面にも入ってしまった。見本の明細（出庫が 15:52・城東区今福東1）だけを消す
     if(!DEMO){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nippo_meisai_')!==0)return;var o=JSON.parse(localStorage.getItem(k)||'null'),r=o&&o.rows;if(r&&r[0]&&r[0].kind==='出庫'&&r[0].board==='15:52'&&r[0].from==='城東区今福東1'&&r[1]&&r[1].from==='中央区難波3'&&r[1].board==='16:30')localStorage.removeItem(k)})}catch(e){}}
     if(DEMO){var dn=Calc.jstNow(Date.now()).iso;try{if(!localStorage.getItem('nippo_haisha_'+dn))saveTaps(dn,[['go','18:27'],['uber','19:40'],['go','21:55']].map(function(x){return {app:x[0],t:Date.parse(dn+'T'+x[1]+':00+09:00')}}))}catch(e){}} // 見本：今日に押した記録（見本の明細の GO 配車の行に合う時刻。2026-11-25 本人）
-    setupToday();setupMonth();setupEvents();setupRecords();setupRank();setupCompare();setupSetup();setupReport();gdInit();
+    setupToday();setupMonth();setupEvents();setupRecords();setupRank();setupCompare();setupSetup();setupRide();setupReport();gdInit();
     // 下の5つのボタン（2026-12-01 本人が案Bに決めた）。真ん中の大きな丸は「日報を送る」（setupReport で付ける）
     $('b-home').addEventListener('click',function(){goTab('today')});
     $('b-rec').addEventListener('click',function(){goTab('records')});
@@ -4916,15 +5450,17 @@ var Calc=(function(){
   boot();
 })();
 </script>
-<div class="zoomv" id="zoomv" hidden role="dialog" aria-label="写真を大きく見る"><img id="zoomimg" alt="送った写真（大きく）"><p>指2本で広げると拡大します。押すと閉じます</p></div>
+<div class="zoomv" id="zoomv" hidden role="dialog" aria-label="写真を大きく見る"><div class="znote" id="zoomnote" hidden></div><img id="zoomimg" alt="送った写真（大きく）"><p>指2本で広げると拡大します。押すと閉じます</p></div>
 <script>
 /* 小さな写真を押すと画面いっぱいに出す。指2本で拡大・1本で動かす・押すと閉じる（2026-12-04 本人） */
 (function(){
   var v=document.getElementById('zoomv'),im=document.getElementById('zoomimg');
   var sc=1,tx=0,ty=0,st=null,moved=false;
   function ap(){im.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'}
-  function open(src){im.src=src;sc=1;tx=0;ty=0;ap();v.hidden=false;document.body.style.overflow='hidden'}
+  var zn=document.getElementById('zoomnote');
+  function open(src,note){im.src=src;sc=1;tx=0;ty=0;ap();zn.textContent=note||'';zn.hidden=!note;v.hidden=false;document.body.style.overflow='hidden'}
   function close(){v.hidden=true;im.removeAttribute('src');document.body.style.overflow=''}
+  window.zoomOpen=open; /* 読み取りの前の確かめの画面から、線つきの写真と結果を出す */
   ['rp-wthumb','pp-thumb','rp-thumb'].forEach(function(id){var t=document.getElementById(id);if(t)t.addEventListener('click',function(){if(t.src)open(t.src)})});
   function d(a,b){return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
   function mid(a,b){return{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}}
