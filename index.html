@@ -507,7 +507,7 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .wxb{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;margin-left:6px;border-radius:6px;background:#f1f2f4;color:#444;vertical-align:2px}
 .wxb.w1{background:#e3efff;color:#1d4f91}.wxb.w2{background:#cfe0ff;color:#123a73}.wxb.w3{background:#eef3f7;color:#3a4a5a;border:1px solid #c9d4de}
 .wxbox{margin-top:10px;padding:8px 10px;background:var(--bg);border-radius:8px}.wxbox b{font-size:16px}
-.wxsrc{font-size:12px;color:var(--muted);margin-top:4px}.wxsrc a{color:var(--muted)}
+.wxsrc{font-size:10px;line-height:1.4;color:var(--muted);opacity:.75;margin-top:4px}.wxsrc a{color:var(--muted)} /* Apple の決まりで出す天気の出どころ。小さく薄く（2026-12-13 本人） */
 /* 1時間ごとの帯（雨mm・売上・回数。2026-12-05 本人） */
 .wxst{display:flex;margin-top:8px}.wxlb{flex:none;width:36px;font-size:11px;color:var(--muted);text-align:left}
 .wxsc{display:flex;gap:2px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -1322,7 +1322,7 @@ body.rd-on .tabbar{z-index:9}
       <div class="srg"><div class="srl">街の人の多さ</div><div class="chips" id="sr-crowd"><button type="button" data-v="多い">多い</button><button type="button" data-v="普通">普通</button><button type="button" data-v="少ない">少ない</button></div></div>
       <!-- 天気（2026-12-05 本人）。「雨の日」は弱い雨と強い雨の両方 -->
       <div class="srg"><div class="srl">天気</div><div class="chips" id="sr-wx"><button type="button" data-v="雨の日">雨の日（弱い雨・強い雨）</button><button type="button" data-v="雨なし">雨なし</button><button type="button" data-v="弱い雨">弱い雨</button><button type="button" data-v="強い雨">強い雨</button><button type="button" data-v="雪">雪</button></div>
-        <div class="wxsrc" id="sr-wxsrc"> Weather（Apple の天気）・<a href="https://weatherkit.apple.com/legal-attribution.html" target="_blank" rel="noopener">データの出どころ</a>。天気がまだ取れていない日は、天気で探すと出ません。</div></div>
+        <div class="wxsrc" id="sr-wxsrc"> Weather・<a href="https://weatherkit.apple.com/legal-attribution.html" target="_blank" rel="noopener">データの出どころ</a></div></div>
       <!-- メモのキーワード（2026-12-05 本人）。空白で区切ると、全部の言葉が入っている日を出す -->
       <div class="srg"><label class="srl" for="sr-word" style="display:block">メモのキーワード</label><input type="search" id="sr-word" class="srword" maxlength="40" placeholder="例：梅田　雨" autocomplete="off" enterkeyhint="search"></div>
       <!-- 時間帯の売上（2026-12-05 本人）。全乗車明細（この電話の中だけにある）で、その時間に乗せた運賃（税抜）を足し、時間の長さで割る -->
@@ -2683,7 +2683,7 @@ var Calc=(function(){
     return out;
   }
   function wxBox(id,w,date){var el=$(id);if(!w||!w.kind){el.hidden=true;el.innerHTML='';return}
-    el.innerHTML='<b>天気：'+esc(w.kind)+'</b><div class="t">'+esc(wxWhy(w))+'</div>'+wxStrip(w,date)+'<div class="wxsrc"> Weather（Apple の天気）・<a href="'+WX_URL+'" target="_blank" rel="noopener">データの出どころ</a></div>';el.hidden=false}
+    el.innerHTML='<b>天気：'+esc(w.kind)+'</b><div class="t">'+esc(wxWhy(w))+'</div>'+wxStrip(w,date)+'<div class="wxsrc"> Weather・<a href="'+WX_URL+'" target="_blank" rel="noopener">データの出どころ</a></div>';el.hidden=false}
   // 実車と空車・次のお客さんまで（全乗車明細がある日だけ。明細の時刻だけで出す。2026-12-06）
   // 実車の割合・次のお客さんまでの計算（rideBox と、Googleドライブの同期の「日ごと」が同じ数を使う）。明細が足りない日は null
   function rideCalc(r,date){
