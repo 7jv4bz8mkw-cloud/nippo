@@ -503,6 +503,10 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .memo .mtext{white-space:pre-wrap;word-break:break-all;font-size:15px}
 .rrow .a i{font-style:normal;color:var(--muted);font-weight:500;margin-left:6px}
 .rrow .r2{font-size:13px;color:var(--muted);margin-top:2px}
+.pmtag{display:inline-block;font-size:11px;font-weight:700;line-height:1.4;padding:0 6px;border-radius:6px;background:var(--accent-soft);color:var(--fg);white-space:nowrap}
+.pmtag.s{margin-left:6px}
+.pmhm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.pmhm span{font-size:16px}
 /* 天気（2026-12-05 本人「天気を進めて」）：日の一覧の印と、その日の画面の枠 */
 .wxb{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;margin-left:6px;border-radius:6px;background:#f1f2f4;color:#444;vertical-align:2px}
 .wxb.w1{background:#e3efff;color:#1d4f91}.wxb.w2{background:#cfe0ff;color:#123a73}.wxb.w3{background:#eef3f7;color:#3a4a5a;border:1px solid #c9d4de}
@@ -1445,6 +1449,9 @@ body.rd-on .tabbar{z-index:9}
         <button type="button" class="linkrow" id="my-set-apps"><span>アプリ別の売上<small>Uber・GO・DiDi を分けて入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-skin"><span>見た目を変える<small>色の着せ替え</small></span><span>›</span></button>
       </div>
+      <div class="card" style="padding-top:4px;padding-bottom:4px">
+        <button type="button" class="linkrow" id="my-pastm"><span>過去の月の数字を入れる<small>使い始める前の月の合計を入れる</small></span><span>›</span></button>
+      </div>
       <div class="card" id="gd-card" hidden><h4>Googleドライブと連携</h4><div id="gd-body"></div><p class="msg" id="gd-msg" aria-live="polite"></p></div>
       <div class="card"><h4>これまでの記録</h4>
         <div class="kv"><div><span class="k">日報を送った日数</span><span class="v num" id="my-days">—</span></div><div id="my-first-w"><span class="k">1位になった回数</span><span class="v num" id="my-first">—</span></div></div>
@@ -1461,6 +1468,22 @@ body.rd-on .tabbar{z-index:9}
       <div class="card" id="my-pod" hidden><h4>1・2・3位の回数</h4>
         <div class="t" id="my-pod-sub"></div><div id="my-pod-body"></div></div>
       <div class="card"><h4>自己ベスト</h4><div class="bl" id="my-best"></div></div>
+    </div>
+  </section>
+
+  <!-- 過去の月の数字を入れる（2026-12-13 本人）。この電話の中にだけ保存。記録の「月ごと」にだけ出る -->
+  <section id="v-pm" class="stack" hidden>
+    <div><button type="button" class="topback" id="pm-back">‹ マイページ</button></div>
+    <div class="card"><h4>過去の月の数字を入れる</h4>
+      <label class="f" for="pm-term">月度</label><select id="pm-term"></select>
+      <label class="f" for="pm-sales">税抜売上（円）</label><input type="text" id="pm-sales" inputmode="numeric" autocomplete="off" placeholder="例 1,200,000">
+      <label class="f" for="pm-rides">営業回数（回）</label><input type="text" id="pm-rides" inputmode="numeric" autocomplete="off" placeholder="例 400">
+      <span class="f" style="display:block;font-size:13px;color:var(--muted);margin:12px 0 4px">乗務時間</span>
+      <div class="pmhm"><input type="text" id="pm-h" inputmode="numeric" autocomplete="off" placeholder="例 200" aria-label="乗務時間の時間"><span>時間</span><input type="text" id="pm-m" inputmode="numeric" autocomplete="off" placeholder="例 30" aria-label="乗務時間の分"><span>分</span></div>
+      <div class="kv"><div><span class="k">時間平均単価</span><span class="v num" id="pm-hour">—</span></div><div><span class="k">客単価</span><span class="v num" id="pm-avg">—</span></div></div>
+      <p class="msg" id="pm-msg" role="status" aria-live="polite"></p>
+      <div class="grid2" style="margin-top:8px"><button type="button" class="btn sub" id="pm-del">消す</button><button type="button" class="btn" id="pm-save">保存</button></div>
+      <p class="t" style="margin:12px 0 0">入れた数字は記録の「月ごと」に出ます。順位・比較分析には入りません。この電話の中にだけ保存します（電話を替えると消えます）。</p>
     </div>
   </section>
 
@@ -1863,6 +1886,47 @@ var Calc=(function(){
   }
 
 
+  // ===== 過去の月の手入力（2026-12-13 本人）。記録の「月ごと」だけで使う。順位・比較分析・1位の回数・ホームには入れない =====
+  // 手入力 p={sales,rides,minutes}（回数・時間は null でもよい）を、monthSum と同じ形の数字にする
+  function pastSum(p){
+    var s=p.sales,r=p.rides==null?null:p.rides,m=p.minutes||0;
+    return {sales:s,rides:r==null?0:r,avg:r?s/r:null,hour:m?s/(m/60):null,allRides:r!=null,time:m||null,count:1,manual:true};
+  }
+  // 入れた数字が使えるか。使えない時は理由の文、よければ ''。売上は必須、回数と時間は null でもよい
+  function pastCheck(sales,rides,minutes){
+    if(sales==null||isNaN(sales))return '税抜売上を入れてください';
+    if(sales<0||sales>10000000)return '売上は、0〜1,000万円の間で入れてください';
+    if(rides!=null&&(isNaN(rides)||rides<0||rides>2000||Math.floor(rides)!==rides))return '営業回数は、0〜2,000回の整数で入れてください';
+    if(minutes!=null&&(isNaN(minutes)||minutes<0||minutes>24000||Math.floor(minutes)!==minutes))return '乗務時間は、0〜400時間の間で入れてください';
+    return '';
+  }
+  // 月ごとの1つ分の数字：手入力があれば手入力、なければ日報の合計
+  function termSumOf(g){return g.manual?pastSum(g.manual):monthSum(g.days)}
+  // 記録の「平均（終わった月度）」。終わった月度だけ。回数・客単価は、回数が全部の日に入っている（手入力なら回数が入っている）月度だけで平均する
+  function monthMeans(groups,todayIso){
+    var acc={sales:[],rides:[],hour:[],avg:[],time:[]};
+    groups.forEach(function(g){
+      var ms=termSumOf(g),done=g.term.end<todayIso;
+      if(done&&ms.count)acc.sales.push(ms.sales);
+      if(done&&ms.count&&ms.allRides)acc.rides.push(ms.rides);
+      if(ms.hour!=null)acc.hour.push(ms.hour);
+      if(ms.avg!=null&&ms.allRides)acc.avg.push(ms.avg);
+      if(done&&ms.time)acc.time.push(ms.time);
+    });
+    var mean=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null};
+    return [mean(acc.sales),mean(acc.rides),mean(acc.hour),mean(acc.avg),mean(acc.time)];
+  }
+  // 終わった月度だけ、直近から前へ n 個（新しい順）。今の月度は入れない
+  function pastTermList(todayIso,c,n){var l=termList(todayIso,c,n+1);l.pop();return l.reverse()}
+  // groupTerms に、手入力（past：{'2025-11':{sales,rides,minutes}}）がある月度を足す。手入力の月度は日報が無くても出し、g.manual に手入力を付ける。新しい月度が先
+  function groupTermsPast(reports,c,todayIso,past){
+    var gs=groupTerms(reports,c,todayIso),have={};past=past||{};
+    gs.forEach(function(g){have[g.term.id]=1;if(past[g.term.id])g.manual=past[g.term.id]});
+    Object.keys(past).forEach(function(id){if(!have[id])gs.push({term:termById(id,c),days:[],manual:past[id]})});
+    return gs.sort(function(a,b){return a.term.id<b.term.id?1:-1});
+  }
+
+
   // 日別の順位。entries は {who,shift,date,sales,rides,minutes,longFare,longFrom,longTo,me} の並び（日報1件ずつ）
   // o: {shift,date,metric('hour'|'sales'|'rides'|'long')}。同じ人は1回まで（一番高い1件）。ロングはベスト10まで
   function rankValue(e,metric){
@@ -2240,7 +2304,7 @@ var Calc=(function(){
     (rows||[]).forEach(function(x){if(!isRide(x))return;var k=t[x.app]?x.app:'none';t[k].n++;t[k].yen+=Number(x.fare)||0});
     return t;
   }
-  return {AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,DAY:DAY};
+  return {AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -2330,7 +2394,7 @@ var Calc=(function(){
   // ===== 画面の切り替え =====
   // 下の5つのボタン：ホーム（今日・今月）・記録（日ごと・月ごと・探す）・日報を送る・順位・比較分析（時間帯・平均と比べる）。マイページは右上の歯車（2026-12-10 本人）
   // 2026-12-10 本人：マイページは右上の歯車へ。右下は「比較分析」（時間帯・平均と比べる）
-  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb'];
+  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm'];
   var MAIN=['today','month','event','records','rank','compare','tband','my'];
   var SECOF={compare:'rank'};
   // 下の5つのボタンを出すか。写真を確かめる間・数字を入れる間・設定を直す間などは出さない（やめる・保存を押し忘れないように）
@@ -2338,12 +2402,12 @@ var Calc=(function(){
     if(!S.me||!S.me.configured||S.view==='msg')return false;
     if(S.view==='setup')return !S.firstTime&&S.setMode.panel==='skin';
     if(S.view==='report')return RP.stage==='pick'&&!RP.consentOn;
-    if(S.view==='meisai'||S.view==='fb')return false;
+    if(S.view==='meisai'||S.view==='fb'||S.view==='pm')return false;
     return true;
   }
   function updateChrome(){
     $('bar').hidden=!barVisible();$('hd-gear').hidden=!barVisible();
-    var v=S.view,tab=(v==='today'||v==='month'||v==='event')?'home':v==='records'?'records':v==='rank'?'rank':(v==='compare'||v==='tband')?'ana':v==='report'?'send':(v==='my'||v==='setup'||v==='fb')?'my':'';
+    var v=S.view,tab=(v==='today'||v==='month'||v==='event')?'home':v==='records'?'records':v==='rank'?'rank':(v==='compare'||v==='tband')?'ana':v==='report'?'send':v==='pm'?(PM.back==='records'?'records':'my'):(v==='my'||v==='setup'||v==='fb')?'my':'';
     $('b-home').setAttribute('aria-current',String(tab==='home'));
     $('b-rec').setAttribute('aria-current',String(tab==='records'));
     $('b-rank').setAttribute('aria-current',String(tab==='rank'));
@@ -2390,6 +2454,7 @@ var Calc=(function(){
       // 順位・比較分析では左上の小さい見出し（「順位 12月度」「比較分析」）を出さない（2026-12-13 本人）
       else if(v==='rank'||v==='compare'||v==='tband')title='';
       else if(v==='my'||v==='fb')title='マイページ';
+      else if(v==='pm')title='過去の月の数字';
       else if(v==='meisai'){title='全乗車明細';subt=RP.mxDate?dlabel(RP.mxDate):''}
       else if(v==='setup'){title=S.firstTime?'はじめの設定':{self:'自分のこと',calc:'売上の計算',pay:'決済の手数料・手当',apps:'アプリ別の売上',skin:'見た目を変える'}[S.setMode.panel];subt=S.firstTime?'あとで直せます':'設定'}
       else if(v==='report'){
@@ -2655,7 +2720,7 @@ var Calc=(function(){
     var el=document.createElement(o.fn?'button':'div');
     el.className='rrow'+(o.off?' off':'')+(o.avg?' avg':'');
     if(o.fn){el.type='button';el.setAttribute('aria-label',o.label||'');el.addEventListener('click',o.fn)}
-    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+wxBadge(o.wx)+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+esc(o.sub||'')+'</div>'+(o.win?'<div class="r4">'+esc(o.win)+'</div>':'')+(o.memo?'<div class="r3">メモ：'+esc(o.memo)+'</div>':'');
+    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+wxBadge(o.wx)+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+esc(o.sub||'')+(o.tag?(o.sub?' ':'')+'<span class="pmtag s">'+esc(o.tag)+'</span>':'')+'</div>'+(o.win?'<div class="r4">'+esc(o.win)+'</div>':'')+(o.memo?'<div class="r3">メモ：'+esc(o.memo)+'</div>':'');
     return el;
   }
   // 天気（Apple の天気。2026-12-05 本人）。取れていない日は何も出さない
@@ -2848,33 +2913,28 @@ var Calc=(function(){
     $('rc-mlist').hidden=msmall;$('rc-mtbl').hidden=!msmall;
     var ml=$('rc-mlist');ml.replaceChildren();
     var mt=$('rc-mrows');mt.replaceChildren();
-    var acc={sales:[],rides:[],hour:[],avg:[],time:[]};
     var openTerm=function(id){S.viewTerm=id;S.rcSub='d';renderRecords();window.scrollTo(0,0)};
-    groups.forEach(function(gr){
-      var ms=Calc.monthSum(gr.days),tr=document.createElement('tr');
+    var pmAny=false,mgroups=Calc.groupTermsPast(S.reports,S.me.closeDay,todayI,pmLoad());
+    mgroups.forEach(function(gr){
+      var man=gr.manual||null,ms=Calc.termSumOf(gr),tr=document.createElement('tr');
+      if(man)pmAny=true;
+      var openIt=man?function(){pmOpen(gr.term.id,'records')}:function(){openTerm(gr.term.id)};
       var lab=String(gr.term.y).slice(2)+'年'+gr.term.label;
       // 小さい字の表
-      tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',lab+' の日ごとを開く');
-      tr.addEventListener('click',function(){openTerm(gr.term.id)});tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openTerm(gr.term.id)}});
-      var c=document.createElement('td');c.textContent=lab;tr.appendChild(c);
-      [ms.count?ms.sales.toLocaleString('ja-JP'):'—',ms.count?ms.rides.toLocaleString('ja-JP')+'回':'—',ms.hour?Math.round(ms.hour).toLocaleString('ja-JP'):'—',ms.avg?Math.round(ms.avg).toLocaleString('ja-JP'):'—',ms.time?hmShort(ms.time):'—'].forEach(function(x){
+      tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',lab+(man?' の手入力の数字を開く':' の日ごとを開く'));
+      tr.addEventListener('click',openIt);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openIt()}});
+      var c=document.createElement('td');c.textContent=lab;if(man){c.appendChild(document.createElement('br'));c.appendChild(Object.assign(document.createElement('span'),{className:'pmtag',textContent:'手入力'}))}tr.appendChild(c);
+      [ms.count?ms.sales.toLocaleString('ja-JP'):'—',ms.count&&!(man&&man.rides==null)?ms.rides.toLocaleString('ja-JP')+'回':'—',ms.hour?Math.round(ms.hour).toLocaleString('ja-JP'):'—',ms.avg?Math.round(ms.avg).toLocaleString('ja-JP'):'—',ms.time?hmShort(ms.time):'—'].forEach(function(x){
         var d=document.createElement('td');d.textContent=x;tr.appendChild(d);
       });
       mt.appendChild(tr);
       // 大きい字の2段の行
       var sa=[];
-      if(ms.count){sa.push(ms.rides.toLocaleString('ja-JP')+'回');if(ms.hour)sa.push('1時間 '+yenC(ms.hour));if(ms.avg)sa.push('1回 '+yenC(ms.avg));if(ms.time)sa.push(hmShort(ms.time))}
-      ml.appendChild(bigRow({head:lab,big:ms.count?yenC(ms.sales):'—',sub:ms.count?sa.join('・'):'日報なし',label:lab+' の日ごとを開く',fn:function(){openTerm(gr.term.id)}}));
-      var done=gr.term.end<todayI;
-      if(done&&ms.count)acc.sales.push(ms.sales);
-      if(done&&ms.count&&ms.allRides)acc.rides.push(ms.rides);
-      if(ms.hour!=null)acc.hour.push(ms.hour);
-      if(ms.avg!=null&&ms.allRides)acc.avg.push(ms.avg);
-      if(done&&ms.time)acc.time.push(ms.time);
+      if(ms.count){if(!(man&&man.rides==null))sa.push(ms.rides.toLocaleString('ja-JP')+'回');if(ms.hour)sa.push('1時間 '+yenC(ms.hour));if(ms.avg)sa.push('1回 '+yenC(ms.avg));if(ms.time)sa.push(hmShort(ms.time))}
+      ml.appendChild(bigRow({head:lab,big:ms.count?yenC(ms.sales):'—',sub:ms.count?sa.join('・'):'日報なし',tag:man?'手入力':'',label:lab+(man?' の手入力の数字を開く':' の日ごとを開く'),fn:openIt}));
     });
-    var mean=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null};
     var tr0=document.createElement('tr');tr0.className='avg';
-    var av=[mean(acc.sales),mean(acc.rides),mean(acc.hour),mean(acc.avg),mean(acc.time)];
+    var av=Calc.monthMeans(mgroups,todayI);
     [['平均',''],[av[0],'円'],[av[1],'回'],[av[2],'円'],[av[3],'円'],[av[4],'time']].forEach(function(p,i){
       var c=document.createElement(i?'td':'th');if(!i)c.scope='row';
       c.textContent=i?(p[0]==null?'—':p[1]==='time'?hmShort(p[0]):Math.round(p[0]).toLocaleString('ja-JP')):p[0];
@@ -2883,7 +2943,85 @@ var Calc=(function(){
     $('rc-mavg').replaceChildren(tr0);
     var asub=[];if(av[1]!=null)asub.push(Math.round(av[1]).toLocaleString('ja-JP')+'回');if(av[2]!=null)asub.push('1時間 '+yenC(av[2]));if(av[3]!=null)asub.push('1回 '+yenC(av[3]));if(av[4]!=null)asub.push(hmShort(av[4]));
     ml.appendChild(bigRow({head:'平均（終わった月度）',big:av[0]==null?'—':yenC(av[0]),sub:asub.join('・'),avg:true}));
-    $('rc-mnote').textContent='平均は、終わった月度の数字で出しています。月度を押すと、その月度の「日ごと」が開きます。';
+    $('rc-mnote').textContent='平均は、終わった月度の数字で出しています。月度を押すと、その月度の「日ごと」が開きます。'+(pmAny?'「手入力」の月度は、日報でなく入れた数字を使っています。押すと入力の画面が開きます。':'');
+  }
+  // ===== 過去の月の数字を入れる（2026-12-13 本人）=====
+  // 使い始める前の月の合計を、この電話の中にだけ保存する（作り手のサーバーには送らない）。記録の「月ごと」にだけ使い、順位・比較分析・1位の回数・ホーム・裏への送信には入れない
+  // 読み書きはこの2つに集める（あとで iCloud や端末の保存に移す時は、ここだけ替える）。見本は本物と混ざらないよう別のキー
+  var PM_KEY=DEMO?'nippo_pastm_demo':'nippo_pastm';
+  function pmLoad(){
+    var o={};
+    try{
+      var j=JSON.parse(localStorage.getItem(PM_KEY)||'null');
+      if(j&&j.v===1&&j.terms&&typeof j.terms==='object')Object.keys(j.terms).forEach(function(id){
+        var p=j.terms[id],num=function(x){return typeof x==='number'&&isFinite(x)};
+        if(!/^\d{4}-\d{2}$/.test(id)||!p||!num(p.sales)||p.sales<0)return;
+        o[id]={sales:p.sales,rides:num(p.rides)?p.rides:null,minutes:num(p.minutes)&&p.minutes>0?p.minutes:null};
+      });
+    }catch(e){}
+    return o;
+  }
+  function pmSave(o){
+    try{if(Object.keys(o).length)localStorage.setItem(PM_KEY,JSON.stringify({v:1,terms:o}));else localStorage.removeItem(PM_KEY);return true}catch(e){return false}
+  }
+  var PM={term:'',back:'my'};
+  var pmLabel=function(t){return String(t.y).slice(2)+'年'+t.label};
+  // 欄の数字を読む。{err,sales,rides,minutes}
+  function pmRead(){
+    var sales=Calc.parseAmount($('pm-sales').value),rides=toNum($('pm-rides').value),h=toNum($('pm-h').value),m=toNum($('pm-m').value),minutes=null;
+    if(h!==null||m!==null){
+      if((m!==null&&(isNaN(m)||m>59))){return {err:'分は、0〜59の間で入れてください'}}
+      if(h!==null&&isNaN(h))return {err:'乗務時間は、0〜400時間の間で入れてください'};
+      minutes=(h||0)*60+(m||0);
+    }
+    return {err:Calc.pastCheck(sales,rides,minutes),sales:sales,rides:rides,minutes:minutes};
+  }
+  function pmPreview(){
+    var r=pmRead(),ok=r.sales!=null&&!isNaN(r.sales);
+    $('pm-hour').textContent=ok&&r.minutes?yenC(r.sales/(r.minutes/60)):'—';
+    $('pm-avg').textContent=ok&&r.rides?yenC(r.sales/r.rides):'—';
+  }
+  function pmFill(){
+    var p=pmLoad()[PM.term];
+    $('pm-sales').value=p?p.sales.toLocaleString('ja-JP'):'';
+    $('pm-rides').value=p&&p.rides!=null?String(p.rides):'';
+    $('pm-h').value=p&&p.minutes?String(Math.floor(p.minutes/60)):'';
+    $('pm-m').value=p&&p.minutes?String(p.minutes%60):'';
+    setMsg($('pm-msg'),'');pmPreview();
+  }
+  // 月度の選び：終わった月度だけ（直近から24か月度）。入れてある月度には印を付ける
+  function pmOptions(){
+    var c=S.me.closeDay,list=Calc.pastTermList(todayIso(),c,24),have=pmLoad();
+    if(PM.term&&!list.some(function(t){return t.id===PM.term}))list.push(Calc.termById(PM.term,c));
+    if(!PM.term||!list.some(function(t){return t.id===PM.term}))PM.term=list[0].id;
+    $('pm-term').innerHTML=list.map(function(t){return '<option value="'+t.id+'">'+esc(pmLabel(t))+(have[t.id]?'（入力済み）':'')+'</option>'}).join('');
+    $('pm-term').value=PM.term;
+  }
+  function pmOpen(termId,back){
+    PM.back=back||'my';PM.term=termId||'';
+    $('pm-back').textContent=PM.back==='records'?'‹ 記録':'‹ マイページ';
+    pmOptions();pmFill();show('pm');
+  }
+  function pmWire(){
+    $('my-pastm').addEventListener('click',function(){pmOpen('','my')});
+    $('pm-back').addEventListener('click',function(){show(PM.back)});
+    $('pm-term').addEventListener('change',function(){PM.term=this.value;pmFill()});
+    ['pm-sales','pm-rides','pm-h','pm-m'].forEach(function(id){$(id).addEventListener('input',function(){pmPreview();setMsg($('pm-msg'),'')})});
+    $('pm-sales').addEventListener('change',function(){var n=Calc.parseAmount(this.value);if(n!==null)this.value=n.toLocaleString('ja-JP')});
+    $('pm-save').addEventListener('click',function(){
+      var r=pmRead();
+      if(r.err){setMsg($('pm-msg'),r.err,true);return}
+      var all=pmLoad();all[PM.term]={sales:r.sales,rides:r.rides,minutes:r.minutes};
+      if(!pmSave(all)){setMsg($('pm-msg'),'保存できませんでした。もう一度押してください',true);return}
+      pmOptions();pmFill();setMsg($('pm-msg'),'保存しました');renderRecords();
+    });
+    $('pm-del').addEventListener('click',function(){
+      var all=pmLoad();
+      if(!all[PM.term]){setMsg($('pm-msg'),'この月度には、入れた数字がありません');return}
+      delete all[PM.term];
+      if(!pmSave(all)){setMsg($('pm-msg'),'消せませんでした。もう一度押してください',true);return}
+      pmOptions();pmFill();setMsg($('pm-msg'),'消しました');renderRecords();
+    });
   }
   // 記録の日を開く（記録の表と、過去の日を探すの両方から使う）。backScroll は「戻る」で戻った時に見せる枠（2026-11-25 本人）
   function openDay(r,backScroll){RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({weather:r.weather,crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
@@ -5364,6 +5502,7 @@ var Calc=(function(){
     // 感想・困ったことを送る（2026-11-29 本人。同僚の連絡先が無いので、アプリの中から声を集める）。1枚の画面にして、下に「やめる」「送る」（2026-12-01 本人）
     $('fb-open').addEventListener('click',function(){$('fb-who').textContent='名前は、ニックネーム（'+(S.me.nick||S.me.name||'')+'）で届きます。';setMsg($('fb-msg'),'');show('fb');$('fb-text').focus()});
     $('fb-back').addEventListener('click',function(){show('my')});
+    pmWire();
     $('fb-cancel').addEventListener('click',function(){show('my')});
     $('fb-send').addEventListener('click',function(){
       var t=$('fb-text').value.trim();
