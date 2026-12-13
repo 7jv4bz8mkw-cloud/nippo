@@ -3628,150 +3628,242 @@ var Calc=(function(){
   function scFonts(model){
     if(!scFonts.p){
       scFonts.p=new Promise(function(res){
-        var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800;900&family=Orbitron:wght@700;900&display=swap';
+        var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap';
         l.onload=function(){res()};l.onerror=function(){res()};document.head.appendChild(l);setTimeout(res,5000);
       });
     }
-    var txt=[model.title,model.place,model.nick,model.rankLabel,model.salesLabel,model.salesText,model.salesUnit,'位/人TAXI LABで記録→—0123456789,'].concat(model.long.label,model.long.amount,model.long.route,model.chips,model.stats.map(function(s){return s.l+s.v})).join('');
+    var txt=[model.title,model.place,model.nick,model.rankLabel,model.salesLabel,model.salesText,model.salesUnit,'位/人TAXI LABで記録→—0123456789,:円回日…'].concat(model.long.label,model.long.amount,model.long.route,model.chips,model.stats.map(function(s){return s.l+s.v})).join('');
     return scFonts.p.then(function(){
       if(!document.fonts||!document.fonts.load)return;
-      var loads=[400,700,800,900].map(function(w){return document.fonts.load(w+' 40px "M PLUS 1p"',txt)}).concat([document.fonts.load('900 40px "Orbitron"','0123456789'),document.fonts.load('700 40px "Orbitron"','0123456789')]);
+      var loads=[500,700,900].map(function(w){return document.fonts.load(w+' 40px "Noto Sans JP"',txt)}).concat([600,700,800,900].map(function(w){return document.fonts.load(w+' 40px "Barlow"','0123456789,:/ TAXILB')}));
       return Promise.race([Promise.all(loads),new Promise(function(r){setTimeout(r,5000)})]);
     }).catch(function(){});
   }
-  // 1080×1080 に描く。見た目は判断シートの案A（ゲームの結果画面）。長さは判断シートと同じく、幅の1%（u=10.8px）を単位にする
+  // 1080×1080 に描く。見た目は、タクシーの市松模様の帯・黄色の順位帯・黒地の大きな売上・ロングの枠・4つの数字の枠・順位の札（2026-12-14 本人が選んだ案。日別は黄色、月間は金色と紺）。長さは案の HTML・CSS と同じ px
   function scDraw(cv,m){
-    var W=1080,u=W/100,P=5*u,IW=90*u;cv.width=cv.height=W;
+    var W=1080,PX=52,IW=W-2*PX,mo=m.rankLabel.indexOf('月間')===0;cv.width=cv.height=W;
     var c=cv.getContext('2d');
-    var DISP='"M PLUS 1p","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif',ORB='"Orbitron","M PLUS 1p","Hiragino Sans",sans-serif';
-    var GOLD='#ffe27a',YEL='#ffc21a',NAVY='#1b1052';
-    // 文字の測り・描き（行の高さ lhf 倍の箱の中で、CSS と同じ位置に基準線を置く）。sp は字間（文字の大きさに対する割合）
-    function fnt(w,sz,fam){return w+' '+sz+'px '+(fam||DISP)}
+    var JP='"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif',BAR='"Barlow","Helvetica Neue","Noto Sans JP","Hiragino Sans",sans-serif';
+    var T=mo?{
+      surf1:'#101524',surf2:'#151c2f',acc:'#f6c754',accSoft:'rgba(246,199,84,.13)',accBorder:'rgba(246,199,84,.42)',accGlow:'rgba(246,199,84,.22)',
+      rankStops:[[0,'#fce59e'],[.48,'#f3c146'],[1,'#d2901c']],ink:'#090b12',inkSub:'rgba(9,11,18,.62)',sub:'rgba(255,255,255,.11)',muted:'#98a4bd'
+    }:{
+      surf1:'#131720',surf2:'#181d29',acc:'#ffd400',accSoft:'rgba(255,212,0,.12)',accBorder:'rgba(255,212,0,.4)',accGlow:'rgba(255,212,0,.2)',
+      rankStops:[[0,'#ffe452'],[.54,'#ffd000'],[1,'#f0b200']],ink:'#090b10',inkSub:'rgba(9,11,16,.62)',sub:'rgba(255,255,255,.1)',muted:'#9ca5b8'
+    };
+    // 文字：大きさ・太さ・字間（sp は文字の大きさに対する割合）。x は左端（al='r' なら右端）、by は基準線の y
+    function fnt(w,sz,fam){return w+' '+sz+'px '+(fam||JP)}
     function tw(s,w,sz,fam,sp){c.font=fnt(w,sz,fam);var t=c.measureText(s).width;return sp?t+sp*sz*Array.from(s).length:t}
-    function boff(w,sz,fam,lhf){c.font=fnt(w,sz,fam);var mt=c.measureText('あ0'),A=mt.fontBoundingBoxAscent,D=mt.fontBoundingBoxDescent;if(!(A>0)){A=sz*.88;D=sz*.12}return (sz*lhf-(A+D))/2+A}
-    // x は左端（al='r' なら右端）。by は基準線の y。
+    // 高さ H の箱の真ん中に文字を置く時の、箱の上から基準線までの距離（CSS の行の高さと同じ置き方）
+    function bx(w,sz,fam,H){c.font=fnt(w,sz,fam);var mt=c.measureText('あ0'),A=mt.fontBoundingBoxAscent,D=mt.fontBoundingBoxDescent;if(!(A>0)){A=sz*.95;D=sz*.3}return (H-(A+D))/2+A}
     function tx(s,x,by,w,sz,col,o){
-      o=o||{};c.font=fnt(w,sz,o.fam);c.fillStyle=col;c.textBaseline='alphabetic';c.globalAlpha=o.a==null?1:o.a;
+      o=o||{};c.font=fnt(w,sz,o.fam);c.fillStyle=col;c.textBaseline='alphabetic';c.textAlign='left';c.globalAlpha=o.a==null?1:o.a;
       var wd=tw(s,w,sz,o.fam,o.sp),sx=o.al==='r'?x-wd:o.al==='c'?x-wd/2:x;
-      if(o.glow){c.shadowColor=o.glow[0];c.shadowBlur=o.glow[1]}
-      if(o.sp){c.textAlign='left';var cx=sx;Array.from(s).forEach(function(ch){c.fillText(ch,cx,by);cx+=c.measureText(ch).width+o.sp*sz})}
-      else{c.textAlign='left';c.fillText(s,sx,by)}
-      c.shadowColor='transparent';c.shadowBlur=0;c.globalAlpha=1;
+      if(o.shadow){c.shadowColor=o.shadow[0];c.shadowBlur=o.shadow[1];c.shadowOffsetY=o.shadow[2]||0}
+      if(o.sp){var cx=sx;Array.from(s).forEach(function(ch){c.fillText(ch,cx,by);cx+=c.measureText(ch).width+o.sp*sz})}
+      else c.fillText(s,sx,by);
+      c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;c.globalAlpha=1;
+    }
+    // 大きさの違う文字を、基準線をそろえて横に並べる。parts：{s,w,sz,fam,col,sp,ml}。f は全体を縮める割合
+    function runW(parts,f){var t=0;parts.forEach(function(p){t+=(p.ml||0)*f+tw(p.s,p.w,p.sz*f,p.fam,p.sp)});return t}
+    function run(parts,x,by,al,f){
+      f=f||1;var cx=al==='r'?x-runW(parts,f):x;
+      parts.forEach(function(p){cx+=(p.ml||0)*f;tx(p.s,cx,by,p.w,p.sz*f,p.col,{fam:p.fam,sp:p.sp,a:p.a,shadow:p.shadow});cx+=tw(p.s,p.w,p.sz*f,p.fam,p.sp)});
     }
     function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-    // ---- 背景（紫の光、斜めの筋、金と青の光）----
-    c.save();c.translate(.2*W,0);c.scale(1,.8*W/(1.2*W));
-    var g=c.createRadialGradient(0,0,0,0,0,1.2*W);g.addColorStop(0,'#4a1d96');g.addColorStop(.45,'#1b1052');g.addColorStop(1,'#0a0a24');
-    c.fillStyle=g;c.fillRect(-W,-W,3*W,3*W*1.6);c.restore();
-    function glow(cx,cy,stopPx,col){var gg=c.createRadialGradient(cx,cy,0,cx,cy,stopPx);gg.addColorStop(0,col);gg.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));c.fillStyle=gg;c.fillRect(0,0,W,W)}
-    glow(.08*W,.92*W,.34*Math.hypot(.92*W,.92*W),'rgba(90,170,255,.22)');
-    glow(.85*W,.18*W,.28*Math.hypot(.85*W,.82*W),'rgba(255,196,26,.30)');
-    (function(){ // 斜めの筋：115度の向きで、9u あけて 3u の白い筋
-      var th=115*Math.PI/180,dx=Math.sin(th),dy=-Math.cos(th),L=Math.abs(W*Math.sin(th))+Math.abs(W*Math.cos(th));
-      c.save();c.translate(W/2-dx*L/2,W/2-dy*L/2);c.rotate(Math.atan2(dy,dx));c.fillStyle='rgba(255,255,255,.04)';
-      for(var p=9*u;p<L;p+=12*u)c.fillRect(p,-W*2,3*u,W*4);c.restore();
-    })();
-    // ---- 上の段：左に TAXI LAB（と、載せる時はニックネーム）、右に日付・地域と勤務 ----
-    var y=P,topH;
-    var bW=tw('TAXI LAB',800,3.6*u,DISP,.08)+5.2*u,bH=3.6*u*1.15+u;
-    var nickSz=3*u,nickW=0;
-    var nickT=m.nick;
-    if(nickT){ // 長い時は、字を少し小さくして、それでも入らなければ「…」で切る
-      nickW=tw(nickT,700,nickSz,DISP);
-      if(nickW>34*u){nickSz=Math.max(2.4*u,nickSz*34*u/nickW);nickW=tw(nickT,700,nickSz,DISP);
-        if(nickW>34*u){var ch=Array.from(nickT);while(ch.length>1&&tw(ch.join('')+'…',700,nickSz,DISP)>34*u)ch.pop();nickT=ch.join('')+'…';nickW=tw(nickT,700,nickSz,DISP)}}
+    // CSS の linear-gradient(角度, …)：0度が上向き、時計回り
+    function lin(x,y,w,h,deg,stops){
+      var a=deg*Math.PI/180,sx=Math.sin(a),sy=-Math.cos(a),L=Math.abs(w*sx)+Math.abs(h*sy),cx=x+w/2,cy=y+h/2;
+      var g=c.createLinearGradient(cx-sx*L/2,cy-sy*L/2,cx+sx*L/2,cy+sy*L/2);stops.forEach(function(s){g.addColorStop(s[0],s[1])});return g;
     }
-    var leftW=Math.max(bW,nickW),rMax=IW-leftW-3*u,rs=function(s){var w=tw(s,800,3.6*u,DISP,.08);return Math.min(1,rMax/w)};
-    var t1=rs(m.title),t2=m.place?rs(m.place):1,s1=3.6*u*t1,s2=3.6*u*t2;
-    var rH=s1*1.15+(m.place?s2*1.15+.3*u:0),lH=bH+(m.nick?.8*u+nickSz*1.15:0);topH=Math.max(rH,lH);
-    var ly=y+(topH-lH)/2;
-    rr(P,ly,bW,bH,bH/2);c.fillStyle=YEL;c.fill();
-    tx('TAXI LAB',P+2.6*u,ly+.5*u+boff(800,3.6*u,DISP,1.15),800,3.6*u,NAVY,{sp:.08});
-    if(nickT)tx(nickT,P,ly+bH+.8*u+boff(700,nickSz,DISP,1.15),700,nickSz,'#fff',{a:.9});
-    var ry=y+(topH-rH)/2;
-    tx(m.title,P+IW,ry+boff(800,s1,DISP,1.15),800,s1,'#fff',{al:'r',sp:.08});
-    if(m.place)tx(m.place,P+IW,ry+s1*1.15+.3*u+boff(800,s2,DISP,1.15),800,s2,'#fff',{al:'r',sp:.08});
-    var topBottom=y+topH;
-    // ---- 中の段（順位がある形・ない形） ----
-    var k=m.ranked?1:1.06,items=[];
-    if(m.ranked){
-      // メダル＋順位
-      var medalW=17*u,medalH=medalW*128/100,tbH=3.4*u*1.15+18*u;
-      items.push({h:Math.max(medalH,tbH),draw:function(top){
-        var h=Math.max(medalH,tbH),mx=P,my=top+(h-medalH)/2;
-        var oc=document.createElement('canvas');oc.width=Math.ceil(medalW);oc.height=Math.ceil(medalH);var o=oc.getContext('2d'),sc=medalW/100;o.scale(sc,sc);
-        o.fillStyle='#e23b5a';o.fill(new Path2D('M30 0h20l8 44-16 10z'));o.fillStyle='#b82a46';o.fill(new Path2D('M70 0H50l-8 44 16 10z'));
-        [['#f5c04a',42],['#d99a1e',34],['#f8d875',28]].forEach(function(a){o.beginPath();o.arc(50,84,a[1],0,Math.PI*2);o.fillStyle=a[0];o.fill()});
-        var ds=String(m.rank),fs=ds.length>=3?22:ds.length===2?30:40;o.font=fnt(900,fs,ORB);o.fillStyle='#7a4a06';o.textAlign='center';o.textBaseline='alphabetic';o.fillText(ds,50,98);
-        c.save();c.shadowColor='rgba(255,210,80,.55)';c.shadowBlur=3*u;c.drawImage(oc,mx,my);c.restore();
-        var bx=P+medalW+3*u,avail=P+IW-bx,ty=top+(h-tbH)/2;
-        tx(m.rankLabel,bx,ty+boff(700,3.4*u,DISP,1.15),700,3.4*u,'#fff',{a:.85,sp:.06});
-        var by=ty+3.4*u*1.15,ds2=String(m.rank),of='/ '+m.of+'人';
-        var wb=tw(ds2,900,18*u,ORB),ws=tw('位',800,8*u,DISP),we=tw(of,700,5.4*u,DISP),tot=wb+u+ws+u+1.2*u+we,f=Math.min(1,avail/tot);
-        var base=by+boff(900,18*u*f,ORB,1),x=bx;
-        tx(ds2,x,base,900,18*u*f,GOLD,{fam:ORB,glow:['rgba(255,200,60,.65)',4*u]});x+=wb*f+u*f;
-        tx('位',x,base,800,8*u*f,'#fff');x+=ws*f+u*f+1.2*u*f;
-        tx(of,x,base,700,5.4*u*f,'#fff',{a:.85});
-      }});
+    // 楕円の光：中心 (cx,cy)・半径 rx×ry・外側で消える位置 end（0〜1）
+    function rad(cx,cy,rx,ry,col,end,x,y,w,h){
+      c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(cx,cy);c.scale(1,ry/rx);
+      var g=c.createRadialGradient(0,0,0,0,0,rx*(end||1)),z=col.replace(/[\d.]+\)$/,'0)');g.addColorStop(0,col);g.addColorStop(1,z);
+      c.fillStyle=g;c.fillRect(-rx*3,-rx*3,rx*6,rx*6);c.restore();
     }
-    // 売上（順位がある形は下に白で。無い形は、順位の場所に大きく）
-    (function(){
-      var bs=m.ranked?10*u:20*u,us=m.ranked?5*u:9*u,ls=m.ranked?3.4*u:4*u,wN=tw(m.salesText,900,bs,DISP),wU=m.salesUnit?tw(m.salesUnit,900,us,DISP)+.6*u:0,f=Math.min(1,IW/(wN+wU));
-      var h=ls*1.15+bs*f;
-      items.push({h:h,draw:function(top){
-        tx(m.salesLabel,P,top+boff(700,ls,DISP,1.15),700,ls,'#fff',{a:.85,sp:.06});
-        var base=top+ls*1.15+boff(900,bs*f,DISP,1);
-        tx(m.salesText,P,base,900,bs*f,'#fff');
-        if(m.salesUnit)tx(m.salesUnit,P+wN*f+.6*u*f,base,900,us*f,'#fff');
-      }});
+    // 数字のあとの単位（円・回・日）を分ける
+    function split(v){var mm=/^(.*?)([円回日])$/.exec(v);return mm?[mm[1],mm[2]]:[v,'']}
+
+    // ---- 背景 ----
+    c.fillStyle=lin(0,0,W,W,160,mo?[[0,'#0d1324'],[.56,'#080b14'],[1,'#06080f']]:[[0,'#10131b'],[.55,'#0a0c11'],[1,'#080a0f']]);c.fillRect(0,0,W,W);
+    if(mo){
+      rad(.86*W,.06*W,740,520,'rgba(246,199,84,.18)',.68,0,0,W,W);
+      rad(.06*W,.38*W,660,560,'rgba(62,108,224,.16)',.72,0,0,W,W);
+      rad(.14*W,.94*W,560,440,'rgba(212,148,31,.11)',.7,0,0,W,W);
+    }else{
+      rad(.88*W,.08*W,700,500,'rgba(255,212,0,.15)',.68,0,0,W,W);
+      rad(.08*W,.94*W,560,440,'rgba(255,168,0,.09)',.7,0,0,W,W);
+    }
+    (function(){ // 斜めの細い筋（-28度。56px ごとに 2px）
+      var a=-28*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),L=Math.abs(W*dx)+Math.abs(W*dy);
+      c.save();c.translate(W/2-dx*L/2,W/2-dy*L/2);c.rotate(Math.atan2(dy,dx));c.fillStyle='rgba(255,255,255,.018)';
+      for(var p=0;p<L;p+=56)c.fillRect(p,-W*2,2,W*4);c.restore();
     })();
-    // ロング
-    (function(){
-      var ls=3.4*u*k,bs=6*u*k,rsz=3.6*u*k,padV=1.5*u*k,padH=3*u,gap=2.5*u;
-      var lw=tw(m.long.label,700,ls,DISP,.06),bw=tw(m.long.amount,900,bs,DISP),route=m.long.route,rsize=rsz,two=false;
-      // 区間は、金額の右に入れる。入らない時は、箱の2行目に（それでも入らなければ載せず、金額だけ）
-      if(route){
-        var room=IW-2*padH-lw-bw-2*gap,rw=tw(route,700,rsize,DISP);
-        if(rw>room){
-          if(rsize*room/rw>=3.1*u){rsize=rsize*room/rw}
-          else{two=true;rsize=3.4*u*k;var room2=IW-2*padH,w2=tw(route,700,rsize,DISP);if(w2>room2)rsize=rsize*room2/w2;if(rsize<2.6*u){route='';two=false}}
-        }
+    // ---- 上の市松模様の帯（高さ12px・6pxの四角）----
+    c.save();c.shadowColor=T.accGlow;c.shadowBlur=18;c.shadowOffsetY=4;c.fillStyle='#090b10';c.fillRect(0,0,W,12);c.restore();
+    c.fillStyle='#090b10';c.fillRect(0,0,W,12);c.fillStyle=T.acc;
+    for(var r0=0;r0<2;r0++)for(var c0=0;c0<W/6;c0++)if((r0+c0)%2===0)c.fillRect(c0*6,r0*6,6,6);
+
+    // ---- 上の段：左に TAXI LAB の札（と載せる時はニックネーム）、右に日付・地域と勤務 ----
+    var y=44,lg=31,bW=22+18+14+12+tw('TAXI LAB',900,lg,BAR,.1),bH=lg+15;
+    // 右：長すぎる時は縮める（左と重ならないよう、横幅の上限をとる）
+    var dSz=29,rMax=IW-bW-24;
+    var rw0=Math.max(tw(m.title,700,dSz,JP,.02),m.place?tw(m.place,700,dSz,JP,.02):0),rf=Math.min(1,rMax/rw0);
+    var rH=2+dSz*rf*1.25+(m.place?6+dSz*rf*1.25:0);
+    // 左：ニックネーム（右の字と重ならない幅まで。長い時は小さくし、それでも入らなければ「…」）
+    var nSz=29,nT=m.nick,nW=0,nMax=IW-Math.max(tw(m.title,700,dSz*rf,JP,.02),m.place?tw(m.place,700,dSz*rf,JP,.02):0)-28-17;
+    if(nT){
+      nW=tw(nT,900,nSz,JP,.04);
+      if(nW>nMax){nSz=Math.max(20,nSz*nMax/nW);nW=tw(nT,900,nSz,JP,.04);
+        if(nW>nMax){var ch=Array.from(nT);while(ch.length>1&&tw(ch.join('')+'…',900,nSz,JP,.04)>nMax)ch.pop();nT=ch.join('')+'…'}}
+    }
+    var lH=bH+(m.nick?11+nSz*1.15:0),hH=Math.max(rH,lH);
+    // 札
+    c.save();c.shadowColor=T.accGlow;c.shadowBlur=24;c.shadowOffsetY=6;rr(PX,y,bW,bH,8);c.fillStyle=T.acc;c.fill();c.restore();
+    (function(){var mx=PX+18,my=y+bH/2-7;c.fillStyle='#090b10';c.fillRect(mx,my,7,7);c.fillRect(mx+7,my+7,7,7);c.fillStyle='rgba(9,11,16,.22)';c.fillRect(mx+7,my,7,7);c.fillRect(mx,my+7,7,7)})();
+    tx('TAXI LAB',PX+18+14+12,y+7+bx(900,lg,BAR,lg),900,lg,'#090b10',{fam:BAR,sp:.1});
+    if(m.nick){
+      var ny=y+bH+11;
+      rr(PX,ny+(nSz*1.15-25)/2,5,25,2.5);c.fillStyle=T.acc;c.fill();
+      tx(nT,PX+17,ny+bx(900,nSz,JP,nSz*1.15),900,nSz,'#fff',{sp:.04});
+    }
+    // 右の日付・地域
+    var ry=y+2,rs=dSz*rf;
+    tx(m.title,PX+IW,ry+bx(700,rs,JP,rs*1.25),700,rs,'#fff',{al:'r',sp:.02});
+    if(m.place)tx(m.place,PX+IW,ry+rs*1.25+6+bx(700,rs,JP,rs*1.25),700,rs,'#d2dae8',{al:'r',sp:.02});
+    y+=hH+24;
+
+    // ---- 順位の帯と売上（枠）----
+    var heroX=PX,heroW=IW,heroTop=y,heroH,bandH;
+    var ranked=m.ranked;
+    var sBase=mo?132:146,fS;
+    if(ranked){
+      bandH=(mo?20+22:18+20)+124*.88;
+      var sH=(mo?26+30:22+26)+37+10+sBase*.94;heroH=bandH+sH;
+    }else{
+      sBase=mo?190:200;heroH=34+46+10+sBase*.94+40;bandH=heroH;
+    }
+    var sumGap=0; // 下の並べ方は、あとで残りの高さを分ける
+    function drawHero(top){
+      var x=heroX,w=heroW,h=heroH;
+      c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=54;c.shadowOffsetY=22;rr(x,top,w,h,24);c.fillStyle=T.surf1;c.fill();c.restore();
+      c.save();rr(x,top,w,h,24);c.clip();
+      // 黄色（金）の帯
+      c.fillStyle=lin(x,top,w,bandH,112,T.rankStops);c.fillRect(x,top,w,bandH);
+      // 光の筋（右から265pxのあたり・斜め24度）
+      c.save();c.beginPath();c.rect(x,top,w,bandH);c.clip();c.translate(x+w-265-130,top-40);c.transform(1,0,-Math.tan(24*Math.PI/180),1,Math.tan(24*Math.PI/180)*125,0);
+      var sg=c.createLinearGradient(0,0,130,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.3)');sg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sg;c.fillRect(0,0,130,250);c.restore();
+      var ink=T.ink;
+      if(ranked){
+        // 左：棒の絵と「売上ランキング」
+        var cy0=top+bandH/2,ix=x+42+1;
+        c.globalAlpha=.65;c.fillStyle=ink;c.fillRect(ix,cy0+17-18,8,18);c.globalAlpha=1;
+        c.fillRect(ix+12,cy0+17-30,8,30);c.globalAlpha=.45;c.fillRect(ix+24,cy0+17-12,8,12);c.globalAlpha=1;
+        var lx=ix+32+16,rSz=31,rLab=tw(m.rankLabel,900,rSz,JP,.04);
+        tx(m.rankLabel,lx,cy0-rSz*1.15/2+bx(900,rSz,JP,rSz*1.15),900,rSz,ink,{sp:.04});
+        // 右：5位 / 7人（幅が足りなければ縮める）
+        var parts=[{s:String(m.rank),w:900,sz:124,fam:BAR,col:ink,sp:-.04},{s:'位',w:900,sz:46,col:ink,ml:6},{s:'/ '+m.of+'人',w:700,sz:40,fam:BAR,col:T.inkSub,sp:.02,ml:16}];
+        var avail=x+w-42-lx-rLab-28,vf=Math.min(1,avail/runW(parts,1));
+        run(parts,x+w-42,top+bandH-(mo?24:23),'r',vf);
+        // 黒い帯：売上
+        var sy=top+bandH;
+        c.fillStyle=lin(x,sy,w,h-bandH,180,mo?[[0,'#121727'],[1,'#0c101c']]:[[0,'#131722'],[1,'#0f131c']]);c.fillRect(x,sy,w,h-bandH);
+        rad(x+(mo?.3:.26)*w,top+h,mo?580:540,mo?240:220,mo?'rgba(246,199,84,.15)':T.accSoft,mo?1:.72,x,sy,w,h-bandH);
+        var pT=mo?26:22,lblY=sy+pT;
+        rr(x+42,lblY+(37-4)/2,22,4,2);c.fillStyle=T.acc;c.fill();
+        tx(m.salesLabel,x+42+22+12,lblY+bx(700,25,JP,37),700,25,T.muted,{sp:.04});
+        var nT2=lblY+37+10,sp2=[{s:m.salesText,w:800,sz:sBase,fam:BAR,col:'#fff',sp:mo?-.03:-.025,shadow:['rgba(0,0,0,.45)',30,6]}];
+        if(m.salesUnit)sp2.push({s:m.salesUnit,w:900,sz:mo?46:50,col:T.acc,ml:12});
+        fS=Math.min(1,(w-84)/runW(sp2,1));
+        run(sp2,x+42,nT2+sBase*fS*.85,'l',fS);
+      }else{
+        // 順位が無い時：黄色の帯いっぱいに、売上を黒で大きく（順位の数字が無いので、売上が主役）
+        var ix2=x+42+1,top2=top+34,hy=top2+23;
+        c.globalAlpha=.65;c.fillStyle=ink;c.fillRect(ix2,hy+17-18,8,18);c.globalAlpha=1;
+        c.fillRect(ix2+12,hy+17-30,8,30);c.globalAlpha=.45;c.fillRect(ix2+24,hy+17-12,8,12);c.globalAlpha=1;
+        tx(m.salesLabel,ix2+32+16,top2+bx(900,31,JP,46),900,31,ink,{sp:.04});
+        var sp3=[{s:m.salesText,w:800,sz:sBase,fam:BAR,col:ink,sp:-.03}];
+        if(m.salesUnit)sp3.push({s:m.salesUnit,w:900,sz:mo?64:68,col:ink,ml:12});
+        fS=Math.min(1,(w-84)/runW(sp3,1));
+        run(sp3,x+42,top2+46+10+sBase*fS*.85,'l',fS);
       }
-      var h=padV*2+bs*1.15+(two?rsize*1.15+.6*u:0);
-      items.push({h:h,draw:function(top){
-        rr(P,top,IW,h,2.5*u);c.fillStyle='rgba(255,255,255,.10)';c.fill();c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;rr(P+.5,top+.5,IW-1,h-1,2.5*u);c.stroke();
-        var base=top+padV+boff(900,bs,DISP,1.15);
-        tx(m.long.label,P+padH,base,700,ls,GOLD,{sp:.06});
-        tx(m.long.amount,P+padH+lw+gap,base,900,bs,'#fff');
-        if(route&&!two)tx(route,P+IW-padH,base,700,rsize,'#fff',{al:'r',a:.92});
-        if(route&&two)tx(route,P+padH,top+padV+bs*1.15+.6*u+boff(700,rsize,DISP,1.15),700,rsize,'#fff',{a:.92});
-      }});
-    })();
-    // 数字の4つ
-    (function(){
-      var ls=3.1*u*k,vs=4.6*u*k,padV=u*k,padH=1.6*u*k,cw=(IW-2.4*u)/2,ch=vs*1.15+2*padV,rg=1.4*u;
-      var f=1;m.stats.forEach(function(s){var w=tw(s.l,400,ls,DISP)+tw(s.v,800,vs,DISP)+1.8*u+2*padH;if(w>cw)f=Math.min(f,cw/w)});
-      items.push({h:ch*2+rg,draw:function(top){
-        m.stats.forEach(function(s,i){
-          var x=P+(i%2)*(cw+2.4*u),yy=top+Math.floor(i/2)*(ch+rg);
-          rr(x,yy,cw,ch,2*u);c.fillStyle='rgba(0,0,0,.28)';c.fill();
-          var base=yy+padV+boff(800,vs*f,DISP,1.15);
-          tx(s.l,x+padH,base,400,ls*f,'#fff',{a:.85});tx(s.v,x+cw-padH,base,800,vs*f,'#fff',{al:'r'});
-        });
-      }});
-    })();
-    // 順位の札（時間平均単価・営業回数）
-    if(m.chips.length){
-      var cs=3.3*u,chH=cs*1.15+1.6*u;
-      items.push({h:chH,draw:function(top){
-        var x=P;m.chips.forEach(function(s){var w=tw(s,800,cs,DISP)+5.2*u;rr(x,top,w,chH,chH/2);c.fillStyle=YEL;c.fill();tx(s,x+2.6*u,top+.8*u+boff(800,cs,DISP,1.15),800,cs,NAVY);x+=w+1.5*u});
-      }});
+      c.restore();
+      c.strokeStyle=T.accBorder;c.lineWidth=1;rr(x+.5,top+.5,w-1,h-1,23.5);c.stroke();
     }
-    // ---- 並べる：残りの高さを、すき間に等しく分ける（詰まっても 0.8u は空ける。余りすぎない上限あり）----
-    var footH=3*u,footTop=W-P-footH,sum=0;items.forEach(function(it){sum+=it.h});
-    var gap=Math.max(.8*u,Math.min(6*u,(footTop-topBottom-sum)/(items.length+1))),yy=topBottom+gap;
-    items.forEach(function(it){it.draw(yy);yy+=it.h+gap});
-    tx('TAXI LABで記録',P+IW,footTop+boff(400,3*u,DISP,1),400,3*u,'#fff',{al:'r',a:.75});
+    // ---- ロングの枠 ----
+    var L=m.long,lbl=27,lnum=mo?58:54,lt=mo?24:18,lb=mo?24:20,lpl=mo?40:38,lpr=mo?36:32,lAmt=split(L.amount);
+    var route=L.route,rsz=27,hasRoute=false;
+    if(route){
+      var aw=tw(lAmt[0],800,lnum,BAR,-.02)+(lAmt[1]?6+tw(lAmt[1],700,27,JP):0),rwAvail=IW-lpl-lpr-9-12-8,parts2=route.split(' → ');
+      var rwid=function(sz){return (9+12)+tw(parts2[0],700,sz,JP,.02)+(parts2[1]!=null?tw(parts2[1],700,sz,JP,.02)+24+tw('→',900,sz,JP,.02):0)};
+      var rW0=rwid(rsz);if(rW0>IW-lpl-lpr)rsz=rsz*(IW-lpl-lpr)/rW0;
+      hasRoute=rsz>=19&&aw>0;
+    }
+    var longH=lt+lb+lnum+(hasRoute?12+1+12+rsz*1.2:0),longMT=mo?24:20;
+    function drawLong(top){
+      var x=PX,w=IW,h=longH;
+      c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=28;c.shadowOffsetY=12;rr(x,top,w,h,18);c.fillStyle=T.surf2;c.fill();c.restore();
+      c.save();rr(x,top,w,h,18);c.clip();
+      c.fillStyle=lin(x,top,w,h,135,[[0,T.surf2],[1,T.surf1]]);c.fillRect(x,top,w,h);
+      c.fillStyle=T.acc;c.fillRect(x,top,7,h);c.restore();
+      c.strokeStyle=T.sub;c.lineWidth=1;rr(x+.5,top+.5,w-1,h-1,17.5);c.stroke();
+      var by=top+lt+lnum/2,nb=top+lt+bx(800,lnum,BAR,lnum);
+      tx(L.label,x+lpl,top+lt+bx(900,lbl,JP,lnum),900,lbl,T.acc,{sp:.04});
+      var isDash=lAmt[0]==='—';
+      var pp=[{s:lAmt[0],w:800,sz:lnum,fam:BAR,col:isDash?'rgba(255,255,255,.6)':'#fff',sp:-.02}];if(lAmt[1])pp.push({s:lAmt[1],w:700,sz:27,col:'#cfd6e4',ml:6});
+      run(pp,x+w-lpr,nb,'r',1);
+      if(hasRoute){
+        var ly=top+lt+lnum+12;c.fillStyle='rgba(255,255,255,.09)';c.fillRect(x+lpl,ly,w-lpl-lpr,1);
+        var ty=ly+1+12,rh=rsz*1.2,rb=ty+bx(700,rsz,JP,rh),cx=x+lpl;
+        c.save();c.shadowColor=T.accGlow;c.shadowBlur=10;c.beginPath();c.arc(cx+4.5,ty+rh/2,4.5,0,Math.PI*2);c.fillStyle=T.acc;c.fill();c.restore();
+        cx+=9+12;
+        var ps=route.split(' → ');
+        var rp=[{s:ps[0],w:700,sz:rsz,col:'#eef2fa',sp:.02}];
+        if(ps[1]!=null){rp.push({s:'→',w:900,sz:rsz,col:T.acc,sp:.02,ml:12});rp.push({s:ps[1],w:700,sz:rsz,col:'#eef2fa',sp:.02,ml:12})}
+        run(rp,cx,rb,'l',1);
+      }
+    }
+    // ---- 数字の4つ（2×2）----
+    var kPV=mo?26:20,kPH=mo?30:28,kgap=mo?18:14,kcw=(IW-kgap)/2,kvs=mo?52:48,kch=kPV*2+kvs,kMT=mo?24:18,kpiH=kch*2+kgap;
+    function drawKpi(top){
+      m.stats.forEach(function(s,i){
+        var x=PX+(i%2)*(kcw+kgap),yy=top+Math.floor(i/2)*(kch+kgap),v=split(s.v);
+        c.save();c.shadowColor='rgba(0,0,0,.22)';c.shadowBlur=22;c.shadowOffsetY=8;rr(x,yy,kcw,kch,16);c.fillStyle=T.surf1;c.fill();c.restore();
+        c.strokeStyle=T.sub;c.lineWidth=1;rr(x+.5,yy+.5,kcw-1,kch-1,15.5);c.stroke();
+        var pp=[{s:v[0],w:800,sz:kvs,fam:BAR,col:'#fff',sp:-.02}];if(v[1])pp.push({s:v[1],w:700,sz:24,col:'#b7c1d4',ml:5});
+        var lw=tw(s.l,700,23,JP,.02),vw=runW(pp,1),f=Math.min(1,(kcw-2*kPH-12)/(lw+vw));
+        tx(s.l,x+kPH,yy+kPV+bx(700,23*f,JP,kvs),700,23*f,T.muted,{sp:.02});
+        run(pp,x+kcw-kPH,yy+kPV+bx(800,kvs*f,BAR,kvs),'r',f);
+      });
+    }
+    // ---- 下の段：順位の札（左）と「TAXI LABで記録」（右）----
+    var chipH=30.8+25+3,sigW=8+10+tw('TAXI LABで記録',700,22,JP,.04),chipAvail=IW-sigW-18;
+    var chips=m.chips.map(function(s){var i=s.lastIndexOf(' ');return i>0?[s.slice(0,i),s.slice(i+1)]:[s,'']});
+    function chipW(cp,f){return (1.5+22+8+2+10)*f+tw(cp[0],700,24*f,JP,.02)+(cp[1]?10*f+tw(cp[1],900,28*f,BAR):0)+(22+1.5)*f}
+    var cf=1;if(chips.length){var tot=0;chips.forEach(function(cp){tot+=chipW(cp,1)});tot+=14*(chips.length-1);cf=Math.min(1,chipAvail/tot)}
+    function drawFoot(fy){
+      var mid=fy+chipH/2,x=PX;
+      chips.forEach(function(cp){
+        var w=chipW(cp,cf),h=chipH;
+        rr(x+.75,fy+.75,w-1.5,h-1.5,12);c.fillStyle=T.accSoft;c.fill();c.strokeStyle=T.accBorder;c.lineWidth=1.5;c.stroke();
+        c.save();c.translate(x+(1.5+22+4)*cf,mid);c.rotate(Math.PI/4);c.fillStyle=T.acc;c.fillRect(-2.8*cf,-2.8*cf,5.6*cf,5.6*cf);c.restore();
+        var base=fy+(1.5+12)+bx(900,28*cf,BAR,30.8*cf);
+        var pp=[{s:cp[0],w:700,sz:24,col:'#f0f4fc',sp:.02}];if(cp[1])pp.push({s:cp[1],w:900,sz:28,fam:BAR,col:T.acc,ml:10});
+        run(pp,x+(1.5+22+8+2+10)*cf,base,'l',cf);
+        x+=w+14;
+      });
+      var sx=PX+IW-sigW;
+      c.globalAlpha=.85;c.beginPath();c.arc(sx+4,mid,4,0,Math.PI*2);c.fillStyle=T.acc;c.fill();c.globalAlpha=1;
+      tx('TAXI LABで記録',sx+18,mid-22*1.45/2+bx(700,22,JP,22*1.45),700,22,'rgba(255,255,255,.58)',{sp:.04});
+    }
+    // ---- 並べる：上から順に置き、残った高さを、枠どうしのすき間に少しずつ足す（札は下に固定）----
+    var footBottom=W-34,footTop=footBottom-chipH,cur=y,natural=heroH+longMT+longH+kMT+kpiH;
+    var left=footTop-18-(cur+natural),ex=Math.max(0,Math.min(ranked?4:30,left/3));
+    drawHero(cur);cur+=heroH+longMT+ex;drawLong(cur);cur+=longH+kMT+ex;drawKpi(cur);
+    drawFoot(footTop);
+    // 外側の細い線
+    c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.strokeRect(.5,.5,W-1,W-1);
   }
 
   // ===== 比較 =====
