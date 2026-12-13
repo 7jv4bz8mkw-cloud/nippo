@@ -135,6 +135,37 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--bar);outline-of
 .paybox .nt{font-size:12px;color:var(--muted);font-weight:500}
 .rv{font-size:22px;font-weight:700;line-height:1.3;text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);white-space:nowrap;overflow:hidden}
 .withmic{display:flex;gap:6px}
+/* 出庫・帰庫の横の縦書きの「出庫」「帰庫」ボタン：押すと今の時刻が入る（2026-12-13 本人） */
+/* 今日のリアルタイム売上を1画面に収める詰め（2026-12-13 本人） */
+#td-card h2{margin-bottom:6px}
+#td-goalbox{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:8px}
+#td-goalbox label{margin:0;font-size:13px}
+#td-goalbox input{min-height:38px;padding-top:4px;padding-bottom:4px}
+#td-card .nbox{padding-top:8px;padding-bottom:8px}
+#td-note:empty{display:none}
+#td-card .withnow input,#td-sales{min-height:44px;padding-top:6px;padding-bottom:6px}
+#td-haisha{margin-top:10px!important;padding-top:8px!important}
+#hs-btns .hbtn{padding:12px 6px!important}
+/* 今日のリアルタイム売上だけ、少し薄い紺の地で配車ボタン（白い地）と分ける。大きな数字は黄色（2026-12-13 本人） */
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card{background:#2E4370;border-color:#2E4370;color:#fff;overflow:hidden}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card h2{color:#fff}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-open>#td-goalbox label,:root:is(:not([data-skin]),[data-skin="unique"]) #td-open>.g2 label,:root:is(:not([data-skin]),[data-skin="unique"]) #td-open>label.f{color:#C9D3E6}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox{background:#3B5285;color:#fff}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox .t,:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox small,:root:is(:not([data-skin]),[data-skin="unique"]) #td-need-sub{color:#C9D3E6}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox .nv{color:var(--brand2)}
+/* 大きな数字は「今日」のタブと全く同じ色（上 --brand2 → 下 --brand）。2026-12-13 本人 */
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox #td-avg,:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox #td-need{background:linear-gradient(180deg,var(--brand2),var(--brand));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--brand)}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox.pace-ok .nv,:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox.pace-ok #td-avg,:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox.pace-ok #td-need{color:#7CE3A0;background:none;-webkit-text-fill-color:#7CE3A0}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nbox.pace-ok{background:#2D5E55;outline:1px solid #7CE3A0}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-card .nowbtn{background:#fff}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-note{color:#E5EAF3}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-done .t{color:#E5EAF3}
+:root:is(:not([data-skin]),[data-skin="unique"]) #td-haisha{background:var(--panel);margin:10px -16px -16px!important;padding:10px 16px 16px!important;border-top:0!important}
+:root:is(:not([data-skin]),[data-skin="unique"]) #hs-btns .hbtn{background:#EEF3FC;border-color:#C9D8F5;color:var(--fg)}
+.withnow{display:flex;gap:4px;align-items:stretch}
+.withnow input{flex:1 1 auto;min-width:0}
+.nowbtn{flex:0 0 36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:1px;line-height:1}
+.nowbtn:active{background:var(--accent);color:var(--on-accent)}
 #mic{flex:0 0 44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);cursor:pointer;padding:0;width:44px;height:44px;align-self:center}
 #mic svg{width:20px;height:20px}
 #mic.on{background:var(--rec);color:#fff}
@@ -303,6 +334,9 @@ table.mtable{font-size:11px}
 .okbig input:checked{background:var(--accent)}
 .okbig input:checked::after{content:"✓";color:var(--on-accent);font-size:20px;line-height:1;font-weight:800}
 .srgo{text-align:right;color:var(--muted);font-weight:700;font-size:17px;padding-left:2px}
+.rp-backrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#rp-backlab{font-size:16px;font-weight:700;color:var(--fg);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rp-backlab:empty{display:none}
 .topback{font:inherit;font-size:15px;font-weight:700;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer}
 .topback:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;padding:8px 0 0;cursor:pointer;text-align:left}
@@ -641,12 +675,17 @@ img.thumb{cursor:zoom-in}
 :root{--ev-open:#cce3fd;--ev-show:#6aabf1;--ev-peak:#e8641e;--ev-x:#fbc3a6;--ev-cell:#eceff3}
 @media (prefers-color-scheme:dark){:root{--ev-open:#1f4777;--ev-show:#338ced;--ev-peak:#ff7a3a;--ev-x:#7a3a1c;--ev-cell:#232b37}}
 .hseg button.ev-tab[hidden]{display:none!important}
-#ev-today .evr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
-#ev-today .evr:first-of-type{border-top:0}
-#ev-today .tm{font-weight:700;color:var(--ev-peak);font-size:17px;font-variant-numeric:tabular-nums}
-#ev-today .nm{font-size:14px;line-height:1.3}#ev-today .nm small{display:block;color:var(--muted);font-size:12px}
+#ev-today .evr,#evpop-body .evr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+#ev-today .evr:first-of-type,#evpop-body .evr:first-of-type{border-top:0}
+#ev-today .tm,#evpop-body .tm{font-weight:700;color:var(--ev-peak);font-size:17px;font-variant-numeric:tabular-nums}
+#ev-today .nm,#evpop-body .nm{font-size:14px;line-height:1.3}#ev-today .nm small,#evpop-body .nm small{display:block;color:var(--muted);font-size:12px}
 .ev-pp{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:0 7px;white-space:nowrap}
 #ev-today .more{display:block;margin:6px 0 0 auto;border:0;background:none;color:var(--accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:6px 0}
+/* 今日の画面を初めて開いた時のイベントのポップアップ（1日1回。2026-12-13 本人） */
+.evpop-bg{position:fixed;inset:0;z-index:30;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.evpop{width:100%;max-width:400px;max-height:85vh;overflow:auto;background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 16px 16px;box-shadow:0 20px 40px -12px rgba(15,23,42,.5)}
+.evpop h2{margin:0 0 6px}
+.evpop-btns{display:flex;gap:10px;margin-top:14px}.evpop-btns .btn{flex:1 1 0;margin:0;padding:13px 6px}
 .ev-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .ev-days button{font:inherit;font-size:12.5px;font-weight:700;line-height:1.15;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);padding:0;cursor:pointer}
 .ev-days button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -782,12 +821,12 @@ img.thumb{cursor:zoom-in}
 :root:is(:not([data-skin]),[data-skin="unique"]) .rrow .r3,:root:is(:not([data-skin]),[data-skin="unique"]) .rrow .r4{background:var(--soft)}
 :root:is(:not([data-skin]),[data-skin="unique"]) .rgline{border:0;border-radius:12px;box-shadow:var(--shadow)}
 :root:is(:not([data-skin]),[data-skin="unique"]) .rk.me{background:var(--warn-bg);box-shadow:inset 3px 0 0 var(--brand)}
-/* 下のナビ：濃いネイビー。選んでいる所はイエロー。真ん中のカメラは青い丸 */
-:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar{background:#0F172A;border-top:0;box-shadow:0 -8px 20px -12px rgba(15,23,42,.55)}
-:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar .tb,:root:is(:not([data-skin]),[data-skin="unique"]) .midlab{color:#A8B3C4}
-:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar .tb[aria-current="true"],:root:is(:not([data-skin]),[data-skin="unique"]) .mid.on .midlab{color:var(--brand2)}
+/* 下のナビ：白（2026-12-13 本人：今まで通り白がいい）。選んでいる所は青。真ん中のカメラは青い丸 */
+:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar{background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 16px -12px rgba(15,23,42,.25)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar .tb,:root:is(:not([data-skin]),[data-skin="unique"]) .midlab{color:var(--muted)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar .tb[aria-current="true"],:root:is(:not([data-skin]),[data-skin="unique"]) .mid.on .midlab{color:var(--accent)}
 :root:is(:not([data-skin]),[data-skin="unique"]) .cam{background:linear-gradient(180deg,#3278F6,#1D63ED);color:#fff;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(29,99,237,.75)}
-:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar button:focus-visible{outline-color:var(--brand2)}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tabbar button:focus-visible{outline-color:var(--accent)}
 :root:is(:not([data-skin]),[data-skin="unique"]) .toast{background:#0F172A;color:#fff}
 :root:is(:not([data-skin]),[data-skin="unique"]) .demo{background:var(--brand);color:var(--ink)}
 .lb-u{display:none}
@@ -806,9 +845,9 @@ img.thumb{cursor:zoom-in}
 :root[data-skin="unique"] .aseg button[data-an="compare"]::before{content:"📈 "}
 :root[data-skin="unique"] #ev-today h2::before{content:"💡 "}
 :root[data-skin="unique"] #ev-today .more::before{content:"🔍 "}
-:root[data-skin="unique"] #ev-today .ev-pp::before{content:"🎵 "}
-:root[data-skin="unique"] #ev-today .ev-pp[data-big]{background:#FEE2E2;border-color:#FCA5A5;color:#B91C1C}
-:root[data-skin="unique"] #ev-today .ev-pp[data-big]::before{content:"🔥 大混雑 "}
+:root[data-skin="unique"] #ev-today .ev-pp::before,:root[data-skin="unique"] #evpop-body .ev-pp::before{content:"🎵 "}
+:root[data-skin="unique"] #ev-today .ev-pp[data-big],:root[data-skin="unique"] #evpop-body .ev-pp[data-big]{background:#FEE2E2;border-color:#FCA5A5;color:#B91C1C}
+:root[data-skin="unique"] #ev-today .ev-pp[data-big]::before,:root[data-skin="unique"] #evpop-body .ev-pp[data-big]::before{content:"🔥 大混雑 "}
 :root[data-skin="unique"] #hm-goal-l::before,:root[data-skin="unique"] #mo-h::before{content:"📊 "}
 :root[data-skin="unique"] #td-card>h2::before{content:"🚕 "}
 :root[data-skin="unique"] #td-need-card .g2>div:first-child>.t::before{content:"⏱ "}
@@ -816,7 +855,6 @@ img.thumb{cursor:zoom-in}
 :root[data-skin="unique"] label[for="td-dep"]::after{content:" ⏰"}
 :root[data-skin="unique"] label[for="td-ret"]::after{content:" 🏁"}
 :root[data-skin="unique"] label[for="td-sales"]::after{content:" 💰"}
-:root[data-skin="unique"] #td-goalfold>span:first-child::before{content:"✏️ "}
 :root[data-skin="unique"] #td-haisha>p:first-child::before{content:"📲 "}
 :root[data-skin="unique"] #mo-card+.card>h4::before{content:"💰 "}
 :root[data-skin="unique"] #wk-card>h4::before{content:"🗓 "}
@@ -1124,13 +1162,14 @@ body.rd-on .tabbar{z-index:9}
     </div>
   </section>
 
+  <div class="evpop-bg" id="evpop" hidden role="dialog" aria-modal="true" aria-label="今日のイベント"><div class="evpop"><div id="evpop-body"></div><div class="evpop-btns"><button type="button" class="btn sub" id="evpop-close">閉じる</button><button type="button" class="btn" id="evpop-all">7日間の一覧で見る</button></div></div></div>
   <!-- ホーム：今日 -->
   <section id="v-today" class="stack" hidden>
     <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="true">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button><button type="button" role="tab" data-home="event" aria-selected="false" class="ev-tab" hidden>イベント</button></div>
     <button type="button" class="hw-band mini" id="hw-home" hidden></button>
     <div class="todo" id="td-todo"><div><b id="td-todo-t">今日の日報は、まだです</b><span class="t" id="td-todo-s">帰ったら、写真を1枚送るだけ</span></div><button type="button" class="btn" id="td-todo-btn">送る</button></div>
-    <div class="card" id="ev-today" hidden></div>
-    <div class="card" id="hm-goal">
+    <!-- 今月の目標の枠は今日の画面では出さない（今月のタブに残る。今日の売上を1画面に収めるため。2026-12-13 本人） -->
+    <div class="card" id="hm-goal" style="display:none">
       <div id="hm-goal-box" hidden>
         <div class="row"><div><div class="t" id="hm-goal-l"></div><div class="big num" id="hm-goal-v"></div></div><div class="rt"><div class="t">今日までの分</div><b class="num rate" id="hm-goal-r">—</b></div></div>
         <div class="track" aria-hidden="true" style="margin-top:8px"><div class="fill" id="hm-fill"></div></div>
@@ -1141,22 +1180,22 @@ body.rd-on .tabbar{z-index:9}
     <div class="card" id="td-card">
       <h2>今日のリアルタイム売上</h2>
       <div id="td-open">
+        <!-- 今日の目標は見出しのすぐ下にいつも出す。薄い数字＝自動の目標。変える時だけタップして入れる（2026-12-13 本人） -->
+        <div id="td-goalbox">
+          <label class="f" for="td-goal" style="margin-top:0">今日の目標</label><input type="text" id="td-goal" inputmode="numeric" autocomplete="off" placeholder="">
+        </div>
         <div class="nbox" id="td-need-card">
           <div class="g2"><div><div class="t">今の1時間あたり</div><div class="nv num"><span id="td-avg">—</span><small>税抜</small></div></div>
           <div><div class="t">必要な1時間あたり</div><div class="nv num"><span id="td-need">—</span><small id="td-need-tax" hidden>税込</small></div></div></div>
           <div class="t" id="td-need-sub" style="margin-top:4px"></div>
         </div>
         <div class="g2" style="margin-top:12px">
-          <div><label class="f" for="td-dep" style="margin-top:0">出庫時間</label><input type="time" id="td-dep"></div>
-          <div><label class="f" for="td-ret" style="margin-top:0">帰庫時間</label><input type="time" id="td-ret"></div>
+          <div><label class="f" for="td-dep" style="margin-top:0">出庫時間</label><div class="withnow"><input type="time" id="td-dep"><button type="button" class="nowbtn" data-now="dep" aria-label="出庫時間に今の時刻を入れる">出庫</button></div></div>
+          <div><label class="f" for="td-ret" style="margin-top:0">帰庫時間</label><div class="withnow"><input type="time" id="td-ret"><button type="button" class="nowbtn" data-now="ret" aria-label="帰庫時間に今の時刻を入れる">帰庫</button></div></div>
         </div>
         <label class="f" for="td-sales">今の売上（税抜・円）</label>
         <div class="withmic"><input type="text" id="td-sales" inputmode="numeric" autocomplete="off" placeholder="例 25,000"><button type="button" id="mic" aria-label="声で売上を入れる" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
         <p class="msg" id="td-note" role="status"></p>
-        <button type="button" class="fold" id="td-goalfold" aria-expanded="false"><span>今日だけ目標を変える</span><span id="td-goalfold-ic">▼</span></button>
-        <div id="td-goalbox" hidden>
-          <label class="f" for="td-goal" style="margin-top:8px">本日の売上目標（今日だけ変える時）</label><input type="text" id="td-goal" inputmode="numeric" autocomplete="off" placeholder="例 50,000"><p class="t" style="margin:4px 0 0">薄い数字は、自動で出した今日の目標です。今日だけ変える時に入れてください。</p>
-        </div>
         <div id="td-haisha" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
           <p class="t" style="margin:0 0 8px;font-weight:700;color:var(--fg)">アプリで配車を受け乗車したら押す</p>
           <div class="grid2" id="hs-btns"><button type="button" class="btn sub hbtn" data-app="go">GO</button><button type="button" class="btn sub hbtn" data-app="uber">Uber</button><button type="button" class="btn sub hbtn" data-app="didi">DiDi</button><button type="button" class="btn sub hbtn" data-app="other">その他アプリ</button></div>
@@ -1173,6 +1212,8 @@ body.rd-on .tabbar{z-index:9}
         <button type="button" class="fold" id="td-reopen" aria-expanded="false"><span>出庫時間・今の売上を入れ直す</span><span>▼</span></button>
       </div>
     </div>
+    <!-- イベントの枠は配車ボタンの下（今日のリアルタイム売上が1画面に収まるように。2026-12-13 本人） -->
+    <div class="card" id="ev-today" hidden></div>
   </section>
 
   <!-- ホーム：イベント（大阪。2026-12-09 本人） -->
@@ -1444,7 +1485,7 @@ body.rd-on .tabbar{z-index:9}
 
   <!-- 日報を送る -->
   <section id="v-report" class="stack" hidden>
-    <div><button type="button" class="topback" id="rp-back" hidden>‹ 記録</button></div>
+    <div class="rp-backrow"><button type="button" class="topback" id="rp-back" hidden>‹ 記録</button><b id="rp-backlab"></b></div>
 
     <div id="rp-pick" class="stack">
       <div class="card" id="rp-main">
@@ -2323,6 +2364,7 @@ var Calc=(function(){
     $('an-seg-r').hidden=view!=='compare';
     [].forEach.call(document.querySelectorAll('.aseg button'),function(b){b.setAttribute('aria-selected',String(b.dataset.an===view))});
     if(view==='my'&&prev!=='my')S.myDetail=false;
+    if(view==='today')setTimeout(evPopup,0); // その日初めて今日の画面を開いた時のイベントのポップアップ
     $('my-main').hidden=S.myDetail;$('my-detail').hidden=!S.myDetail;
     updateChrome();
     window.scrollTo(0,0);
@@ -2342,22 +2384,23 @@ var Calc=(function(){
     $('hd-demo').hidden=!DEMO;
     if(S.me){
       var t=curTerm(),v=S.view;
-      if(v==='records')title='記録';
-      else if(v==='rank'){title='順位';subt=t.label}
-      else if(v==='compare'){title='比較分析';subt=t.label}
-      else if(v==='tband')title='比較分析';
+      if(v==='records')title=''; // 記録の画面では左上の小さい「記録」を出さない（2026-12-13 本人）
+      // 順位・比較分析では左上の小さい見出し（「順位 12月度」「比較分析」）を出さない（2026-12-13 本人）
+      else if(v==='rank'||v==='compare'||v==='tband')title='';
       else if(v==='my'||v==='fb')title='マイページ';
       else if(v==='meisai'){title='全乗車明細';subt=RP.mxDate?dlabel(RP.mxDate):''}
       else if(v==='setup'){title=S.firstTime?'はじめの設定':{self:'自分のこと',calc:'売上の計算',pay:'決済の手数料・手当',apps:'アプリ別の売上',skin:'見た目を変える'}[S.setMode.panel];subt=S.firstTime?'あとで直せます':'設定'}
       else if(v==='report'){
         var st=RP.stage;
-        if(st==='photo')title=RP.mode==='apps'&&RP.date?dlabel(RP.date)+'の日報':'数字を確かめる';
+        // 記録から開いた1日の日報は、日付を左上でなく「‹ 記録」の行の右端に出す（2026-12-13 本人）
+        if(st==='photo')title=RP.mode==='apps'&&RP.date?'':'数字を確かめる';
         else if(st==='check')title=RP.edit?'日報の数字を直す':'手で入れる';
         else if(st==='look')title='写真を確かめる';
         else title='日報を送る';
       }
     }
     h.textContent=title||'タクシー日報';sub.textContent=subt;$('hd-row').hidden=!title;
+    var bl=$('rp-backlab');if(bl)bl.textContent=S.me&&S.view==='report'&&RP.stage==='photo'&&RP.mode==='apps'&&RP.date?dlabel(RP.date)+'の日報':'';
   }
 
   // ===== 今日 =====
@@ -2400,8 +2443,8 @@ var Calc=(function(){
     ['dep','ret'].forEach(function(k){var el=$('td-'+k);if(document.activeElement!==el)el.value=st[k]||''});
     var sEl=$('td-sales');if(document.activeElement!==sEl)sEl.value=st.sales?(Calc.parseAmount(st.sales)!==null?Calc.parseAmount(st.sales).toLocaleString('ja-JP'):st.sales):'';
     var gEl=$('td-goal');if(document.activeElement!==gEl)gEl.value=st.goal?(Calc.parseAmount(st.goal)!==null?Calc.parseAmount(st.goal).toLocaleString('ja-JP'):st.goal):'';
-    gEl.placeholder=auto!=null?auto.toLocaleString('ja-JP'):'例 50,000';
-    $('td-goalbox').hidden=!(S.tdGoalOpen||st.goal);$('td-goalfold-ic').textContent=$('td-goalbox').hidden?'▼':'▲';$('td-goalfold').setAttribute('aria-expanded',String(!$('td-goalbox').hidden));
+    // 薄い字は、今月の目標から出した今日の目標（出勤日数で管理＝残りの出勤予定日数で割る／時間で管理＝残りの乗務時間÷1日の時間で割る）。例の数字は出さない（2026-12-13 本人）
+    gEl.placeholder=auto!=null?auto.toLocaleString('ja-JP'):'今月の目標を入れると出ます';
     $('td-avg').textContent=sales!==null&&m&&m.elapsed>0?yen(sales/(m.elapsed/60)):'—'; // 出庫前も「—」に戻す（2026-11-20 本人）
     var need=$('td-need'),sub=$('td-need-sub'),note=$('td-note');
     need.textContent='—';sub.textContent='';$('td-need-tax').hidden=true;
@@ -2433,7 +2476,6 @@ var Calc=(function(){
   }
   function setupToday(){
     setupHaisha();setupPay();
-    $('td-goalfold').addEventListener('click',function(){S.tdGoalOpen=!S.tdGoalOpen;renderToday();if(S.tdGoalOpen&&!$('td-goalbox').hidden)$('td-goal').focus()});
     $('td-reopen').addEventListener('click',function(){S.tdOpen=true;renderToday()});
     $('td-todo-btn').addEventListener('click',function(){var r=todayReport();if(r)openDay(r,'');else openReport()});
     $('hm-setgoal').addEventListener('click',function(){S.moGoalOpen=true;goTab('month')});
@@ -2443,6 +2485,11 @@ var Calc=(function(){
       el.addEventListener('input',function(){S.today[k]=el.value;S.micMsg='';renderToday()});
       el.addEventListener('change',function(){S.today[k]=el.value;S.micMsg='';renderAll();saveToday()});
     });
+    // 「今」ボタン：日本時間の今の時刻（時:分）を入れて保存する
+    [].forEach.call(document.querySelectorAll('.nowbtn'),function(b){b.addEventListener('click',function(){
+      var k=b.dataset.now,mn=Calc.jstNow(Date.now()).min,v=String(Math.floor(mn/60)).padStart(2,'0')+':'+String(mn%60).padStart(2,'0');
+      $('td-'+k).value=v;S.today[k]=v;S.micMsg='';renderAll();saveToday();
+    })});
     var ge=$('td-goal');
     ge.addEventListener('input',function(){S.today.goal=ge.value;S.micMsg='';renderToday()});
     ge.addEventListener('change',function(){var n=Calc.parseAmount(ge.value);if(n!==null&&n>0){ge.value=n.toLocaleString('ja-JP');S.today.goal=ge.value}else{ge.value='';S.today.goal=''}renderToday();saveToday()});
@@ -5133,9 +5180,26 @@ var Calc=(function(){
   function setupEvents(){
     $('ev-body').addEventListener('click',function(e){var b=e.target.closest('button[data-evd]');if(!b)return;EV.day=b.dataset.evd;renderEvents()});
     $('ev-today').addEventListener('click',function(e){if(!e.target.closest('.more'))return;$('hw-sheet').hidden=true;goTab('event');window.scrollTo(0,0)});
+    $('evpop-close').addEventListener('click',function(){$('evpop').hidden=true;window.scrollTo(0,0)});
+    $('evpop-all').addEventListener('click',function(){$('evpop').hidden=true;$('hw-sheet').hidden=true;goTab('event');window.scrollTo(0,0)});
     $('hw-home').addEventListener('click',function(){goTab('event');var sh=$('hw-sheet');sh.hidden=false;$('hw-band').setAttribute('aria-expanded','true');window.scrollTo(0,0)});
     $('hw-band').addEventListener('click',function(){var sh=$('hw-sheet'),op=sh.hidden;sh.hidden=!op;this.setAttribute('aria-expanded',String(op))});
     loadEvents();
+  }
+  // 今日の画面を開いた時、その日初めてならイベントをポップアップで出す（閉じる／7日間の一覧で見る）
+  function evPopup(){
+    if(S.view!=='today'||!$('evpop').hidden||!evOn())return;
+    var td=evToday(),list=[];
+    if(td)td.ev.forEach(function(ev){(ev.b||[]).forEach(function(b){var e=evMin(b[2]);if(e!=null)list.push({e:e,ev:ev})})});
+    if(!list.length)return;
+    list.sort(function(a,b){return a.e-b.e});
+    var k='nippo_evpop',d=todayIso();
+    try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){if(EV.popped===d)return}
+    EV.popped=d;
+    var h='<h2>今日の終演ピーク（大阪）</h2>';
+    list.slice(0,5).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small>'+(x.ev.w?'<small class="ev-rain">☂ '+evEsc(x.ev.w)+'</small>':'')+'</span><span class="ev-pp"'+(/万/.test(x.ev.ps||x.ev.p||'')?' data-big="1"':'')+'>'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
+    if(list.length>5)h+='<p class="t" style="margin:6px 0 0">ほか'+(list.length-5)+'件</p>';
+    $('evpop-body').innerHTML=h;$('evpop').hidden=false;
   }
   function renderEvents(){
     var on=evOn();
@@ -5150,6 +5214,7 @@ var Calc=(function(){
       list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small>'+(x.ev.w?'<small class="ev-rain">☂ '+evEsc(x.ev.w)+'</small>':'')+'</span><span class="ev-pp"'+(/万/.test(x.ev.ps||x.ev.p||'')?' data-big="1"':'')+'>'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
       h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'<span class="lb-n">7日間の一覧で見る</span><span class="lb-u">7日間の稼ぎ時一覧を見る</span> ›</button>';
       card.innerHTML=h;card.hidden=false;
+      evPopup();
     }
     hwHome();
     if(S.view!=='event')return;
@@ -5193,6 +5258,7 @@ var Calc=(function(){
   function hwNexcoUrl(){var f=todayIso(),t=Calc.addDays(f,7);return 'https://www2.w-nexco.co.jp/traffic_info/construction/traffic.php?order=2&fdate='+f.replace(/-/g,'')+'&tdate='+t.replace(/-/g,'')+'&ak=1&kisei%5B%5D=901&kisei%5B%5D=997&dirc%5B%5D=1&dirc%5B%5D=2&kansai-all=1'+HW_NEXCO_ROADS.map(function(r){return '&road%5B%5D='+r}).join('')}
   // ホーム（今日）の一番上の細い帯。毎日出庫前に目に入るように（2026-12-09 本人）。押すとイベントタブの各社一覧へ
   function hwHome(){
+    $('hw-home').hidden=true;return; // 高速道路の通行止めの情報は一旦外す（詳しくは各社のページを見に行くのが手間なため。2026-12-13 本人）
     var b=$('hw-home'),h=S.hwy||{},live=!!(S.hwy&&!h.off);
     if(!live){b.hidden=true;return}
     var any=!!((h.hanshin&&h.hanshin.n)||(h.nexco&&h.nexco.has));
@@ -5201,6 +5267,7 @@ var Calc=(function(){
     b.hidden=false;
   }
   function hwRender(){
+    $('hw-band').hidden=true;$('hw-sheet').hidden=true;return; // 高速道路の情報は一旦外す（2026-12-13 本人）
     var band=$('hw-band'),sheet=$('hw-sheet'),h=S.hwy||{},live=!!(S.hwy&&!h.off);
     var hn=live&&h.hanshin?h.hanshin:null,nx=live&&h.nexco?h.nexco:null;
     var any=!!((hn&&hn.n)||(nx&&nx.has)),known=!!(hn||nx);
