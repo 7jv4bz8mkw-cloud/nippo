@@ -575,6 +575,16 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .lres small{display:block;color:var(--muted);font-size:12px}
 .zoomv .znote{color:#fff;font-size:13px;margin:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;text-align:center;font-weight:700}
 img.thumb{cursor:zoom-in}
+/* 成績の画像（SNSに上げる）：下から出る全画面 */
+.scs{position:fixed;inset:0;z-index:18;background:var(--bg);color:var(--fg);overflow-y:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));animation:scup .22s ease-out}
+.scs[hidden]{display:none}
+@keyframes scup{from{transform:translateY(48px);opacity:0}to{transform:none;opacity:1}}
+.scs-in{max-width:480px;margin:0 auto;display:grid;gap:12px}
+.scs-in h3{margin:0;font-size:18px}
+.scs-pv{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--line);display:grid;place-items:center}
+.scs-pv img{display:block;width:100%;height:100%}
+.scs-btns{display:flex;gap:8px}.scs-btns .btn{flex:1}
+@media (prefers-reduced-motion:reduce){.scs{animation:none}}
 .busy{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
 .busy>div{background:var(--panel);color:var(--fg);border-radius:14px;padding:22px 28px;text-align:center;min-width:190px}
 .busy i{display:block;width:36px;height:36px;margin:0 auto 12px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:busysp 1s linear infinite}
@@ -1366,6 +1376,7 @@ body.rd-on .tabbar{z-index:9}
 
     <!-- 順位 -->
     <div id="pn-rank" class="stack">
+      <button type="button" class="btn sub wide" id="sc-open" style="margin-top:0" disabled>成績を画像にする</button>
       <div class="mnav" id="rk-day"><button type="button" id="rk-prev">‹ 前の日</button><span class="num" id="rk-date"></span><button type="button" id="rk-next">次の日 ›</button></div>
       <div class="mnav" id="rk-mo" hidden><button type="button" disabled>‹ 前の月度</button><span class="num" id="rk-mdate"></span><button type="button" disabled>次の月度 ›</button></div>
       <div class="t center" id="rk-state" hidden></div>
@@ -1691,6 +1702,19 @@ body.rd-on .tabbar{z-index:9}
   <button type="button" class="tb" id="b-rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>順位</button>
   <button type="button" class="tb" id="b-ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/><path d="M15 5h5v5"/></svg>比較分析</button>
 </nav>
+<div class="scs" id="sc" hidden role="dialog" aria-modal="true" aria-labelledby="sc-h">
+  <div class="scs-in">
+    <h3 id="sc-h">成績を画像にする</h3>
+    <p class="t" id="sc-sub" style="margin:0"></p>
+    <div class="scs-pv"><img id="sc-img" width="1080" height="1080" alt="" hidden><div class="t" id="sc-wait">画像を作っています…</div></div>
+    <label class="chk" id="sc-nickrow" hidden><input type="checkbox" id="sc-nick"><span>ニックネームを載せる<small id="sc-nick-s"></small></span></label>
+    <p class="t" style="margin:0">載るのは、あなたの数字と順位だけです。ほかの人の名前や数字は載りません。</p>
+    <p class="t" id="sc-msg" role="status" hidden style="margin:0"></p>
+    <p id="sc-fb" hidden style="margin:0;font-weight:700"></p>
+    <a id="sc-dl" hidden class="btn sub" style="text-align:center;text-decoration:none">画像を保存する</a>
+    <div class="scs-btns"><button type="button" class="btn" id="sc-share" hidden>共有する</button><button type="button" class="btn sub" id="sc-close">閉じる</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -2304,7 +2328,73 @@ var Calc=(function(){
     (rows||[]).forEach(function(x){if(!isRide(x))return;var k=t[x.app]?x.app:'none';t[k].n++;t[k].yen+=Number(x.fare)||0});
     return t;
   }
-  return {AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,DAY:DAY};
+  // ===== 成績の画像（SNSに上げる。2026-12-13 本人）：画像に載せる数字と文字を組み立てる。描くのは画面側。ほかの人の名前・数字は入れない =====
+  // ロングの地名を、SNSに出せる細かさまで縮める。市区町村か、駅・空港までにして、丁目・番地・建物名・店や家の名前は出さない。自信が無い時は null（呼んだ側は区間を載せず金額だけにする）
+  function shortPlace(s){
+    s=String(s==null?'':s).replace(/[\s　]+/g,'');
+    if(!s)return null;
+    // 建物・店・病院・家などの名前が入っているものは、どこまで縮めても個人や店が分かりかねないので載せない
+    if(/(ビル|タワー|マンション|ハイツ|コーポ|荘|アパート|ホテル|旅館|病院|医院|クリニック|医療|学校|学園|大学|高校|会社|株式|㈱|\(株\)|（株）|様|宅|邸|店|館|ハウス|レジデンス|パレス|団地|寮|ヒルズ|プラザ|モール|ドーム|スタジアム|スタジオ|庁|署|工場|事務所|ホール|会館|センター|シティ|ガーデン|ハイム|メゾン|サンシャイン|教会|学院|幼稚園|保育|ゴルフ|カラオケ|パチンコ|ラウンジ|スナック|クラブ|バー)/.test(s))return null;
+    var m,out=null,bad=function(x){return /[0-9０-９]|丁目|番地|[一二三四五六七八九十]番/.test(x)||x.length>12};
+    // 駅・空港：その名前まで（「梅田駅3番出口」→「梅田駅」）
+    m=/^(.{1,10}?(?:駅|空港))/.exec(s);
+    if(m){out=m[1];return bad(out)?null:out}
+    // 市区町村：都道府県があれば付け、市（と区）か、郡の町村か、区か、町村で止める（「大阪市北区梅田3-1」→「大阪市北区」）
+    var pm=/^(北海道|東京都|京都府|大阪府|.{2,3}県)/.exec(s),pre=pm?pm[1]:'',rest=pm?s.slice(pre.length):s;
+    if(rest){
+      if((m=/^(.{1,6}?市(?!場))(.{1,4}?区)?/.exec(rest)))out=m[1]+(m[2]||'');
+      else if((m=/^(.{1,5}?郡.{1,5}?[町村])/.exec(rest)))out=m[1];
+      else if((m=/^(.{1,5}?区)/.exec(rest)))out=m[1];
+      else if((m=/^(.{1,5}?[町村])(?![0-9０-９一二三四五六七八九十])/.exec(rest))&&rest.indexOf('丁目')<0)out=m[1];
+      if(out){out=pre+out;if(!bad(out))return out;out=null}
+    }
+    // 町名だけ（「難波三丁目」→「難波」）：丁目・番地を外して、かなと漢字だけで短い時だけ
+    var t=s.replace(/[0-9０-９〇一二三四五六七八九十百]+(?:丁目|丁|番地|番|号).*$/,'').replace(/[-－ー‐][0-9０-９]+.*$/,'');
+    if(/^[一-鿿぀-ゟァ-ヺ々]{2,6}$/.test(t)&&!/[0-9０-９]/.test(t))return t;
+    return null;
+  }
+  // ランキングの結果（api の ranking）から、自分の順位と人数。順位に並ばない時（参加していない・参考で出ている・その日に入っていない）は null
+  function rankPlace(data,canMine){
+    if(!data||!canMine||data.ref)return null;
+    var rows=data.rows||[],i;
+    for(i=0;i<rows.length;i++)if(rows[i].me)return {rank:rows[i].rank,of:rows.length};
+    return null;
+  }
+  // o：{mode:'daily'|'month', dateText:'12/13（土）' か '26年11月度', place:'大阪府・昼勤', nick:'', showNick:false,
+  //     day:{sales,rides,minutes,longFare,longFrom,longTo}（日別）／ month:{sum:monthSum の結果, bestLong:月のロング最高の金額か null}（月間）,
+  //     ranks:{sales:{rank,of}|null, hour:…, rides:…}}
+  function shareModel(o){
+    var n=function(v){return Math.round(v).toLocaleString('ja-JP')},yen=function(v){return n(v)+'円'};
+    var rk=o.ranks||{},daily=o.mode==='daily',st=[],chips=[],lg,sales,m;
+    if(daily){
+      var d=o.day||{};sales=d.sales;
+      st.push({l:'営業回数',v:d.rides!=null?n(d.rides)+'回':'—'});
+      st.push({l:'時間平均単価',v:d.minutes>0?yen(d.sales/(d.minutes/60)):'—'});
+      st.push({l:'乗務時間',v:d.minutes>0?Math.floor(Math.round(d.minutes)/60)+':'+pad2(Math.round(d.minutes)%60):'—'});
+      st.push({l:'客単価',v:d.rides>0?yen(d.sales/d.rides):'—'});
+      var from=d.longFare>0?shortPlace(d.longFrom):null,to=d.longFare>0?shortPlace(d.longTo):null;
+      lg={label:'本日のロング',amount:d.longFare>0?yen(d.longFare):'—',route:from&&to?from+' → '+to:''};
+      if(rk.hour)chips.push('時間平均単価 '+rk.hour.rank+'位');
+      if(rk.rides)chips.push('営業回数 '+rk.rides.rank+'位');
+    }else{
+      m=(o.month&&o.month.sum)||{};sales=m.sales;
+      st.push({l:'出勤日数',v:m.count?n(m.count)+'日':'—'});
+      st.push({l:'営業回数',v:m.rides>0?n(m.rides)+'回':'—'});
+      st.push({l:'時間平均単価',v:m.hour?yen(m.hour):'—'});
+      st.push({l:'客単価',v:m.avg?yen(m.avg):'—'});
+      lg={label:'月のロング最高',amount:o.month&&o.month.bestLong>0?yen(o.month.bestLong):'—',route:''};
+      if(rk.hour)chips.push('時間平均単価 '+rk.hour.rank+'位');
+    }
+    var r=rk.sales||null;
+    return {
+      title:o.dateText+'の成績',place:o.place||'',nick:o.showNick&&o.nick?String(o.nick):'',
+      ranked:!!r,rank:r?r.rank:null,of:r?r.of:null,
+      rankLabel:daily?'売上ランキング':'月間 売上ランキング',
+      salesLabel:daily?'売上（税抜）':'売上合計（税抜）',salesText:sales==null?'—':n(sales),salesUnit:sales==null?'':'円',
+      long:lg,stats:st,chips:chips
+    };
+  }
+  return {shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -3316,6 +3406,7 @@ var Calc=(function(){
     var rk=S.rank,daily=rk.mode==='daily';
     renderRange();
     [].forEach.call(document.querySelectorAll('#rk-metrics [data-metric]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.metric===rk.metric));b.hidden=!!b.dataset.daily&&!daily});
+    $('sc-open').disabled=!!rk.loading||!rk.data;
     $('rk-day').hidden=!daily;$('rk-mo').hidden=daily;if(!daily)$('rk-state').hidden=true;
     var head=$('rk-head'),list=$('rk-list'),note=$('rk-note');
     note.textContent=daily&&rk.metric==='long'?'運賃は日報の1回ごとの「合計金額」です。1人1回まで（その人の一番高い1回）。日報を送った人が10人より少ない日は、その人数まで並びます。':'';
@@ -3457,6 +3548,230 @@ var Calc=(function(){
     [].forEach.call(document.querySelectorAll('#rk-metrics [data-metric]'),function(b){b.addEventListener('click',function(){S.rank.metric=b.dataset.metric;loadRank()})});
     $('rk-prev').addEventListener('click',function(){if(S.rank.data&&S.rank.data.date){S.rank.date=Calc.addDays(S.rank.data.date,-1);loadRank()}});
     $('rk-next').addEventListener('click',function(){if(S.rank.data&&S.rank.data.date){S.rank.date=Calc.addDays(S.rank.data.date,1);loadRank()}});
+    $('sc-open').addEventListener('click',scOpen);$('sc-close').addEventListener('click',scClose);$('sc-share').addEventListener('click',scShare);
+    $('sc-nick').addEventListener('change',function(){scNickSave(this.checked);if(!SC.input)return;SC.seq++;$('sc-wait').hidden=false;$('sc-wait').textContent='画像を作っています…';$('sc-img').hidden=true;$('sc-share').hidden=true;$('sc-fb').hidden=true;$('sc-dl').hidden=true;scMake(SC.seq)});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('sc').hidden)scClose()});
+  }
+
+  // ===== 成績の画像（SNSに上げる。2026-12-13 本人）=====
+  // 順位の画面で選んでいる日（日別）か月度（月間）の、自分の数字と順位だけを、1080×1080 の画像（PNG）にする。ほかの人の名前・数字は載せない
+  // 数字と文字の組み立ては Calc.shareModel。ここは、順位を取り直して集め、Canvas に描いて、見せて、共有する
+  var SC={blob:null,url:'',seq:0,fname:'',input:null,rankIds:null};
+  var SC_NICK='nippo_sc_nick'+(DEMO?'_demo':'');
+  function scNickLoad(){try{return localStorage.getItem(SC_NICK)==='1'}catch(e){return false}}
+  function scNickSave(v){try{if(v)localStorage.setItem(SC_NICK,'1');else localStorage.removeItem(SC_NICK)}catch(e){}}
+  function scMsg(t,err){var el=$('sc-msg');el.textContent=t||'';el.hidden=!t;el.style.color=err?'var(--bad)':''}
+  function scReleaseUrl(){if(SC.url){try{URL.revokeObjectURL(SC.url)}catch(e){}SC.url=''}SC.blob=null}
+  // いま順位の画面で見ている日・月度から、画像に載せる元の数字を集める（順位は api('ranking') を数字ごとに呼ぶ。画面と同じ出どころ）
+  function scOpen(){
+    var rk=S.rank,d=rk.data;
+    if(!S.me||rk.loading||!d){showToast('順位が出てから押してください');return}
+    var daily=rk.mode==='daily',canMine=!!(S.me.rankJoin&&S.me.reportType!=='手書き日報');
+    var input={mode:rk.mode,nick:S.me.nick||'',showNick:false},ids=daily?['sales','hour','rides']:['sales','hour'],fname;
+    var pl=d.area||d.pref||'全国';
+    input.place=pl+'・'+(d.shift==='個人'?'個人タクシー':d.shift);
+    if(daily){
+      var r=S.reports.find(function(x){return x.date===d.date&&x.sales!=null});
+      if(!r){showToast(dlabel(d.date)+' は、あなたの日報がありません');return}
+      input.dateText=dlabel(d.date);input.day={sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo};
+      fname='taxilab_'+d.date+'.png';
+    }else{
+      var ct=Calc.termOf(d.to,RANK_CLOSE_DAY),days=S.reports.filter(function(x){return x.date>=ct.start&&x.date<=ct.end&&x.sales!=null});
+      if(!days.length){showToast(ct.label+'は、あなたの日報がありません');return}
+      var best=0;days.forEach(function(x){if(x.longFare>best)best=x.longFare});
+      input.dateText=String(ct.y).slice(2)+'年'+ct.label;input.month={sum:Calc.monthSum(days),bestLong:best||null};
+      fname='taxilab_'+ct.id+'.png';
+    }
+    SC.input=input;SC.fname=fname;SC.seq++;var seq=SC.seq;
+    scReleaseUrl();
+    $('sc-img').hidden=true;$('sc-img').removeAttribute('src');$('sc-wait').hidden=false;$('sc-wait').textContent='画像を作っています…';scMsg('');
+    $('sc-sub').textContent=input.dateText+'の成績（'+input.place+'）';
+    $('sc-nickrow').hidden=!input.nick;$('sc-nick').checked=!!input.nick&&scNickLoad();$('sc-nick-s').textContent=input.nick?'「'+input.nick+'」が画像に入ります':'';
+    $('sc-share').hidden=true;$('sc-fb').hidden=true;$('sc-dl').hidden=true;
+    $('sc').hidden=false;$('sc-close').focus();
+    // 順位：数字ごとに取り直す（日別は、いま見ている日付のまま）
+    var want=function(m){return {mode:rk.mode,pref:rk.pref,shift:rk.shift,metric:m,date:daily?d.date:(rk.date||''),area:!!(rk.area&&S.me.area&&rk.pref===S.me.pref)}};
+    Promise.all(ids.map(function(m){return canMine?api('ranking',want(m)).then(function(j){return Calc.rankPlace(j.ranking,true)},function(){return null}):Promise.resolve(null)})).then(function(rs){
+      if(seq!==SC.seq)return;
+      input.ranks={};ids.forEach(function(m,i){input.ranks[m]=rs[i]});
+      scMake(seq);
+    });
+  }
+  function scMake(seq){
+    var input=SC.input;input.showNick=$('sc-nick').checked&&!!input.nick;
+    var model=Calc.shareModel(input);
+    scFonts(model).then(function(){
+      if(seq!==SC.seq)return;
+      var cv=document.createElement('canvas');
+      try{scDraw(cv,model)}catch(e){$('sc-wait').textContent='画像を作れませんでした。もう一度お試しください。';return}
+      cv.toBlob(function(b){
+        if(seq!==SC.seq)return;
+        if(!b){$('sc-wait').textContent='画像を作れませんでした。もう一度お試しください。';return}
+        scReleaseUrl();SC.blob=b;SC.url=URL.createObjectURL(b);
+        var im=$('sc-img');im.src=SC.url;im.alt=model.title+'（'+model.place+'）の成績の画像';im.hidden=false;$('sc-wait').hidden=true;
+        // 共有：使える電話はそれ。使えない時は、画像を長押しで保存（パソコンはダウンロード）
+        var can=false;try{can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([b],SC.fname,{type:'image/png'})]}))}catch(e){}
+        $('sc-share').hidden=!can;$('sc-fb').hidden=can;
+        var touch=false;try{touch=matchMedia('(pointer:coarse)').matches}catch(e){}
+        $('sc-fb').textContent=touch?'画像を長押しすると保存できます。':'画像を右クリックするか、下のリンクから保存できます。';
+        $('sc-dl').hidden=can||touch;$('sc-dl').href=SC.url;$('sc-dl').setAttribute('download',SC.fname);
+      },'image/png');
+    });
+  }
+  function scShare(){
+    if(!SC.blob)return;
+    var f=new File([SC.blob],SC.fname,{type:'image/png'});
+    navigator.share({files:[f]}).then(function(){},function(e){if(e&&e.name==='AbortError')return;scMsg('共有できませんでした。画像を長押しして保存してください。',true)});
+  }
+  function scClose(){SC.seq++;$('sc').hidden=true;scReleaseUrl();$('sc-img').removeAttribute('src')}
+  // 文字（Google Fonts）を、描く前に読み込む。読めなかった時は、電話にある字で描く
+  function scFonts(model){
+    if(!scFonts.p){
+      scFonts.p=new Promise(function(res){
+        var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800;900&family=Orbitron:wght@700;900&display=swap';
+        l.onload=function(){res()};l.onerror=function(){res()};document.head.appendChild(l);setTimeout(res,5000);
+      });
+    }
+    var txt=[model.title,model.place,model.nick,model.rankLabel,model.salesLabel,model.salesText,model.salesUnit,'位/人TAXI LABで記録→—0123456789,'].concat(model.long.label,model.long.amount,model.long.route,model.chips,model.stats.map(function(s){return s.l+s.v})).join('');
+    return scFonts.p.then(function(){
+      if(!document.fonts||!document.fonts.load)return;
+      var loads=[400,700,800,900].map(function(w){return document.fonts.load(w+' 40px "M PLUS 1p"',txt)}).concat([document.fonts.load('900 40px "Orbitron"','0123456789'),document.fonts.load('700 40px "Orbitron"','0123456789')]);
+      return Promise.race([Promise.all(loads),new Promise(function(r){setTimeout(r,5000)})]);
+    }).catch(function(){});
+  }
+  // 1080×1080 に描く。見た目は判断シートの案A（ゲームの結果画面）。長さは判断シートと同じく、幅の1%（u=10.8px）を単位にする
+  function scDraw(cv,m){
+    var W=1080,u=W/100,P=5*u,IW=90*u;cv.width=cv.height=W;
+    var c=cv.getContext('2d');
+    var DISP='"M PLUS 1p","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif',ORB='"Orbitron","M PLUS 1p","Hiragino Sans",sans-serif';
+    var GOLD='#ffe27a',YEL='#ffc21a',NAVY='#1b1052';
+    // 文字の測り・描き（行の高さ lhf 倍の箱の中で、CSS と同じ位置に基準線を置く）。sp は字間（文字の大きさに対する割合）
+    function fnt(w,sz,fam){return w+' '+sz+'px '+(fam||DISP)}
+    function tw(s,w,sz,fam,sp){c.font=fnt(w,sz,fam);var t=c.measureText(s).width;return sp?t+sp*sz*Array.from(s).length:t}
+    function boff(w,sz,fam,lhf){c.font=fnt(w,sz,fam);var mt=c.measureText('あ0'),A=mt.fontBoundingBoxAscent,D=mt.fontBoundingBoxDescent;if(!(A>0)){A=sz*.88;D=sz*.12}return (sz*lhf-(A+D))/2+A}
+    // x は左端（al='r' なら右端）。by は基準線の y。
+    function tx(s,x,by,w,sz,col,o){
+      o=o||{};c.font=fnt(w,sz,o.fam);c.fillStyle=col;c.textBaseline='alphabetic';c.globalAlpha=o.a==null?1:o.a;
+      var wd=tw(s,w,sz,o.fam,o.sp),sx=o.al==='r'?x-wd:o.al==='c'?x-wd/2:x;
+      if(o.glow){c.shadowColor=o.glow[0];c.shadowBlur=o.glow[1]}
+      if(o.sp){c.textAlign='left';var cx=sx;Array.from(s).forEach(function(ch){c.fillText(ch,cx,by);cx+=c.measureText(ch).width+o.sp*sz})}
+      else{c.textAlign='left';c.fillText(s,sx,by)}
+      c.shadowColor='transparent';c.shadowBlur=0;c.globalAlpha=1;
+    }
+    function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+    // ---- 背景（紫の光、斜めの筋、金と青の光）----
+    c.save();c.translate(.2*W,0);c.scale(1,.8*W/(1.2*W));
+    var g=c.createRadialGradient(0,0,0,0,0,1.2*W);g.addColorStop(0,'#4a1d96');g.addColorStop(.45,'#1b1052');g.addColorStop(1,'#0a0a24');
+    c.fillStyle=g;c.fillRect(-W,-W,3*W,3*W*1.6);c.restore();
+    function glow(cx,cy,stopPx,col){var gg=c.createRadialGradient(cx,cy,0,cx,cy,stopPx);gg.addColorStop(0,col);gg.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));c.fillStyle=gg;c.fillRect(0,0,W,W)}
+    glow(.08*W,.92*W,.34*Math.hypot(.92*W,.92*W),'rgba(90,170,255,.22)');
+    glow(.85*W,.18*W,.28*Math.hypot(.85*W,.82*W),'rgba(255,196,26,.30)');
+    (function(){ // 斜めの筋：115度の向きで、9u あけて 3u の白い筋
+      var th=115*Math.PI/180,dx=Math.sin(th),dy=-Math.cos(th),L=Math.abs(W*Math.sin(th))+Math.abs(W*Math.cos(th));
+      c.save();c.translate(W/2-dx*L/2,W/2-dy*L/2);c.rotate(Math.atan2(dy,dx));c.fillStyle='rgba(255,255,255,.04)';
+      for(var p=9*u;p<L;p+=12*u)c.fillRect(p,-W*2,3*u,W*4);c.restore();
+    })();
+    // ---- 上の段：左に TAXI LAB（と、載せる時はニックネーム）、右に日付・地域と勤務 ----
+    var y=P,topH;
+    var bW=tw('TAXI LAB',800,3.6*u,DISP,.08)+5.2*u,bH=3.6*u*1.15+u;
+    var nickSz=3*u,nickW=0;
+    var nickT=m.nick;
+    if(nickT){ // 長い時は、字を少し小さくして、それでも入らなければ「…」で切る
+      nickW=tw(nickT,700,nickSz,DISP);
+      if(nickW>34*u){nickSz=Math.max(2.4*u,nickSz*34*u/nickW);nickW=tw(nickT,700,nickSz,DISP);
+        if(nickW>34*u){var ch=Array.from(nickT);while(ch.length>1&&tw(ch.join('')+'…',700,nickSz,DISP)>34*u)ch.pop();nickT=ch.join('')+'…';nickW=tw(nickT,700,nickSz,DISP)}}
+    }
+    var leftW=Math.max(bW,nickW),rMax=IW-leftW-3*u,rs=function(s){var w=tw(s,800,3.6*u,DISP,.08);return Math.min(1,rMax/w)};
+    var t1=rs(m.title),t2=m.place?rs(m.place):1,s1=3.6*u*t1,s2=3.6*u*t2;
+    var rH=s1*1.15+(m.place?s2*1.15+.3*u:0),lH=bH+(m.nick?.8*u+nickSz*1.15:0);topH=Math.max(rH,lH);
+    var ly=y+(topH-lH)/2;
+    rr(P,ly,bW,bH,bH/2);c.fillStyle=YEL;c.fill();
+    tx('TAXI LAB',P+2.6*u,ly+.5*u+boff(800,3.6*u,DISP,1.15),800,3.6*u,NAVY,{sp:.08});
+    if(nickT)tx(nickT,P,ly+bH+.8*u+boff(700,nickSz,DISP,1.15),700,nickSz,'#fff',{a:.9});
+    var ry=y+(topH-rH)/2;
+    tx(m.title,P+IW,ry+boff(800,s1,DISP,1.15),800,s1,'#fff',{al:'r',sp:.08});
+    if(m.place)tx(m.place,P+IW,ry+s1*1.15+.3*u+boff(800,s2,DISP,1.15),800,s2,'#fff',{al:'r',sp:.08});
+    var topBottom=y+topH;
+    // ---- 中の段（順位がある形・ない形） ----
+    var k=m.ranked?1:1.06,items=[];
+    if(m.ranked){
+      // メダル＋順位
+      var medalW=17*u,medalH=medalW*128/100,tbH=3.4*u*1.15+18*u;
+      items.push({h:Math.max(medalH,tbH),draw:function(top){
+        var h=Math.max(medalH,tbH),mx=P,my=top+(h-medalH)/2;
+        var oc=document.createElement('canvas');oc.width=Math.ceil(medalW);oc.height=Math.ceil(medalH);var o=oc.getContext('2d'),sc=medalW/100;o.scale(sc,sc);
+        o.fillStyle='#e23b5a';o.fill(new Path2D('M30 0h20l8 44-16 10z'));o.fillStyle='#b82a46';o.fill(new Path2D('M70 0H50l-8 44 16 10z'));
+        [['#f5c04a',42],['#d99a1e',34],['#f8d875',28]].forEach(function(a){o.beginPath();o.arc(50,84,a[1],0,Math.PI*2);o.fillStyle=a[0];o.fill()});
+        var ds=String(m.rank),fs=ds.length>=3?22:ds.length===2?30:40;o.font=fnt(900,fs,ORB);o.fillStyle='#7a4a06';o.textAlign='center';o.textBaseline='alphabetic';o.fillText(ds,50,98);
+        c.save();c.shadowColor='rgba(255,210,80,.55)';c.shadowBlur=3*u;c.drawImage(oc,mx,my);c.restore();
+        var bx=P+medalW+3*u,avail=P+IW-bx,ty=top+(h-tbH)/2;
+        tx(m.rankLabel,bx,ty+boff(700,3.4*u,DISP,1.15),700,3.4*u,'#fff',{a:.85,sp:.06});
+        var by=ty+3.4*u*1.15,ds2=String(m.rank),of='/ '+m.of+'人';
+        var wb=tw(ds2,900,18*u,ORB),ws=tw('位',800,8*u,DISP),we=tw(of,700,5.4*u,DISP),tot=wb+u+ws+u+1.2*u+we,f=Math.min(1,avail/tot);
+        var base=by+boff(900,18*u*f,ORB,1),x=bx;
+        tx(ds2,x,base,900,18*u*f,GOLD,{fam:ORB,glow:['rgba(255,200,60,.65)',4*u]});x+=wb*f+u*f;
+        tx('位',x,base,800,8*u*f,'#fff');x+=ws*f+u*f+1.2*u*f;
+        tx(of,x,base,700,5.4*u*f,'#fff',{a:.85});
+      }});
+    }
+    // 売上（順位がある形は下に白で。無い形は、順位の場所に大きく）
+    (function(){
+      var bs=m.ranked?10*u:20*u,us=m.ranked?5*u:9*u,ls=m.ranked?3.4*u:4*u,wN=tw(m.salesText,900,bs,DISP),wU=m.salesUnit?tw(m.salesUnit,900,us,DISP)+.6*u:0,f=Math.min(1,IW/(wN+wU));
+      var h=ls*1.15+bs*f;
+      items.push({h:h,draw:function(top){
+        tx(m.salesLabel,P,top+boff(700,ls,DISP,1.15),700,ls,'#fff',{a:.85,sp:.06});
+        var base=top+ls*1.15+boff(900,bs*f,DISP,1);
+        tx(m.salesText,P,base,900,bs*f,'#fff');
+        if(m.salesUnit)tx(m.salesUnit,P+wN*f+.6*u*f,base,900,us*f,'#fff');
+      }});
+    })();
+    // ロング
+    (function(){
+      var ls=3.4*u*k,bs=6*u*k,rsz=3.6*u*k,padV=1.5*u*k,padH=3*u,gap=2.5*u;
+      var lw=tw(m.long.label,700,ls,DISP,.06),bw=tw(m.long.amount,900,bs,DISP),route=m.long.route,rsize=rsz,two=false;
+      // 区間は、金額の右に入れる。入らない時は、箱の2行目に（それでも入らなければ載せず、金額だけ）
+      if(route){
+        var room=IW-2*padH-lw-bw-2*gap,rw=tw(route,700,rsize,DISP);
+        if(rw>room){
+          if(rsize*room/rw>=3.1*u){rsize=rsize*room/rw}
+          else{two=true;rsize=3.4*u*k;var room2=IW-2*padH,w2=tw(route,700,rsize,DISP);if(w2>room2)rsize=rsize*room2/w2;if(rsize<2.6*u){route='';two=false}}
+        }
+      }
+      var h=padV*2+bs*1.15+(two?rsize*1.15+.6*u:0);
+      items.push({h:h,draw:function(top){
+        rr(P,top,IW,h,2.5*u);c.fillStyle='rgba(255,255,255,.10)';c.fill();c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;rr(P+.5,top+.5,IW-1,h-1,2.5*u);c.stroke();
+        var base=top+padV+boff(900,bs,DISP,1.15);
+        tx(m.long.label,P+padH,base,700,ls,GOLD,{sp:.06});
+        tx(m.long.amount,P+padH+lw+gap,base,900,bs,'#fff');
+        if(route&&!two)tx(route,P+IW-padH,base,700,rsize,'#fff',{al:'r',a:.92});
+        if(route&&two)tx(route,P+padH,top+padV+bs*1.15+.6*u+boff(700,rsize,DISP,1.15),700,rsize,'#fff',{a:.92});
+      }});
+    })();
+    // 数字の4つ
+    (function(){
+      var ls=3.1*u*k,vs=4.6*u*k,padV=u*k,padH=1.6*u*k,cw=(IW-2.4*u)/2,ch=vs*1.15+2*padV,rg=1.4*u;
+      var f=1;m.stats.forEach(function(s){var w=tw(s.l,400,ls,DISP)+tw(s.v,800,vs,DISP)+1.8*u+2*padH;if(w>cw)f=Math.min(f,cw/w)});
+      items.push({h:ch*2+rg,draw:function(top){
+        m.stats.forEach(function(s,i){
+          var x=P+(i%2)*(cw+2.4*u),yy=top+Math.floor(i/2)*(ch+rg);
+          rr(x,yy,cw,ch,2*u);c.fillStyle='rgba(0,0,0,.28)';c.fill();
+          var base=yy+padV+boff(800,vs*f,DISP,1.15);
+          tx(s.l,x+padH,base,400,ls*f,'#fff',{a:.85});tx(s.v,x+cw-padH,base,800,vs*f,'#fff',{al:'r'});
+        });
+      }});
+    })();
+    // 順位の札（時間平均単価・営業回数）
+    if(m.chips.length){
+      var cs=3.3*u,chH=cs*1.15+1.6*u;
+      items.push({h:chH,draw:function(top){
+        var x=P;m.chips.forEach(function(s){var w=tw(s,800,cs,DISP)+5.2*u;rr(x,top,w,chH,chH/2);c.fillStyle=YEL;c.fill();tx(s,x+2.6*u,top+.8*u+boff(800,cs,DISP,1.15),800,cs,NAVY);x+=w+1.5*u});
+      }});
+    }
+    // ---- 並べる：残りの高さを、すき間に等しく分ける（詰まっても 0.8u は空ける。余りすぎない上限あり）----
+    var footH=3*u,footTop=W-P-footH,sum=0;items.forEach(function(it){sum+=it.h});
+    var gap=Math.max(.8*u,Math.min(6*u,(footTop-topBottom-sum)/(items.length+1))),yy=topBottom+gap;
+    items.forEach(function(it){it.draw(yy);yy+=it.h+gap});
+    tx('TAXI LABで記録',P+IW,footTop+boff(400,3*u,DISP,1),400,3*u,'#fff',{al:'r',a:.75});
   }
 
   // ===== 比較 =====
