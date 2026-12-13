@@ -4703,8 +4703,7 @@ var Calc=(function(){
       h+='<div class="rd-st"><span class="rd-lamp ku">空車</span><div>'+(from?'<div class="big" id="rd-clock">'+rdDur(rdMins(now-from))+'</div><div class="sub">'+(last?'前の降車（'+rdHM(last.at)+'）から':'出庫（'+rdHM(o.dep.t)+'）から')+'</div>':'<div class="big" style="font-size:22px">待機中</div><div class="sub">お客さんが乗ったら「乗車」を押します</div>')+'</div></div>';
     }
     h+='<div class="rd-btns"><button type="button" class="rd-btn board" id="rd-b"'+(r?' disabled':'')+'>乗車<small>'+(r?'乗車中です':'お客さんが乗った')+'</small></button><button type="button" class="rd-btn alight" id="rd-a"'+(r?'':' disabled')+'>降車<small>'+(r?'お客さんが降りた':'乗車中だけ押せます')+'</small></button></div>';
-    var cur=r?r.kind||'':RD.fresh||'';
-    h+='<div class="rd-hs"><p class="lb">乗車の種類'+(r?'':'（乗車の前か後に選ぶ）')+'。何も選ばない時は「流し」として記録します</p>'+rdChipsHtml(RD_KINDS,cur,'data-kind')+'</div>';
+    // 乗車の種類は、降車の後の料金の画面で選ぶ（いつ押すか迷わないように。2026-12-13 本人）
     h+=r?'<button type="button" class="rd-link" data-undo="1">まちがえて押した時は、乗車を取り消す</button>':'<p class="rd-note">押した時刻と、GPSで乗った所・降りた所を、この電話に残します。</p>';
     h+=rdTodayCard(o)+rdDayBtns(o,r);
     h+='<button type="button" class="rd-big sub" data-go="report">日報の数字を入れる</button>';
@@ -4713,7 +4712,7 @@ var Calc=(function(){
   function rdDoneHtml(){
     var o=rdLoad(RD.date),r=rdFind(o,RD.editId);if(!r)return rdMainHtml();
     var d=rdDone(o),n=d.indexOf(r)+1;
-    return rdHead(n+'回目の乗車')+'<div class="rd-done"><div class="ok">✓ 降車を記録しました</div><div class="rd-trip"><span>時刻</span><b>'+rdHM(r.bt)+' 〜 '+rdHM(r.at)+'（'+rdDur(rdMins(r.at-r.bt))+'）</b><span>乗車</span><b id="rd-pb">'+esc(rdPlaceText(r,'b'))+'</b><span>降車</span><b id="rd-pa">'+esc(rdPlaceText(r,'a'))+'</b><span>種類</span><b>'+esc(rdKindName(r.kind))+'</b></div>'+rdFareHtml(r)+'<div class="rd-row2"><button type="button" class="later" data-save="later">あとで入れる</button><button type="button" class="save" data-save="done">保存</button></div></div><p class="rd-note" style="margin-top:10px">料金は、帰ってから日報を見て入れても大丈夫です。</p>';
+    return rdHead(n+'回目の乗車')+'<div class="rd-done"><div class="ok">✓ 降車を記録しました</div><div class="rd-trip"><span>時刻</span><b>'+rdHM(r.bt)+' 〜 '+rdHM(r.at)+'（'+rdDur(rdMins(r.at-r.bt))+'）</b><span>乗車</span><b id="rd-pb">'+esc(rdPlaceText(r,'b'))+'</b><span>降車</span><b id="rd-pa">'+esc(rdPlaceText(r,'a'))+'</b></div><div class="rd-f"><span class="lb">乗車の種類（何も選ばない時は「流し」）</span>'+rdChipsHtml(RD_KINDS,r.kind||'','data-kind')+'</div>'+rdFareHtml(r)+'<div class="rd-row2"><button type="button" class="later" data-save="later">あとで入れる</button><button type="button" class="save" data-save="done">保存</button></div></div><p class="rd-note" style="margin-top:10px">料金は、帰ってから日報を見て入れても大丈夫です。</p>';
   }
   function rdFareHtml(r){
     return '<div class="rd-f"><label for="rd-yen">料金（高速料金を除くメーター料金）</label><div class="rd-in main"><input id="rd-yen" inputmode="numeric" autocomplete="off" placeholder="0" value="'+(r.meter!=null?Number(r.meter).toLocaleString('ja-JP'):r.fare!=null?Number(r.fare).toLocaleString('ja-JP'):'')+'"><span>円</span></div>'+
@@ -4809,12 +4808,12 @@ var Calc=(function(){
   }
   function rdSaveForm(kind){
     var o=rdLoad(RD.date),r,err=function(t){var e=$('rd-err');if(e){e.textContent=t;e.hidden=false}};
-    if(kind==='later'){RD.view='main';RD.date=rdCurDate();rdRender();return}
+    if(kind==='later'){var kL=document.querySelector('#rd-sheet [data-kind][aria-pressed="true"]'),rL=rdFind(o,RD.editId);if(rL){rL.kind=kL?kL.dataset.kind:'';rdSave(o)}RD.view='main';RD.date=rdCurDate();rdRender();return}
     var fare=rdNum('rd-yen'),hwy=rdNum('rd-hwy'),payB=document.querySelector('#rd-sheet [data-pay][aria-pressed="true"]'),pay=payB?payB.dataset.pay:'';
     if(fare!==null&&isNaN(fare)||hwy!==null&&isNaN(hwy)){err('金額は数字で入れてください。');return}
     if(fare!=null&&fare>200000){err('料金が大きすぎます。数字を確かめてください。');return}
     var disc=$('rd-disc')&&$('rd-disc').getAttribute('aria-pressed')==='true',meter=fare;if(disc&&fare!=null)fare=rdDisc(fare);
-    if(kind==='done'){r=rdFind(o,RD.editId);if(!r)return;r.meter=disc?meter:null;r.disc=disc;r.fare=fare;r.hwy=hwy||null;r.pay=pay;rdSave(o);showToast('保存しました');RD.view='main';RD.date=rdCurDate();rdRender();return}
+    if(kind==='done'){r=rdFind(o,RD.editId);if(!r)return;var kD=document.querySelector('#rd-sheet [data-kind][aria-pressed="true"]');r.kind=kD?kD.dataset.kind:'';r.meter=disc?meter:null;r.disc=disc;r.fare=fare;r.hwy=hwy||null;r.pay=pay;rdSave(o);showToast('保存しました');RD.view='main';RD.date=rdCurDate();rdRender();return}
     // 後から直す・足す
     var bt=rdMs(RD.date,$('rd-bt').value,o),at=rdMs(RD.date,$('rd-at').value,o);
     if(bt==null||at==null){err('乗車と降車の時刻を入れてください。');return}
