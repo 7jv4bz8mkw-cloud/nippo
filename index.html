@@ -505,6 +505,23 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .rrow .r2{font-size:13px;color:var(--muted);margin-top:2px}
 .pmtag{display:inline-block;font-size:11px;font-weight:700;line-height:1.4;padding:0 6px;border-radius:6px;background:var(--accent-soft);color:var(--fg);white-space:nowrap}
 .pmtag.s{margin-left:6px}
+.imopt{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:left;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:14px 12px;margin-top:10px;cursor:pointer}
+.imopt .imi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--accent-soft);font-size:22px}
+.imopt .imt{flex:1;min-width:0}.imopt .imt b{display:block;font-size:16px}.imopt .imt small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.imopt .imc{flex:none;color:var(--muted);font-size:18px}
+.imck{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}.imck li{padding-left:22px;position:relative}.imck li::before{content:"\2713";position:absolute;left:0;color:var(--good);font-weight:700}
+.imsp{display:block;width:44px;height:44px;margin:0 auto;border:5px solid var(--line);border-top-color:var(--accent);border-radius:50%}
+@media (prefers-reduced-motion:no-preference){.imsp{animation:busysp 1s linear infinite}}
+.imok{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--good-soft);color:var(--good);font-size:34px;font-style:normal;font-weight:700}
+.imway{background:var(--bg);border-radius:8px;padding:10px 12px;font-weight:700;font-size:14px}
+.imnote{background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14px}
+.imtb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.imtb th{font-size:12px;color:var(--muted);text-align:right;font-weight:700;padding:4px 3px;border-bottom:1px solid var(--line)}.imtb th:first-child{text-align:left}
+.imtb td{padding:9px 3px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.imtb td:first-child{text-align:left}
+.imtb tr.tap{cursor:pointer}.imtb tr.q{background:var(--accent-soft)}.imtb tr.sk td{color:var(--muted);white-space:normal;text-align:left}
+.imtb td.go{color:var(--muted);width:12px;padding-left:0}
+.imq{display:inline-block;min-width:1.6em;text-align:center;background:var(--accent-soft);border-radius:4px;color:var(--muted);font-weight:700}
+.imedit{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pmhm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .pmhm span{font-size:16px}
 /* 天気（2026-12-05 本人「天気を進めて」）：日の一覧の印と、その日の画面の枠 */
@@ -1461,6 +1478,7 @@ body.rd-on .tabbar{z-index:9}
         <button type="button" class="linkrow" id="my-set-skin"><span>見た目を変える<small>色の着せ替え</small></span><span>›</span></button>
       </div>
       <div class="card" style="padding-top:4px;padding-bottom:4px">
+        <button type="button" class="linkrow" id="my-import"><span>ほかのアプリの記録を取り込む<small>前に使っていたアプリの売上を入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-pastm"><span>過去の月の数字を入れる<small>使い始める前の月の合計を入れる</small></span><span>›</span></button>
       </div>
       <div class="card" id="gd-card" hidden><h4>Googleドライブと連携</h4><div id="gd-body"></div><p class="msg" id="gd-msg" aria-live="polite"></p></div>
@@ -1495,6 +1513,73 @@ body.rd-on .tabbar{z-index:9}
       <p class="msg" id="pm-msg" role="status" aria-live="polite"></p>
       <div class="grid2" style="margin-top:8px"><button type="button" class="btn sub" id="pm-del">消す</button><button type="button" class="btn" id="pm-save">保存</button></div>
       <p class="t" style="margin:12px 0 0">入れた数字は記録の「月ごと」に出ます。順位・比較分析には入りません。この電話の中にだけ保存します（電話を替えると消えます）。</p>
+    </div>
+  </section>
+
+  <!-- ほかのアプリの記録を取り込む（2026-12-14 本人）。写真か書き出したファイルを AI が読み、確かめてから、この電話の中にだけ日ごとの記録として入れる -->
+  <section id="v-im" class="stack" hidden>
+    <div id="im-bk"><button type="button" class="topback" id="im-back">‹ マイページ</button></div>
+    <div id="im-pick" class="stack">
+      <div class="card"><h4>ほかのアプリの記録を取り込む</h4>
+        <p class="t" style="margin:0 0 10px">どちらで取り込みますか</p>
+        <button type="button" class="imopt" id="im-bimg"><span class="imi" aria-hidden="true">&#128247;</span><span class="imt"><b>画面の写真を選ぶ</b><small>前のアプリの売上一覧の画面を撮った写真（スクリーンショット）。12枚まで</small></span><span class="imc" aria-hidden="true">›</span></button>
+        <button type="button" class="imopt" id="im-bfile"><span class="imi" aria-hidden="true">&#128196;</span><span class="imt"><b>書き出したファイルを選ぶ</b><small>前のアプリから書き出した CSV・Excel（2,000行まで）</small></span><span class="imc" aria-hidden="true">›</span></button>
+        <input type="file" id="im-img" accept="image/*" multiple hidden>
+        <input type="file" id="im-file" accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv" hidden>
+        <p class="msg" id="im-msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="card"><ul class="imck">
+        <li>AI が読んで、日付と売上などに当てはめます。入れる前に確かめられます。</li>
+        <li>入れた数字は自分の記録と分析に出ます。順位・平均との比べには入りません。</li>
+        <li>選んだ写真・ファイルは読むためだけに使い、残しません。</li>
+      </ul></div>
+      <div class="card" id="im-have" hidden><h4>取り込んだ記録</h4>
+        <p class="t" id="im-have-t" style="margin:0"></p>
+        <div id="im-del-ask" hidden><p class="t" style="margin:10px 0 0"><b>取り込んだ記録を全部消します。元には戻せません。</b>（Taxi Labo の日報と、「過去の月の数字」は消えません）</p>
+          <div class="grid2" style="margin-top:10px"><button type="button" class="btn sub" id="im-del-no">やめる</button><button type="button" class="btn" id="im-del-yes">全部消す</button></div></div>
+        <button type="button" class="btn sub wide" id="im-del">取り込んだ記録を消す</button>
+        <p class="msg" id="im-del-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="im-read" class="stack" hidden>
+      <div class="card" style="text-align:center;padding:28px 14px"><i class="imsp" aria-hidden="true"></i><h4 style="margin:12px 0 4px">読んでいます…</h4><p class="t" id="im-read-t" style="margin:0">数秒かかります。このまま待ってください。</p></div>
+      <p class="t">読んだ内容は、次の画面で確かめてから入れます。まだ何も入っていません。</p>
+      <button type="button" class="btn sub wide" id="im-read-x">やめる</button>
+    </div>
+    <div id="im-check" class="stack" hidden>
+      <div class="card"><h4>この内容で入れますか</h4>
+        <p class="t" style="margin:0 0 8px">AI は、こう読みました。</p>
+        <div id="im-notes"></div></div>
+      <div class="card"><h4 id="im-th">読んだ記録</h4>
+        <div class="tablewrap"><table class="imtb"><thead><tr><th scope="col">日付</th><th scope="col">税抜売上</th><th scope="col">回数</th><th scope="col">時間</th><th scope="col">距離</th><th scope="col"></th></tr></thead><tbody id="im-rows"></tbody></table></div>
+        <p class="t" style="margin:8px 0 0"><span class="imq">？</span> 読めなかった所。押して入れてください。　› 押すと直せます</p>
+        <div id="im-edit" class="imedit" hidden>
+          <h5 id="im-edit-h" style="margin:0 0 4px;font-size:15px"></h5>
+          <label class="f" for="im-e-sales">税抜売上（円）</label><input type="text" id="im-e-sales" inputmode="numeric" autocomplete="off" placeholder="空のまま：この日は入りません">
+          <label class="f" for="im-e-rides">営業回数（回）</label><input type="text" id="im-e-rides" inputmode="numeric" autocomplete="off" placeholder="空でも入ります">
+          <span class="f" style="display:block;font-size:13px;color:var(--muted);margin:12px 0 4px">乗務時間</span>
+          <div class="pmhm"><input type="text" id="im-e-h" inputmode="numeric" autocomplete="off" aria-label="乗務時間の時間"><span>時間</span><input type="text" id="im-e-m" inputmode="numeric" autocomplete="off" aria-label="乗務時間の分"><span>分</span></div>
+          <label class="f" for="im-e-km">走行距離（km）</label><input type="text" id="im-e-km" inputmode="decimal" autocomplete="off" placeholder="空でも入ります">
+          <p class="msg" id="im-e-msg" role="status" aria-live="polite"></p>
+          <div class="grid2" style="margin-top:8px"><button type="button" class="btn sub" id="im-e-x">閉じる</button><button type="button" class="btn" id="im-e-ok">この行を直す</button></div>
+        </div>
+      </div>
+      <p class="t" id="im-sum"></p>
+      <div id="im-manual" class="t" hidden></div>
+      <p class="msg" id="im-save-msg" role="status" aria-live="polite"></p>
+      <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="im-cancel">やめる</button><button type="button" class="btn" id="im-go">これで入れる</button></div></div>
+    </div>
+    <div id="im-done" class="stack" hidden>
+      <div class="card" style="text-align:center;padding:22px 14px"><i class="imok" aria-hidden="true">&#10003;</i><h4 id="im-done-h" style="margin:10px 0 0;font-size:20px"></h4></div>
+      <div class="card"><ul class="imck">
+        <li>記録の「日ごと」「月ごと」に、「取り込み」の印つきで出ます。</li>
+        <li>自分の記録と分析に使われます。</li>
+        <li>順位・平均との比べには入りません。</li>
+      </ul></div>
+      <div class="card"><h4>まちがえた時・やめたい時</h4><p class="t" style="margin:0 0 8px">消す時は、次の順に開きます。</p>
+        <div class="imway">マイページ → ほかのアプリの記録を取り込む → 取り込んだ記録を消す</div></div>
+      <button type="button" class="btn wide" id="im-d-rec">記録を見る</button>
+      <button type="button" class="btn sub wide" id="im-d-my">マイページにもどる</button>
     </div>
   </section>
 
@@ -1951,6 +2036,78 @@ var Calc=(function(){
   }
 
 
+  // ===== 他社アプリの記録の取り込み（2026-12-14 本人）。日ごとの記録をこの電話の中にだけ入れる。記録（日ごと・月ごと）と自分だけの分析にだけ使い、順位・平均との比べ・1位の回数・成績の画像・裏への送信には入れない =====
+  // 年が書いていない日付は、今日から見て過去（今日を含む）になる一番近い年にする
+  function impDate(v,todayIso){
+    var s=String(v==null?'':v).trim(),m,y,mo,d;
+    if((m=/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(s))){y=+m[1];mo=+m[2];d=+m[3]}
+    else if((m=/^(\d{1,2})[-\/.月](\d{1,2})日?$/.exec(s))){
+      mo=+m[1];d=+m[2];y=+todayIso.slice(0,4);
+      if(mo<1||mo>12||d<1||d>31)return '';
+      for(var n=0;n<8&&(d>dim(y,mo)||y+'-'+pad2(mo)+'-'+pad2(d)>todayIso);n++)y--; // 今日より先の月日、またはその年に無い日（2/29）は、前の年へ
+    }
+    else return '';
+    if(mo<1||mo>12||d<1||d>dim(y,mo)||y<2000)return '';
+    var iso=y+'-'+pad2(mo)+'-'+pad2(d);
+    return iso>todayIso?'':iso; // 今日より先の日は取り込まない
+  }
+  // 数字：カンマ・円・回・km などの字は外して読む。範囲の外・数字でない時は null（読めなかった所）
+  function impNum(v,lo,hi,int){
+    if(v==null||v==='')return null;
+    var n=typeof v==='number'?v:Number(String(v).replace(/[,，円回kKｋ㎞m\s]/g,''));
+    if(!isFinite(n)||n<lo||n>hi)return null;
+    if(int)n=Math.round(n);else n=Math.round(n*10)/10;
+    return n;
+  }
+  // 乗務時間（分）：数字（分）か「14:20」の形
+  function impMinutes(v){
+    if(typeof v==='string'){var m=/^(\d{1,2})[:：](\d{2})$/.exec(v.trim());if(m)v=(+m[1])*60+(+m[2])}
+    var n=impNum(v,0,1440,true);
+    return n>0?n:null;
+  }
+  // AI の返り {days:[{date,sales,rides,minutes,km}],explain:[…]} を、日ごとの行にする。同じ日が2回あれば、先の行を使い、空の所だけ後の行で埋める。日付が読めない・先の日の行は数えて捨てる
+  function impRows(ai,todayIso){
+    var list=ai&&Array.isArray(ai.days)?ai.days:[],by={},dropped=0;
+    list.forEach(function(x){
+      var date=impDate(x&&x.date,todayIso);
+      if(!date){dropped++;return}
+      var r={date:date,sales:impNum(x.sales,0,1000000,true),rides:impNum(x.rides,0,300,true),minutes:impMinutes(x.minutes),km:impNum(x.km,0,2000,false)},o=by[date];
+      if(o){['sales','rides','minutes','km'].forEach(function(k){if(o[k]==null)o[k]=r[k]})}else by[date]=r;
+    });
+    var ex=ai&&ai.explain,notes=Array.isArray(ex)?ex:(ex?[ex]:[]);
+    notes=notes.map(function(t){return String(t||'').trim()}).filter(Boolean);
+    return {rows:Object.keys(by).sort().map(function(k){return by[k]}),dropped:dropped,notes:notes};
+  }
+  // 確かめる画面の1行の状態：'skip'＝同じ日に Taxi Labo の日報がある（入れない）、'nosales'＝売上が読めない（入れない。押して直せば入る）、'ok'＝入る。have は Taxi Labo の日報がある日付の {日付:1}
+  function impState(row,have){
+    if(have&&have[row.date])return 'skip';
+    return row.sales==null?'nosales':'ok';
+  }
+  function impCount(rows,have){var n=0;rows.forEach(function(r){if(impState(r,have)==='ok')n++});return n}
+  // 入れる形：{日付:{sales,rides,minutes,km}}（入る行だけ。空の回数・時間・距離は null のまま）
+  function impStore(rows,have){
+    var o={};
+    rows.forEach(function(r){if(impState(r,have)==='ok')o[r.date]={sales:r.sales,rides:r.rides,minutes:r.minutes,km:r.km}});
+    return o;
+  }
+  // 記録・分析に使う日報の並び。Taxi Labo の日報（reports）に、取り込んだ日（imp：{日付:{…}}）を足す。同じ日に Taxi Labo の日報があれば取り込みは使わない（あとから日報が入った日も同じ）。元の reports は変えない。取り込みの行には imported:true を付ける
+  function impOwn(reports,imp){
+    var have={},out=reports.slice();
+    reports.forEach(function(r){have[r.date]=1});
+    Object.keys(imp||{}).forEach(function(d){
+      var x=imp[d];
+      if(have[d]||!x||x.sales==null)return;
+      out.push({date:d,sales:x.sales,rides:x.rides==null?null:x.rides,minutes:x.minutes||null,km:x.km==null?null:x.km,imported:true});
+    });
+    return out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  }
+  // 「過去の月の数字」（past：{'2025-11':{…}}）が入っている月度にある、取り込みの日付の月度の名前（月ごとの合計は手入力を使うので、取り込みの日は足さない。日ごとには出る）
+  function impManualTerms(dates,c,past){
+    var o={};
+    dates.forEach(function(d){var id=termOf(d,c).id;if(past&&past[id])o[id]=1});
+    return Object.keys(o).sort();
+  }
+
   // 日別の順位。entries は {who,shift,date,sales,rides,minutes,longFare,longFrom,longTo,me} の並び（日報1件ずつ）
   // o: {shift,date,metric('hour'|'sales'|'rides'|'long')}。同じ人は1回まで（一番高い1件）。ロングはベスト10まで
   function rankValue(e,metric){
@@ -2394,7 +2551,7 @@ var Calc=(function(){
       long:lg,stats:st,chips:chips
     };
   }
-  return {shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,DAY:DAY};
+  return {shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -2449,7 +2606,7 @@ var Calc=(function(){
   function api(action,data){
     if(DEMO)return Demo.call(action,data||{});
     if(API_URL.indexOf('【')>=0)return Promise.reject(Object.assign(new Error('設置がまだ終わっていません（裏のアドレスが入っていません）。'),{fatal:true}));
-    var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort()},action==='read'?90000:30000);
+    var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort()},action==='read'||action==='importRead'?90000:30000);
     var body=JSON.stringify(Object.assign({action:action,k:K},data||{}));
     return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,signal:ctrl.signal})
       .then(function(r){return r.json()})
@@ -2475,7 +2632,7 @@ var Calc=(function(){
     var d=S.terms[id]||{};
     return {goal:d.goal>0?d.goal:null,planDays:d.planDays!=null?d.planDays:defaultPlan()};
   }
-  function daysOfTerm(t){return S.reports.filter(function(d){return d.date>=t.start&&d.date<=t.end})}
+  function daysOfTerm(t){return ownReports().filter(function(d){return d.date>=t.start&&d.date<=t.end})}
   function curSummary(){
     var t=curTerm(),doc=termDoc(t.id);
     return {t:t,doc:doc,s:Calc.summary({days:daysOfTerm(t),term:t,goal:doc.goal,planDays:doc.planDays,today:todayIso(),set:S.me})};
@@ -2484,7 +2641,7 @@ var Calc=(function(){
   // ===== 画面の切り替え =====
   // 下の5つのボタン：ホーム（今日・今月）・記録（日ごと・月ごと・探す）・日報を送る・順位・比較分析（時間帯・平均と比べる）。マイページは右上の歯車（2026-12-10 本人）
   // 2026-12-10 本人：マイページは右上の歯車へ。右下は「比較分析」（時間帯・平均と比べる）
-  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm'];
+  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm','im'];
   var MAIN=['today','month','event','records','rank','compare','tband','my'];
   var SECOF={compare:'rank'};
   // 下の5つのボタンを出すか。写真を確かめる間・数字を入れる間・設定を直す間などは出さない（やめる・保存を押し忘れないように）
@@ -2493,11 +2650,12 @@ var Calc=(function(){
     if(S.view==='setup')return !S.firstTime&&S.setMode.panel==='skin';
     if(S.view==='report')return RP.stage==='pick'&&!RP.consentOn;
     if(S.view==='meisai'||S.view==='fb'||S.view==='pm')return false;
+    if(S.view==='im')return IM.stage==='pick'||IM.stage==='done'; // 読んでいる間・確かめる間は、下のボタンを出さない
     return true;
   }
   function updateChrome(){
     $('bar').hidden=!barVisible();$('hd-gear').hidden=!barVisible();
-    var v=S.view,tab=(v==='today'||v==='month'||v==='event')?'home':v==='records'?'records':v==='rank'?'rank':(v==='compare'||v==='tband')?'ana':v==='report'?'send':v==='pm'?(PM.back==='records'?'records':'my'):(v==='my'||v==='setup'||v==='fb')?'my':'';
+    var v=S.view,tab=(v==='today'||v==='month'||v==='event')?'home':v==='records'?'records':v==='rank'?'rank':(v==='compare'||v==='tband')?'ana':v==='report'?'send':v==='pm'?(PM.back==='records'?'records':'my'):v==='im'?'my':(v==='my'||v==='setup'||v==='fb')?'my':'';
     $('b-home').setAttribute('aria-current',String(tab==='home'));
     $('b-rec').setAttribute('aria-current',String(tab==='records'));
     $('b-rank').setAttribute('aria-current',String(tab==='rank'));
@@ -2545,6 +2703,7 @@ var Calc=(function(){
       else if(v==='rank'||v==='compare'||v==='tband')title='';
       else if(v==='my'||v==='fb')title='マイページ';
       else if(v==='pm')title='過去の月の数字';
+      else if(v==='im')title='記録の取り込み';
       else if(v==='meisai'){title='全乗車明細';subt=RP.mxDate?dlabel(RP.mxDate):''}
       else if(v==='setup'){title=S.firstTime?'はじめの設定':{self:'自分のこと',calc:'売上の計算',pay:'決済の手数料・手当',apps:'アプリ別の売上',skin:'見た目を変える'}[S.setMode.panel];subt=S.firstTime?'あとで直せます':'設定'}
       else if(v==='report'){
@@ -2765,7 +2924,7 @@ var Calc=(function(){
     $('wk-range').textContent=dlabel(s.week.start)+'〜'+dlabel(s.week.end);
     $('wk-sales').textContent=yen(s.week.sales);
     /* 今週の時間平均単価（今週の、乗務時間が入っている日の売上 ÷ 乗務時間）。営業回数の代わり（2026-11-20 本人） */
-    var wh=0,wm=0;S.reports.forEach(function(r){if(r.date>=s.week.start&&r.date<=s.week.end&&r.minutes){wh+=r.sales||0;wm+=r.minutes}});
+    var wh=0,wm=0;ownReports().forEach(function(r){if(r.date>=s.week.start&&r.date<=s.week.end&&r.minutes){wh+=r.sales||0;wm+=r.minutes}});
     $('wk-hour').textContent=wm?yen(wh/(wm/60)):'—';
     // 今週のアプリ内訳（月の合計と同じ出し方。週の範囲で足す）2026-11-19 本人
     var wat=Calc.appTotals(S.reports,s.week.start,s.week.end,me.appSales);
@@ -2944,10 +3103,12 @@ var Calc=(function(){
   // 1日分の細かい数字の行
   function daySub(r){
     var a=[];
+    if(r.imported&&r.rides==null)a.push('回数が読めず空');
     if(r.rides!=null)a.push(r.rides+'回');
     if(r.rides)a.push('1回 '+yenC(r.sales/r.rides));
     if(r.minutes)a.push(hmShort(r.minutes));
     if(r.minutes)a.push('1時間 '+yenC(r.sales/(r.minutes/60)));
+    if(r.imported&&r.km!=null)a.push(r.km+'km');
     return a.join('・');
   }
   function renderRecords(){
@@ -2957,7 +3118,7 @@ var Calc=(function(){
     [].forEach.call($('rc-seg').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.rc===sub))});
     $('rc-d').hidden=sub!=='d';$('rc-m').hidden=sub!=='m';$('rc-s').hidden=sub!=='s';
     $('rc-small-d').checked=S.rcSmall.d;$('rc-small-m').checked=S.rcSmall.m;
-    var groups=Calc.groupTerms(S.reports,S.me.closeDay,todayIso());
+    var groups=Calc.groupTerms(ownReports(),S.me.closeDay,todayIso());
     var vi=groups.findIndex(function(g){return g.term.id===S.viewTerm});
     if(vi<0){vi=0;S.viewTerm=groups[0].term.id}
     var g=groups[vi],t=g.term,todayI=todayIso();
@@ -2975,7 +3136,7 @@ var Calc=(function(){
       var lastIso=t.end<todayI?t.end:todayI,n=Math.round((Calc.parseD(lastIso)-Calc.parseD(t.start))/Calc.DAY)+1;
       for(var k=n-1;k>=0;k--){
         var iso=Calc.addDays(t.start,k),rec=byDate[iso];
-        list.appendChild(rec?bigRow({head:dlabel2(iso),cls:rcCls(iso),wx:rec.weather,big:yenC(rec.sales),sub:daySub(rec),memo:memoLine(rec.memo),label:dlabel2(iso)+' の日報を開く',fn:(function(r){return function(){openDay(r,'')}})(rec)})
+        list.appendChild(rec?bigRow({head:dlabel2(iso),cls:rcCls(iso),wx:rec.weather,big:yenC(rec.sales),sub:daySub(rec),tag:rec.imported?'取り込み':'',memo:memoLine(rec.memo),label:dlabel2(iso)+' の日報を開く',fn:(function(r){return function(){openDay(r,'')}})(rec)})
           :bigRow({head:dlabel2(iso),cls:rcCls(iso),big:'—',sub:iso===todayI?'日報はまだです':'日報なし',off:true}));
       }
     }else{
@@ -2987,7 +3148,7 @@ var Calc=(function(){
         else{tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',dlabel2(iso2)+' の日報を開く');
           (function(r){var go=function(){openDay(r,'')};
             tr.addEventListener('click',go);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})(rec2)}
-        var c0=document.createElement('td');c0.textContent=dlabel2(iso2);if(rcCls(iso2))c0.className=rcCls(iso2).trim();tr.appendChild(c0);
+        var c0=document.createElement('td');c0.textContent=dlabel2(iso2);if(rcCls(iso2))c0.className=rcCls(iso2).trim();if(rec2&&rec2.imported){c0.appendChild(document.createElement('br'));c0.appendChild(Object.assign(document.createElement('span'),{className:'pmtag',textContent:'取り込み'}))}tr.appendChild(c0);
         var c1=document.createElement('td');c1.textContent=rec2?rec2.sales.toLocaleString('ja-JP'):'—';tr.appendChild(c1);
         var c2=document.createElement('td');c2.textContent=rec2&&rec2.rides!=null?rec2.rides:'';tr.appendChild(c2);
         // 平均単価（売上÷回数）・乗務時間・時間あたり（売上÷乗務時間、円）。棒の絵はやめて数字で出す（2026-11-18 本人）
@@ -3004,16 +3165,16 @@ var Calc=(function(){
     var ml=$('rc-mlist');ml.replaceChildren();
     var mt=$('rc-mrows');mt.replaceChildren();
     var openTerm=function(id){S.viewTerm=id;S.rcSub='d';renderRecords();window.scrollTo(0,0)};
-    var pmAny=false,mgroups=Calc.groupTermsPast(S.reports,S.me.closeDay,todayI,pmLoad());
+    var pmAny=false,mgroups=Calc.groupTermsPast(ownReports(),S.me.closeDay,todayI,pmLoad());
     mgroups.forEach(function(gr){
-      var man=gr.manual||null,ms=Calc.termSumOf(gr),tr=document.createElement('tr');
+      var man=gr.manual||null,ms=Calc.termSumOf(gr),tr=document.createElement('tr'),hasImp=!man&&gr.days.some(function(x){return x.imported});
       if(man)pmAny=true;
       var openIt=man?function(){pmOpen(gr.term.id,'records')}:function(){openTerm(gr.term.id)};
       var lab=String(gr.term.y).slice(2)+'年'+gr.term.label;
       // 小さい字の表
       tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',lab+(man?' の手入力の数字を開く':' の日ごとを開く'));
       tr.addEventListener('click',openIt);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openIt()}});
-      var c=document.createElement('td');c.textContent=lab;if(man){c.appendChild(document.createElement('br'));c.appendChild(Object.assign(document.createElement('span'),{className:'pmtag',textContent:'手入力'}))}tr.appendChild(c);
+      var c=document.createElement('td');c.textContent=lab;if(man||hasImp){c.appendChild(document.createElement('br'));c.appendChild(Object.assign(document.createElement('span'),{className:'pmtag',textContent:man?'手入力':'取り込みを含む'}))}tr.appendChild(c);
       [ms.count?ms.sales.toLocaleString('ja-JP'):'—',ms.count&&!(man&&man.rides==null)?ms.rides.toLocaleString('ja-JP')+'回':'—',ms.hour?Math.round(ms.hour).toLocaleString('ja-JP'):'—',ms.avg?Math.round(ms.avg).toLocaleString('ja-JP'):'—',ms.time?hmShort(ms.time):'—'].forEach(function(x){
         var d=document.createElement('td');d.textContent=x;tr.appendChild(d);
       });
@@ -3021,7 +3182,7 @@ var Calc=(function(){
       // 大きい字の2段の行
       var sa=[];
       if(ms.count){if(!(man&&man.rides==null))sa.push(ms.rides.toLocaleString('ja-JP')+'回');if(ms.hour)sa.push('1時間 '+yenC(ms.hour));if(ms.avg)sa.push('1回 '+yenC(ms.avg));if(ms.time)sa.push(hmShort(ms.time))}
-      ml.appendChild(bigRow({head:lab,big:ms.count?yenC(ms.sales):'—',sub:ms.count?sa.join('・'):'日報なし',tag:man?'手入力':'',label:lab+(man?' の手入力の数字を開く':' の日ごとを開く'),fn:openIt}));
+      ml.appendChild(bigRow({head:lab,big:ms.count?yenC(ms.sales):'—',sub:ms.count?sa.join('・'):'日報なし',tag:man?'手入力':hasImp?'取り込みを含む':'',label:lab+(man?' の手入力の数字を開く':' の日ごとを開く'),fn:openIt}));
     });
     var tr0=document.createElement('tr');tr0.className='avg';
     var av=Calc.monthMeans(mgroups,todayI);
@@ -3113,8 +3274,222 @@ var Calc=(function(){
       pmOptions();pmFill();setMsg($('pm-msg'),'消しました');renderRecords();
     });
   }
+  // ===== ほかのアプリの記録を取り込む（2026-12-14 本人）=====
+  // 他社の売上アプリの写真・書き出したファイルを、裏の AI が読んで日ごとの数字にする。本人が確かめてから、日ごとの記録としてこの電話の中にだけ入れる（作り手のサーバーには送らない）。
+  // 記録の日ごと・月ごと・自分だけの分析（ownReports を使う所）にだけ出す。順位・平均との比べ・1位の回数・成績の画像・裏への送信は S.reports のまま（取り込みは入らない）
+  // 読み書きはこの2つに集める。見本は本物と混ざらないよう別のキー
+  var IM_KEY=DEMO?'nippo_imported_days_demo':'nippo_imported_days';
+  var IM_MAX_ROWS=2000,IM_CHUNK=200,IM_MAX_IMAGES=12,IM_PER_CALL=3,IMP=null;
+  function imLoad(){
+    if(IMP)return IMP;
+    var o={};
+    try{
+      var j=JSON.parse(localStorage.getItem(IM_KEY)||'null');
+      if(j&&j.v===1&&j.days&&typeof j.days==='object')Object.keys(j.days).forEach(function(d){
+        var p=j.days[d],num=function(x){return typeof x==='number'&&isFinite(x)};
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!p||!num(p.sales)||p.sales<0)return;
+        o[d]={sales:p.sales,rides:num(p.rides)?p.rides:null,minutes:num(p.minutes)&&p.minutes>0?p.minutes:null,km:num(p.km)?p.km:null};
+      });
+    }catch(e){}
+    IMP=o;return o;
+  }
+  function imSave(o){
+    try{if(Object.keys(o).length)localStorage.setItem(IM_KEY,JSON.stringify({v:1,days:o}));else localStorage.removeItem(IM_KEY);IMP=o;return true}catch(e){return false}
+  }
+  // 記録・分析に使う日報の並び（Taxi Labo の日報＋取り込んだ日。同じ日は日報が先）。順位・比べる・送る物には使わない
+  function ownReports(){return Calc.impOwn(S.reports,imLoad())}
+  var IM={stage:'pick',rows:[],notes:[],dropped:0,edit:-1,run:0};
+  function imHave(){var h={};S.reports.forEach(function(r){h[r.date]=1});return h}
+  function imMD(iso){return iso.slice(5).replace('-','/')}
+  function imSetStage(st){
+    IM.stage=st;
+    ['pick','read','check','done'].forEach(function(k){$('im-'+k).hidden=k!==st});
+    $('im-bk').hidden=st==='done';
+    $('im-back').textContent=st==='check'?'‹ やり直す':'‹ マイページ';
+    updateChrome();window.scrollTo(0,0);
+  }
+  function imPickRender(){
+    var all=imLoad(),ds=Object.keys(all).sort();
+    $('im-have').hidden=!ds.length;
+    $('im-del-ask').hidden=true;$('im-del').hidden=false;
+    $('im-have-t').textContent=ds.length?ds.length+'日分（'+imMD(ds[0])+'〜'+imMD(ds[ds.length-1])+'）が入っています。同じ日をもう一度取り込むと、新しい数字に替わります。':'';
+    setMsg($('im-msg'),'');setMsg($('im-del-msg'),'');
+  }
+  function imOpen(){imPickRender();imSetStage('pick');show('im')}
+  // ファイルの文字：UTF-8 で読み、だめなら Shift_JIS（日本のアプリの CSV に多い）
+  function imDecode(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){try{return new TextDecoder('shift_jis').decode(buf)}catch(e2){return new TextDecoder('utf-8').decode(buf)}}}
+  function imLoadXlsx(){
+    if(window.XLSX)return Promise.resolve(window.XLSX);
+    return new Promise(function(res,rej){
+      var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload=function(){window.XLSX?res(window.XLSX):rej(new Error('x'))};s.onerror=function(){rej(new Error('x'))};document.head.appendChild(s);
+    });
+  }
+  function imBuf(file){return file.arrayBuffer?file.arrayBuffer():new Promise(function(res,rej){var f=new FileReader();f.onload=function(){res(f.result)};f.onerror=function(){rej(new Error('r'))};f.readAsArrayBuffer(file)})}
+  // ファイル → 文字の並び（Excel はシートごとに1つ。CSV にして渡す）
+  function imFileTexts(file){
+    return imBuf(file).then(function(buf){
+      if(/\.(xlsx|xls)$/i.test(file.name)){
+        return imLoadXlsx().then(function(X){
+          var wb=X.read(buf,{type:'array'});
+          return wb.SheetNames.map(function(n){return X.utils.sheet_to_csv(wb.Sheets[n])}).filter(function(t){return t.replace(/[,\s]/g,'')});
+        },function(){throw new Error('Excel を読む部品を取り込めませんでした。電波の良い所でもう一度お試しください。CSV にして選ぶ方法もあります。')});
+      }
+      return [imDecode(buf)];
+    });
+  }
+  // 文字を、見出しの行つきで IM_CHUNK 行ずつに分ける。全体の行数が IM_MAX_ROWS を超える時は null
+  function imChunks(texts){
+    var out=[],total=0;
+    texts.forEach(function(t){
+      var lines=t.split(/\r\n|\n|\r/).filter(function(l){return l.replace(/[,\t\s"]/g,'')});
+      if(lines.length<2)return;
+      total+=lines.length-1;
+      var head=lines[0],body=lines.slice(1);
+      for(var i=0;i<body.length;i+=IM_CHUNK)out.push(head+'\n'+body.slice(i,i+IM_CHUNK).join('\n'));
+    });
+    return total>IM_MAX_ROWS?null:out;
+  }
+  function imFail(text){imSetStage('pick');imPickRender();setMsg($('im-msg'),text,true)}
+  // 読む：calls は api('importRead') に渡す物の並び。1つずつ順に呼び、日ごとの行と説明を集める
+  function imRead(calls){
+    var run=++IM.run,days=[],notes=[],i=0;
+    imSetStage('read');
+    function step(){
+      if(run!==IM.run)return;
+      if(i>=calls.length)return finish();
+      $('im-read-t').textContent=calls.length>1?(i+1)+'/'+calls.length+' 回目を読んでいます。このまま待ってください。':'数秒かかります。このまま待ってください。';
+      return api('importRead',Object.assign({today:todayIso()},calls[i])).then(function(j){
+        if(run!==IM.run)return;
+        (j.days||[]).forEach(function(d){days.push(d)});
+        (Array.isArray(j.explain)?j.explain:(j.explain?[j.explain]:[])).forEach(function(t){if(notes.indexOf(t)<0)notes.push(t)});
+        i++;return step();
+      },function(e){if(run!==IM.run)return;imFail(e&&e.message?e.message:'うまくいきませんでした。もう一度お試しください。')});
+    }
+    function finish(){
+      var res=Calc.impRows({days:days},todayIso());
+      if(!res.rows.length){imFail('日付と売上の並びを読み取れませんでした。売上の一覧がはっきり写った写真や、日ごとの売上が入ったファイルを選んでください。');return}
+      IM.rows=res.rows;IM.notes=notes;IM.dropped=res.dropped;IM.edit=-1;
+      imCheckRender();imSetStage('check');
+    }
+    step();
+  }
+  function imPickImages(files){
+    var list=[].slice.call(files||[]);
+    if(!list.length)return;
+    if(list.length>IM_MAX_IMAGES){setMsg($('im-msg'),'写真は'+IM_MAX_IMAGES+'枚までです。分けて取り込んでください。',true);return}
+    setMsg($('im-msg'),'');
+    var run0=IM.run+1;imSetStage('read');$('im-read-t').textContent='写真を準備しています。このまま待ってください。';IM.run=run0;
+    Promise.all(list.map(function(f){return shrink(f).then(function(u){return {b64:u.split(',')[1],mediaType:'image/jpeg'}})})).then(function(ims){
+      if(IM.run!==run0)return;
+      var calls=[];for(var k=0;k<ims.length;k+=IM_PER_CALL)calls.push({kind:'image',images:ims.slice(k,k+IM_PER_CALL)});
+      imRead(calls);
+    },function(){if(IM.run===run0)imFail('写真を読み込めませんでした。別の写真を選んでください。')});
+  }
+  function imPickFile(file){
+    if(!file)return;
+    setMsg($('im-msg'),'');
+    var run0=++IM.run;imSetStage('read');$('im-read-t').textContent='ファイルを準備しています。このまま待ってください。';
+    imFileTexts(file).then(function(texts){
+      if(IM.run!==run0)return;
+      var ch=imChunks(texts);
+      if(ch===null){imFail('行が多すぎます（'+IM_MAX_ROWS.toLocaleString('ja-JP')+'行まで）。期間を分けて書き出して、もう一度選んでください。');return}
+      if(!ch.length){imFail('ファイルの中に、読める行がありませんでした。');return}
+      imRead(ch.map(function(t){return {kind:'text',text:t}}));
+    },function(e){if(IM.run===run0)imFail(e&&e.message?e.message:'ファイルを読み込めませんでした。別のファイルを選んでください。')});
+  }
+  // 確かめる画面
+  function imCheckRender(){
+    var have=imHave(),rows=IM.rows,n=rows.length,k=Calc.impCount(rows,have),skip=0,nos=0,col={};
+    ['rides','minutes','km'].forEach(function(f){col[f]=rows.some(function(r){return r[f]!=null})});
+    var qm=function(v,f,fmt){return v!=null?fmt(v):(col[f]?'<span class="imq">？</span>':'—')};
+    $('im-notes').innerHTML=IM.notes.length?IM.notes.map(function(t){return '<div class="imnote">'+esc(t)+'</div>'}).join(''):'<div class="imnote">列の説明はありませんでした。数字を見て確かめてください。</div>';
+    $('im-th').textContent='読んだ記録（'+n+'日分）';
+    var tb=$('im-rows');tb.replaceChildren();
+    rows.forEach(function(r,i){
+      var st=Calc.impState(r,have),tr=document.createElement('tr');
+      if(st==='skip'){skip++;tr.className='sk';tr.innerHTML='<td colspan="6">'+esc(imMD(r.date))+'<br>Taxi Labo の日報があるので入れません</td>';tb.appendChild(tr);return}
+      if(st==='nosales')nos++;
+      var q=r.sales==null||(col.rides&&r.rides==null)||(col.minutes&&r.minutes==null)||(col.km&&r.km==null);
+      tr.className='tap'+(q?' q':'');tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',imMD(r.date)+' の数字を直す');
+      tr.innerHTML='<td>'+esc(imMD(r.date))+'</td><td>'+(r.sales!=null?r.sales.toLocaleString('ja-JP'):'<span class="imq">？</span>')+'</td><td>'+qm(r.rides,'rides',String)+'</td><td>'+qm(r.minutes,'minutes',function(v){return Math.floor(v/60)+'時間'+pad2(v%60)+'分'})+'</td><td>'+qm(r.km,'km',function(v){return v+'km'})+'</td><td class="go">›</td>';
+      var go=function(){imEditOpen(i)};
+      tr.addEventListener('click',go);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+      tb.appendChild(tr);
+    });
+    var p=['読んだのは'+n+'日分。入れるのは'+k+'日分'];
+    if(skip)p.push(skip+'日は Taxi Labo の日報があるので入れません');
+    if(nos)p.push(nos+'日は売上が読めないので入れません（押して売上を入れれば入ります）');
+    var s=p[0]+(p.length>1?'で、'+p.slice(1).join('。'):'')+'。';
+    if(rows.some(function(r){return Calc.impState(r,have)==='ok'&&((col.rides&&r.rides==null)||(col.minutes&&r.minutes==null)||(col.km&&r.km==null))}))s+='「？」が残る回数・時間・距離は、空のまま入ります。';
+    if(IM.dropped)s+='日付が読めない行が'+IM.dropped+'行ありました（入れません）。';
+    $('im-sum').textContent=s;
+    var okDates=rows.filter(function(r){return Calc.impState(r,have)==='ok'}).map(function(r){return r.date}),mt=Calc.impManualTerms(okDates,S.me.closeDay,pmLoad());
+    $('im-manual').hidden=!mt.length;
+    $('im-manual').textContent=mt.length?mt.map(function(id){return pmLabel(Calc.termById(id,S.me.closeDay))}).join('・')+'は「過去の月の数字」を入れてあるので、月ごとの合計にはそちらを使います（この月度の取り込みは、日ごとにだけ出ます）。':'';
+    $('im-go').textContent='これで入れる（'+k+'日分）';$('im-go').disabled=k===0;
+    setMsg($('im-save-msg'),'');
+    $('im-edit').hidden=IM.edit<0;
+  }
+  function imEditOpen(i){
+    var r=IM.rows[i];IM.edit=i;
+    $('im-edit-h').textContent=imMD(r.date)+' の数字を直す';
+    $('im-e-sales').value=r.sales!=null?r.sales.toLocaleString('ja-JP'):'';
+    $('im-e-rides').value=r.rides!=null?String(r.rides):'';
+    $('im-e-h').value=r.minutes?String(Math.floor(r.minutes/60)):'';
+    $('im-e-m').value=r.minutes?String(r.minutes%60):'';
+    $('im-e-km').value=r.km!=null?String(r.km):'';
+    setMsg($('im-e-msg'),'');
+    $('im-edit').hidden=false;
+    try{$('im-edit').scrollIntoView({block:'center'})}catch(e){}
+  }
+  function imEditOk(){
+    var i=IM.edit;if(i<0)return;
+    var sales=Calc.parseAmount($('im-e-sales').value),rides=toNum($('im-e-rides').value),h=toNum($('im-e-h').value),m=toNum($('im-e-m').value),km=toNum($('im-e-km').value),minutes=null,msg;
+    if($('im-e-sales').value.trim()&&(sales==null||Calc.impNum(sales,0,1000000,true)==null))msg='売上は、0〜100万円の間で入れてください';
+    else if(rides!==null&&Calc.impNum(rides,0,300,true)==null)msg='営業回数は、0〜300回の整数で入れてください';
+    else if(m!==null&&(isNaN(m)||m>59||m<0))msg='分は、0〜59の間で入れてください';
+    else if(h!==null&&(isNaN(h)||h<0||h>24))msg='乗務時間は、0〜24時間の間で入れてください';
+    else if(km!==null&&Calc.impNum(km,0,2000,false)==null)msg='走行距離は、0〜2,000kmの間で入れてください';
+    if(msg){setMsg($('im-e-msg'),msg,true);return}
+    if(h!==null||m!==null){minutes=(h||0)*60+(m||0);if(minutes>1440){setMsg($('im-e-msg'),'乗務時間は、24時間までで入れてください',true);return}if(!minutes)minutes=null}
+    var r=IM.rows[i];
+    r.sales=$('im-e-sales').value.trim()?sales:null;r.rides=rides;r.minutes=minutes;r.km=km;
+    IM.edit=-1;imCheckRender();
+  }
+  function imGo(){
+    var have=imHave(),add=Calc.impStore(IM.rows,have),n=Object.keys(add).length;
+    if(!n){setMsg($('im-save-msg'),'入れる日がありません',true);return}
+    var all=Object.assign({},imLoad(),add);
+    if(!imSave(all)){setMsg($('im-save-msg'),'保存できませんでした。もう一度押してください',true);return}
+    $('im-done-h').textContent=n+'日分を入れました';
+    IM.rows=[];IM.last=Object.keys(add).sort().pop();
+    imSetStage('done');renderRecords();
+  }
+  function imWire(){
+    $('my-import').addEventListener('click',imOpen);
+    $('im-back').addEventListener('click',function(){if(IM.stage==='check'){IM.rows=[];imPickRender();imSetStage('pick')}else{IM.run++;show('my')}});
+    $('im-bimg').addEventListener('click',function(){$('im-img').value='';$('im-img').click()});
+    $('im-bfile').addEventListener('click',function(){$('im-file').value='';$('im-file').click()});
+    $('im-img').addEventListener('change',function(){imPickImages(this.files)});
+    $('im-file').addEventListener('change',function(){imPickFile(this.files&&this.files[0])});
+    $('im-read-x').addEventListener('click',function(){IM.run++;imPickRender();imSetStage('pick')});
+    $('im-cancel').addEventListener('click',function(){IM.rows=[];show('my')});
+    $('im-go').addEventListener('click',imGo);
+    $('im-e-ok').addEventListener('click',imEditOk);
+    $('im-e-x').addEventListener('click',function(){IM.edit=-1;$('im-edit').hidden=true});
+    // 消す：全部。戻せないので、画面の中で確かめの一段を入れる
+    $('im-del').addEventListener('click',function(){$('im-del-ask').hidden=false;$('im-del').hidden=true});
+    $('im-del-no').addEventListener('click',function(){$('im-del-ask').hidden=true;$('im-del').hidden=false});
+    $('im-del-yes').addEventListener('click',function(){
+      if(!imSave({})){setMsg($('im-del-msg'),'消せませんでした。もう一度押してください',true);return}
+      imPickRender();setMsg($('im-msg'),'消しました');renderRecords();
+    });
+    $('im-d-rec').addEventListener('click',function(){var g=IM.last||'';if(g)S.viewTerm=Calc.termOf(g,S.me.closeDay).id;S.rcSub='d';goTab('records')});
+    $('im-d-my').addEventListener('click',function(){show('my')});
+  }
   // 記録の日を開く（記録の表と、過去の日を探すの両方から使う）。backScroll は「戻る」で戻った時に見せる枠（2026-11-25 本人）
-  function openDay(r,backScroll){RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({weather:r.weather,crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
+  function openDay(r,backScroll){if(r.imported){imOpen();return}RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({weather:r.weather,crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
   // ===== 過去の日を探す =====
   var SR={dow:[],per:[],crowd:[],wx:[],word:'',ts:'',te:'',tmin:''};
   // 時間帯：選べる時刻は「日付が切り替わる時刻」から1日分（例 6時〜翌6時）。値は 6〜30 の数（24以上は翌日）
@@ -3162,7 +3537,7 @@ var Calc=(function(){
     var any=SR.dow.length||SR.per.length||SR.crowd.length||SR.wx.length||srWords().length||tw;
     $('sr-res').hidden=!any;$('sr-hint').hidden=!!any;
     if(!any)return;
-    var all=S.reports.filter(function(r){return r.sales!=null}),hit=all.filter(srMatch).filter(function(r){return !tw||srTimeMatch(r,tw,cnt)}).sort(function(a,b){return a.date<b.date?1:-1});
+    var all=ownReports().filter(function(r){return r.sales!=null}),hit=all.filter(srMatch).filter(function(r){return !tw||srTimeMatch(r,tw,cnt)}).sort(function(a,b){return a.date<b.date?1:-1});
     var labels=[];
     if(SR.dow.length)labels.push(SR.dow.map(function(v){return '日月火水木金土'[+v]}).join('・')+'曜');
     SR.per.forEach(function(p){labels.push({p1:'1〜10日',p2:'11〜20日',p3:'21日〜月末',p25:'25日〜月末'}[p])});
@@ -3200,7 +3575,7 @@ var Calc=(function(){
   function setupRecords(){
     setupSearch();
     function move(step){
-      var groups=Calc.groupTerms(S.reports,S.me.closeDay,todayIso());
+      var groups=Calc.groupTerms(ownReports(),S.me.closeDay,todayIso());
       var vi=groups.findIndex(function(g){return g.term.id===S.viewTerm}),ni=vi+step;
       if(vi<0||ni<0||ni>=groups.length)return;
       S.viewTerm=groups[ni].term.id;renderRecords();
@@ -5908,7 +6283,7 @@ var Calc=(function(){
     // 感想・困ったことを送る（2026-11-29 本人。同僚の連絡先が無いので、アプリの中から声を集める）。1枚の画面にして、下に「やめる」「送る」（2026-12-01 本人）
     $('fb-open').addEventListener('click',function(){$('fb-who').textContent='名前は、ニックネーム（'+(S.me.nick||S.me.name||'')+'）で届きます。';setMsg($('fb-msg'),'');show('fb');$('fb-text').focus()});
     $('fb-back').addEventListener('click',function(){show('my')});
-    pmWire();
+    pmWire();imWire();
     $('fb-cancel').addEventListener('click',function(){show('my')});
     $('fb-send').addEventListener('click',function(){
       var t=$('fb-text').value.trim();
@@ -6021,6 +6396,8 @@ var Calc=(function(){
     function copy(o){return JSON.parse(JSON.stringify(o))}
     function call(a,d){
       if(a==='load')return delay({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null,hwy:{checked:iso0+' 06:00',off:false,hanshin:{n:1,links:['/drivers/douro/files/20261207_wangansen.pdf']},nexco:{has:true}}});
+      // 他社の取り込みの見本：AI の代わりに、決まった作り物の返りを返す（日付は今日から数える。1日は Taxi Labo の日報がある日、1日は売上が読めない日、1日は回数が読めない日）
+      if(a==='importRead'){var ib=[[-124,48200,21,860,212],[-122,52900,24,845,228],[-120,null,19,820,196],[-117,46300,20,850,204],[-115,50100,null,870,219],[-113,44800,18,830,190],[-109,55400,25,855,231]],id=ib.map(function(x){return {date:Calc.addDays(iso0,x[0]),sales:x[1],rides:x[2],minutes:x[3],km:x[4]}});if(reports.length)id.push({date:reports[0].date,sales:47100,rides:20,minutes:825,km:200});return delay({ok:true,days:id,explain:['『売上（税込）』の列を、税抜売上として読みました（÷1.1）','『実車回数』を営業回数として読みました','『拘束時間』を乗務時間、『走行』を走行距離として読みました'],model:'demo'},1200)}
       if(a==='saveSettings'){Object.assign(me,d.settings);return delay({ok:true})}
       if(a==='saveSlots')return delay({ok:true,saved:[]});
       if(a==='bandCompare'){var bc=function(f){return (d.bands||[]).map(function(b){return b.length?Math.round(b.length*1250*f/100)*100:null})};var gg=[];for(var q=0;q<=(d.groups||0);q++)gg.push({n:24,all:bc(1-q*0.03),top:bc(1.55-q*0.03),allDay:52000,topDay:81000});return delay({ok:true,area:me.area||'',pref:me.pref||'大阪府',shift:me.shift||'夜勤',min:3,groups:gg})} // 見本の比べる数字（作り物）
