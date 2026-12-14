@@ -2112,6 +2112,8 @@ var Calc=(function(){
     });
     return out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
   }
+  // 取り込んだ日の画面の「戻る」：探す（backScroll が 'sr-card'）から開いた時は「‹ 探す」で探す枠へ、記録の日別から開いた時は「‹ 記録」
+  function impDayBack(backScroll){return backScroll?{label:'‹ 探す',scroll:backScroll}:{label:'‹ 記録',scroll:''}}
   // 「過去の月の数字」（past：{'2025-11':{…}}）が入っている月度にある、取り込みの日付の月度の名前（月ごとの合計は手入力を使うので、取り込みの日は足さない。日ごとには出る）
   function impManualTerms(dates,c,past){
     var o={};
@@ -2562,7 +2564,7 @@ var Calc=(function(){
       long:lg,stats:st,chips:chips
     };
   }
-  return {shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,DAY:DAY};
+  return {shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -3483,11 +3485,11 @@ var Calc=(function(){
     return true;
   }
   function imDayClose(){$('im-day-edit').hidden=true;$('im-edit').hidden=true;IM.editHome.appendChild($('im-edit'));$('im-day-btns').hidden=false;$('im-day-ask').hidden=true;setMsg($('im-e-msg'),'')}
-  function imDayOpen(date){
-    IM.dayDate=date;IM.edit=-1;
+  function imDayOpen(date,backScroll){
+    IM.dayDate=date;IM.edit=-1;IM.dayBack=backScroll||'';
     if(!imDayRender())return;
     $('im-day-btns').hidden=false;$('im-day-ask').hidden=true;$('im-edit').hidden=true;IM.editHome.appendChild($('im-edit'));setMsg($('im-day-msg'),'');
-    imSetStage('day');show('im');
+    imSetStage('day');$('im-back').textContent=Calc.impDayBack(IM.dayBack).label;show('im');
   }
   function imDayFix(){
     var r=imLoad()[IM.dayDate];if(!r)return;
@@ -3515,7 +3517,11 @@ var Calc=(function(){
     if(!imSave(all)){setMsg($('im-day-msg'),'消せませんでした。もう一度押してください',true);return}
     imDayBack();
   }
-  function imDayBack(){IM.dayDate='';renderRecords();show('records')}
+  // 開いた元（記録の日別／過去の日を探す）に戻る。探すから開いた時は、探した条件と結果を出し直して、探す枠まで動かす（消した日・直した数字も反映）
+  function imDayBack(){
+    var bs=Calc.impDayBack(IM.dayBack).scroll;IM.dayDate='';renderRecords();show('records');
+    var el=bs&&$(bs);if(el)window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.pageYOffset-8));
+  }
   function imGo(){
     var have=imHave(),add=Calc.impStore(IM.rows,have),n=Object.keys(add).length;
     if(!n){setMsg($('im-save-msg'),'入れる日がありません',true);return}
@@ -3553,7 +3559,7 @@ var Calc=(function(){
     $('im-d-my').addEventListener('click',function(){show('my')});
   }
   // 記録の日を開く（記録の表と、過去の日を探すの両方から使う）。backScroll は「戻る」で戻った時に見せる枠（2026-11-25 本人）
-  function openDay(r,backScroll){if(r.imported){imDayOpen(r.date);return}RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({weather:r.weather,crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
+  function openDay(r,backScroll){if(r.imported){imDayOpen(r.date,backScroll);return}RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({weather:r.weather,crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
   // ===== 過去の日を探す =====
   var SR={dow:[],per:[],crowd:[],wx:[],word:'',ts:'',te:'',tmin:''};
   // 時間帯：選べる時刻は「日付が切り替わる時刻」から1日分（例 6時〜翌6時）。値は 6〜30 の数（24以上は翌日）
@@ -3623,7 +3629,7 @@ var Calc=(function(){
     hit.slice(0,200).forEach(function(r){
       // 押すとその日の画面へ。「戻る」で、この探す枠に戻る（2026-11-25 本人）
       var sa=[];if(r.rides!=null)sa.push(r.rides+'回');if(r.minutes)sa.push('1時間 '+yenC(r.sales/(r.minutes/60)));if(r.crowd)sa.push('人：'+r.crowd);
-      tb.appendChild(bigRow({head:dlabel2(r.date),cls:rcCls(r.date),wx:r.weather,big:yenC(r.sales),sub:sa.join('・'),win:tw&&r._win?hLabel(tw.a)+'〜'+hLabel(tw.b)+'：'+yenC(r._win.sales)+'（1時間 '+yenC(r._win.hour)+'・'+r._win.rides+'回）':'',memo:srMemoLine(r.memo),label:dlabel2(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
+      tb.appendChild(bigRow({head:dlabel2(r.date),cls:rcCls(r.date),wx:r.weather,big:yenC(r.sales),sub:sa.join('・'),tag:r.imported?'取り込み':'',win:tw&&r._win?hLabel(tw.a)+'〜'+hLabel(tw.b)+'：'+yenC(r._win.sales)+'（1時間 '+yenC(r._win.hour)+'・'+r._win.rides+'回）':'',memo:srMemoLine(r.memo),label:dlabel2(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
     });
   }
   function setupSearch(){
