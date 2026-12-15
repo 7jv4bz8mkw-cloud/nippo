@@ -4630,12 +4630,27 @@ var Calc=(function(){
     return GD.libP;
   }
   function gdReady(){return !!(window.google&&google.accounts&&google.accounts.oauth2)}
+  // iPhoneアプリの中で開いた時は、アプリの中の画面からはGoogleにログインできない（Googleが断る）。アプリにログインを頼み、トークンを受け取る（2026-12-15）
+  function gdNative(){return !!(window.TaxiGoogle&&TaxiGoogle.postMessage)}
+  var GDN={n:0,cb:{}};
+  window.__gdNative=function(id,r){var c=GDN.cb[id];if(!c)return;delete GDN.cb[id];c(r||{})};
+  function gdAskNative(prompt,w){
+    var id=String(++GDN.n);
+    GDN.cb[id]=function(r){
+      if(GD.wait===w)GD.wait=null;
+      if(r.tok){GD.tok=r.tok;GD.exp=Date.now()+(Number(r.sec)||3000)*1000;if(r.email)GD.email=r.email;w.a(r.tok)}
+      else{var e=new Error(r.err||'native');e.gm=r.gm||'Googleのログインができませんでした。もう一度お試しください。';w.b(e)}
+    };
+    try{TaxiGoogle.postMessage(JSON.stringify({op:'token',id:id,prompt:prompt}))}
+    catch(e){delete GDN.cb[id];if(GD.wait===w)GD.wait=null;var x=new Error('native');x.gm='Googleのログインを始められませんでした。もう一度お試しください。';w.b(x)}
+  }
   // トークンを取る。ボタンを押した、その場の中で呼ぶこと（Googleの画面がブロックされないため）。prompt は 'consent'（初めて）か ''
   function gdAsk(prompt){
     if(GD.tok&&Date.now()<GD.exp-60000)return Promise.resolve(GD.tok);
     if(GD.wait&&Date.now()-GD.wait.t<120000)return GD.wait.p;
     var w={t:Date.now()};w.p=new Promise(function(a,b){w.a=a;w.b=b});GD.wait=w;
     var fail=function(code,gm){if(GD.wait===w)GD.wait=null;var e=new Error(code);e.gm=gm;w.b(e)};
+    if(gdNative()){gdAskNative(prompt,w);return w.p}
     var go=function(){
       try{
         if(!GD.tc)GD.tc=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file email',
@@ -4816,7 +4831,7 @@ var Calc=(function(){
   function gdBusy(on,msg){GD.busy=on;GD.msg=on?(msg||''):GD.msg;if(on)GD.err=false;gdRender()}
   function gdInit(){
     var card=$('gd-card');if(!card)return;
-    if(!DEMO&&GDRIVE_CLIENT_ID&&gdLoad())gdLib().catch(GD_EMPTY); // 送信ボタンを押した時にすぐ使えるよう、先に読み込んでおく
+    if(!DEMO&&GDRIVE_CLIENT_ID&&gdLoad()&&!gdNative())gdLib().catch(GD_EMPTY); // 送信ボタンを押した時にすぐ使えるよう、先に読み込んでおく
     card.addEventListener('click',function(ev){
       var t=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!t||GD.busy)return;
       if(t.id==='gd-go'){
@@ -4841,6 +4856,7 @@ var Calc=(function(){
         tk2.then(function(){return gdSync(g,ds,{meisai:!!g.meisai})}).then(function(){gdDone(g.pend||[],true);gdBusy(false);gdSet('書きました。')},function(e){gdBusy(false);gdSet(gdMsg(e),true)});
       }else if(t.id==='gd-off'){
         try{localStorage.removeItem(GD_KEY)}catch(e){}
+        if(gdNative()){try{TaxiGoogle.postMessage(JSON.stringify({op:'signout'}))}catch(e){}}
         GD.tok=null;GD.exp=0;GD.pre=null;gdSet('連携をやめました。シートはGoogleドライブに残っています。');
       }
     });
