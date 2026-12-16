@@ -1106,6 +1106,13 @@ body.rd-on .tabbar{z-index:9}
       <label class="f" for="su-hours">1日の乗務時間（時間）</label>
       <input type="text" id="su-hours" inputmode="decimal" autocomplete="off">
       </div>
+      <div class="cw" style="order:2" id="su-usual-wrap">
+      <label class="f" for="su-udep">普段の出庫の時刻（空でもよい）</label>
+      <input type="time" id="su-udep" autocomplete="off">
+      <label class="f" for="su-uret">普段の帰庫の時刻（空でもよい。出庫より前なら翌日）</label>
+      <input type="time" id="su-uret" autocomplete="off">
+      <p class="t" style="margin:4px 0 0">夜勤の人は、締め日の夜に出た乗務を終えた後しばらく、ホームの「今月」を前の月度のまま見られます（例 17:00 出庫・翌 5:30 帰庫）。</p>
+      </div>
       <div class="cw" style="order:3">
       <label class="f" for="su-close">締め日（日。この日の次の日から次の月度）</label>
       <input type="text" id="su-close" inputmode="numeric" autocomplete="off">
@@ -1862,6 +1869,19 @@ var Calc=(function(){
     return m&&m.crossed?addDays(n.iso,-1):n.iso;
   }
 
+  // ホームの「今月」に使う日付（2026-12-16 本人）。夜勤で、締め日の夜に出た乗務を帰庫した後しばらくは、前の月度の数字を見せる。
+  // set:{shift,usualDep,usualRet,closeDay}（"HH:MM"）、ms:今（Date.now() のような数）、baseIso:いつもの「今日」。
+  // 夜勤・普段の出庫と帰庫が入っている・帰庫が日をまたぐ（帰庫<=出庫）・今日 D が月度の初日（D と前の日が別の月度）・今が「普段の帰庫＋3時間」より前 のすべてに当てはまる時だけ、前の日（D-1）を返す。それ以外は baseIso のまま
+  var HOME_AFTER_MIN=180;
+  function homeDate(set,ms,baseIso){
+    if(!set||set.shift!=='夜勤')return baseIso;
+    var dep=toM(set.usualDep),ret=toM(set.usualRet);
+    if(dep===null||ret===null||ret>dep)return baseIso;
+    var c=Number(set.closeDay)||15,n=jstNow(ms),prev=addDays(n.iso,-1);
+    if(termOf(n.iso,c).id===termOf(prev,c).id)return baseIso;
+    return n.min<Math.min(ret+HOME_AFTER_MIN,1440)?prev:baseIso;
+  }
+
   // 「25,000」「2万5000円」「二万五千円です」のような書き方・言い方を数字にする
   var KD={'〇':0,'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
   var KU={'十':10,'百':100,'千':1000};
@@ -2565,7 +2585,7 @@ var Calc=(function(){
       long:lg,stats:st,chips:chips
     };
   }
-  return {shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,DAY:DAY};
+  return {shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,homeDate:homeDate,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -2636,7 +2656,9 @@ var Calc=(function(){
 
   // ===== 数字の組み立て =====
   function todayIso(){return Calc.todayKey(S.today,Date.now())}
-  function curTerm(){return Calc.termOf(todayIso(),S.me.closeDay)}
+  // ホームの「今月」に使う日付。夜勤の人が締め日の夜の乗務を終えた後しばらくは前の月度の日（Calc.homeDate。今日のタブ・日報の日付・順位は todayIso のまま。2026-12-16 本人）
+  function homeIso(){return Calc.homeDate(S.me,Date.now(),todayIso())}
+  function curTerm(){return Calc.termOf(homeIso(),S.me.closeDay)}
   function defaultPlan(){
     var best=null;
     Object.keys(S.terms).forEach(function(id){if(S.terms[id].planDays!=null&&(!best||id>best))best=id});
@@ -2649,7 +2671,7 @@ var Calc=(function(){
   function daysOfTerm(t){return ownReports().filter(function(d){return d.date>=t.start&&d.date<=t.end})}
   function curSummary(){
     var t=curTerm(),doc=termDoc(t.id);
-    return {t:t,doc:doc,s:Calc.summary({days:daysOfTerm(t),term:t,goal:doc.goal,planDays:doc.planDays,today:todayIso(),set:S.me})};
+    return {t:t,doc:doc,s:Calc.summary({days:daysOfTerm(t),term:t,goal:doc.goal,planDays:doc.planDays,today:homeIso(),set:S.me})};
   }
 
   // ===== 画面の切り替え =====
@@ -4958,7 +4980,7 @@ var Calc=(function(){
     $('su-auto').checked=m.reportType!=='手書き日報';$('su-hand').checked=m.reportType==='手書き日報';
     $('su-join').checked=!!m.rankJoin&&m.reportType!=='手書き日報';$('su-nick').value=m.nick||'';
     applyType();
-    $('su-rate').value=m.rate;$('su-hours').value=m.dayHours;$('su-close').value=m.closeDay;
+    $('su-rate').value=m.rate;$('su-hours').value=m.dayHours;$('su-udep').value=m.usualDep||'';$('su-uret').value=m.usualRet||'';$('su-close').value=m.closeDay;
     $('su-mode-days').checked=m.mode!=='hours';$('su-mode-hours').checked=m.mode==='hours';
     $('su-plan').value=termDoc(curTerm().id).planDays;$('su-limit').value=m.limitHours;$('su-week').value=String(m.weekStart==null?3:m.weekStart);$('su-cut').value=String(Calc.dayCutOf(m));$('su-apps').checked=!!m.appSales;
     fillPay(m);
@@ -5065,7 +5087,7 @@ var Calc=(function(){
       if(plan==null||isNaN(plan)||plan<0||plan>31||Math.floor(plan)!==plan)return err('今月の出勤予定日数は、0〜31の整数で入れてください。','su-plan');
       if(limit==null||isNaN(limit)||limit<1||limit>744)return err('月の乗務時間の上限は、1〜744の数字で入れてください（例 288）。','su-limit');
       var pc=payCollect(kojin);if(pc.err)return err(pc.err,pc.id);
-      var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',city:$('su-city').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),dayCut:Number($('su-cut').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,configured:true};me.pay=pc.pay;
+      var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',city:$('su-city').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),dayCut:Number($('su-cut').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,usualDep:$('su-udep').value||'',usualRet:$('su-uret').value||'',configured:true};me.pay=pc.pay;
       setMsg($('su-msg'),'保存しています');$('su-go').disabled=true;
       api('saveSettings',{settings:me}).then(function(){
         Object.assign(S.me,me);
