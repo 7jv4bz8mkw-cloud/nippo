@@ -990,6 +990,11 @@ body.rd-on .tabbar{z-index:9}
 .rd-row2 .later{background:#E2E8F0;color:#334155}
 .rd-row2 .save{background:#1D63ED;color:#fff}
 .rd-err{color:#DC2626;font-size:13.5px;font-weight:700;margin:10px 0 0}
+.rd-odo .rd-in input{font-size:20px}
+.rd-dist{font-size:15px;font-weight:700;margin:10px 0 0}
+.rd-chk{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;margin:14px 0 0;min-height:44px}
+.rd-chk input{width:22px;height:22px;flex:none;margin:0}
+.rd-f textarea.rd-ta{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px;min-height:84px;resize:vertical}
 .rd-day{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .rd-day button{font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid #CBD5E1;background:var(--panel);color:var(--fg);border-radius:12px;padding:10px 4px;cursor:pointer;line-height:1.3}
 .rd-day button small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
@@ -1040,6 +1045,11 @@ body.rd-on .tabbar{z-index:9}
       <div class="chkrow">
         <label class="chk"><input type="checkbox" id="su-hojin" checked><span>法人タクシー<small>会社の乗務員</small></span></label>
         <label class="chk"><input type="checkbox" id="su-kojin"><span>個人タクシー</span></label>
+      </div>
+      <div id="su-carno-wrap" hidden>
+      <label class="f" for="su-carno">車の登録番号（ナンバー）</label>
+      <input type="text" id="su-carno" autocomplete="off" maxlength="30" placeholder="例 なにわ 500 あ 12-34">
+      <p class="t" style="margin:4px 0 0">乗務記録に載せます。この電話の中だけに残します</p>
       </div>
       <label class="f" for="su-pref">営業する都道府県</label>
       <select id="su-pref"></select>
@@ -2585,7 +2595,20 @@ var Calc=(function(){
       long:lg,stats:st,chips:chips
     };
   }
-  return {shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,homeDate:homeDate,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,DAY:DAY};
+  // 乗務記録（個人タクシー）：メーターの積算キロ。空は null、数でない・大きすぎる・小数2桁以上は NaN。整数か小数1桁まで
+  function odoParse(v){
+    var t=String(v==null?'':v).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[．。]/g,'.').replace(/[,，\s]|km|キロ|ｋｍ/gi,'');
+    if(t==='')return null;
+    if(!/^\d+(\.\d)?$/.test(t))return NaN;
+    var n=Number(t);return n>9999999?NaN:n;
+  }
+  // 出庫と帰庫の積算キロの差。どちらかが無ければ null、帰庫が小さければ {err:true}
+  function odoDist(dep,ret){
+    if(dep==null||ret==null||isNaN(dep)||isNaN(ret))return null;
+    if(ret<dep)return {err:true};
+    return {km:Math.round((ret-dep)*10)/10};
+  }
+  return {odoParse:odoParse,odoDist:odoDist,shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,homeDate:homeDate,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -4944,10 +4967,15 @@ var Calc=(function(){
 
   // ===== 設定 =====
   // 日報の種類：手書き日報なら、参加のチェックと呼び名の欄を出さない
+  // 車の登録番号は、この電話の中だけに置く（サーバーには送らない）
+  function carNoKey(){return 'nippo_carno'+(DEMO?'_demo':'')}
+  function carNoGet(){try{return localStorage.getItem(carNoKey())||''}catch(e){return ''}}
+  function carNoSet(v){try{if(v)localStorage.setItem(carNoKey(),v);else localStorage.removeItem(carNoKey())}catch(e){}}
   function applyKind(){
     var kojin=$('su-kojin').checked;
     $('su-contract-wrap').hidden=kojin;$('su-rate-wrap').hidden=kojin; // 個人タクシーは、雇用形態と歩合の割合を使わない（2026-11-24 本人）
     $('su-al-sec').hidden=kojin; // 個人タクシーは手当も使わない。決済の手数料だけ（2026-12-05）
+    $('su-carno-wrap').hidden=!kojin; // 車の登録番号は個人タクシーだけ（乗務記録に載せる。2026-12-17 本人）
   }
   function applyType(){
     var hand=$('su-hand').checked;
@@ -4982,6 +5010,7 @@ var Calc=(function(){
     $('su-pref').value=m.pref||'大阪府';fillAreas(m.area||'');fillCities(m.city||'');
     $('su-sei').checked=m.contract!=='嘱託';$('su-sho').checked=m.contract==='嘱託';
     $('su-hojin').checked=m.kind!=='個人タクシー';$('su-kojin').checked=m.kind==='個人タクシー';applyKind();
+    $('su-carno').value=carNoGet();
     $('su-day').checked=m.shift!=='夜勤'&&m.shift!=='隔日勤務';$('su-night').checked=m.shift==='夜勤';$('su-kaku').checked=m.shift==='隔日勤務';
     $('su-name').value=m.configured?(m.name||''):''; /* はじめの設定では空にする（作り手が付けた名前のメモをニックネームにしない。2026-11-20） */
     $('su-auto').checked=m.reportType!=='手書き日報';$('su-hand').checked=m.reportType==='手書き日報';
@@ -5095,6 +5124,7 @@ var Calc=(function(){
       if(limit==null||isNaN(limit)||limit<1||limit>744)return err('月の乗務時間の上限は、1〜744の数字で入れてください（例 288）。','su-limit');
       var pc=payCollect(kojin);if(pc.err)return err(pc.err,pc.id);
       var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',city:$('su-city').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),dayCut:Number($('su-cut').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,usualDep:$('su-udep').value||'',usualRet:$('su-uret').value||'',configured:true};me.pay=pc.pay;
+      if(kojin)carNoSet($('su-carno').value.trim()); // 法人に切り替えた時は、置いたままにして触らない
       setMsg($('su-msg'),'保存しています');$('su-go').disabled=true;
       api('saveSettings',{settings:me}).then(function(){
         Object.assign(S.me,me);
@@ -5429,7 +5459,7 @@ var Calc=(function(){
   // ===== 乗車・降車ボタン（手書き日報の人。2026-12-10 本人） =====
   // 下の真ん中の丸をタクシーにし、押すと乗車・降車の画面を出す。押した時刻と、GPSの場所（乗った所・降りた所だけ。走った道は取らない）を電話の中に残す。
   // 記録は全乗車明細（nippo_meisai_）の形にも書くので、時間帯の売上・記録の明細にそのまま使える。日報の数字（売上・回数・時間）は、帰庫の後に乗車の記録から入れる
-  var RD={open:false,view:'main',editId:null,date:null,fresh:null,askRet:false,askDel:false,err:'',darkT:null,tick:null,camSvg:''};
+  var RD={open:false,view:'main',editId:null,date:null,fresh:null,askRet:false,askDel:false,odoLater:'',err:'',darkT:null,tick:null,camSvg:''};
   var RD_KINDS=[['tsuke','付け待ち'],['go','GO'],['uber','Uber'],['didi','DiDi'],['other','その他アプリ'],['musen','無線']];
   var RD_PAYS=[['credit','クレジット'],['qr','QRコード'],['ic','交通系IC'],['ticket','チケット'],['gopay','GO Pay'],['uber','Uber']]; // 何も選ばない時は現金（2026-12-10 本人）
   var RD_TAXI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h5V5h-5z"/><path d="M5.2 10.5l1.5-4a2 2 0 0 1 1.9-1.3h6.8a2 2 0 0 1 1.9 1.3l1.5 4"/><rect x="3" y="10.5" width="18" height="6.5" rx="2"/><path d="M6 20v-3M18 20v-3"/><path d="M7 13.8h.01M17 13.8h.01"/></svg>';
@@ -5567,7 +5597,9 @@ var Calc=(function(){
     if(soft&&(RD.view==='edit'||RD.view==='done')){if(RD.view==='done'){var o0=rdLoad(RD.date),r0=rdFind(o0,RD.editId);if(r0&&$('rd-pb')){$('rd-pb').textContent=rdPlaceText(r0,'b');$('rd-pa').textContent=rdPlaceText(r0,'a')}}return}
     rdPos2(s);var h='<div class="rd-grab"></div>';
     if(RD.view==='main')h+=rdMainHtml();else if(RD.view==='done')h+=rdDoneHtml();else if(RD.view==='list')h+=rdListHtml();else if(RD.view==='edit')h+=rdEditHtml();else if(RD.view==='after')h+=rdAfterHtml();
+    var keep={},act=document.activeElement&&document.activeElement.id;[].forEach.call(s.querySelectorAll('[data-keep]'),function(e){keep[e.id]=e.type==='checkbox'?e.checked:e.value}); // 乗務記録の入力の途中は、GPSの地名が入って描き直しても消さない
     var st=s.scrollTop;s.innerHTML=h;if(soft)s.scrollTop=st;else s.scrollTop=0;
+    if(soft)Object.keys(keep).forEach(function(id){var e=$(id);if(!e)return;if(e.type==='checkbox'){e.checked=keep[id];var w=$(id.replace(/-inc$/,'-incw'));if(w)w.hidden=!keep[id]}else e.value=keep[id];if(id===act)try{e.focus()}catch(x){}});
     rdWire(s);rdDarkLater();
   }
   function rdHead(t,back){return '<div class="rd-hd">'+(back?'<button type="button" class="rd-back" data-go="'+back+'">‹ もどる</button>':'<h2>'+esc(t)+'</h2>')+'<button type="button" class="rd-x" data-x="1" aria-label="閉じる">×</button></div>'+(back?'<h2 style="margin:0 0 10px;font-size:18px">'+esc(t)+'</h2>':'')}
@@ -5589,6 +5621,69 @@ var Calc=(function(){
     if(RD.askRet)h+='<div class="rd-ask"><b>帰庫にしますか？</b><br>今日の勤務を終わりにします。<div class="rd-row2"><button type="button" class="later" data-ret="no">やめる</button><button type="button" class="save" data-ret="yes">帰庫にする</button></div></div>';
     return h;
   }
+  // ----- 乗務記録（個人タクシーだけ）：メーターの積算キロ・事故や大きな遅れ（2026-12-17 本人） -----
+  function rdKojin(){return !!(S.me&&S.me.kind==='個人タクシー')}
+  function rdOdoFld(id,label,v,keep){return '<div class="rd-f rd-odo"><label for="'+id+'">'+label+'</label><div class="rd-in"><input id="'+id+'" inputmode="decimal" autocomplete="off" placeholder="例 123456.7"'+(keep?' data-keep="1"':'')+' value="'+(v!=null?esc(String(v)):'')+'"><span>km</span></div></div>'}
+  function rdDistText(dep,ret){var d=Calc.odoDist(dep,ret);if(!d)return '';return d.err?'<span class="rd-err" style="margin:0">帰庫の積算キロが、出庫より小さくなっています。数字を確かめてください。</span>':'今日走った距離 '+d.km.toLocaleString('ja-JP')+'km（積算キロの差）'}
+  function rdIncFld(prefix,inc,keep){var on=!!(inc&&inc.on);return '<label class="rd-chk"><input type="checkbox" id="'+prefix+'-inc"'+(on?' checked':'')+(keep?' data-keep="1"':'')+'>事故・大きな遅れがあった</label><div id="'+prefix+'-incw"'+(on?'':' hidden')+'><textarea class="rd-ta" id="'+prefix+'-inct" maxlength="400" placeholder="例 14:20 本町の交差点で接触。けが人なし"'+(keep?' data-keep="1"':'')+'>'+esc(on?inc.text||'':'')+'</textarea><p class="t" style="margin:4px 0 0">400字まで</p></div>'}
+  function rdMainOdoHtml(o){
+    if(!rdKojin()||!o.dep)return '';
+    if(o.dep.odo!=null)return '<p class="rd-note">出庫の時の積算キロ：'+Number(o.dep.odo).toLocaleString('ja-JP')+'km（直す時は「全部の乗車を見る」から）</p>';
+    if(RD.odoLater===RD.date)return '';
+    return '<div class="rd-card"><h3>メーターの積算キロ</h3>'+rdOdoFld('rd-odo-dep','出庫の時のメーターの積算キロ','',true)+'<p class="rd-err" id="rd-oerr" hidden></p><div class="rd-row2"><button type="button" class="later" data-odo="later">あとで</button><button type="button" class="save" data-odo="dep">保存</button></div></div>';
+  }
+  function rdAfterRecHtml(o){
+    if(!rdKojin())return '';
+    var dv=o.dep&&o.dep.odo!=null?o.dep.odo:null;
+    return '<div class="rd-card"><h3>乗務記録</h3>'+rdOdoFld('rd-odo-ret','帰庫の時のメーターの積算キロ',o.ret&&o.ret.odo,true)+'<p class="rd-dist" id="rd-dist" data-dep="'+(dv==null?'':dv)+'">'+(dv==null?'出庫の時の積算キロが入っていません。入れると、走った距離が出ます（「全部の乗車を見る」から入れられます）。':rdDistText(dv,o.ret&&o.ret.odo))+'</p>'+rdIncFld('rd-af',o.ret&&o.ret.incident,true)+'<p class="rd-err" id="rd-oerr" hidden></p><div class="rd-row2"><button type="button" class="later" data-odo="skip">あとで</button><button type="button" class="save" data-odo="after">保存</button></div></div>';
+  }
+  function rdListRecHtml(o){
+    if(!rdKojin())return '';
+    var h='';
+    if(o.dep)h+=rdOdoFld('rd-l-odo-dep','出庫の時の積算キロ',o.dep.odo);
+    if(o.ret){h+=rdOdoFld('rd-l-odo-ret','帰庫の時の積算キロ',o.ret.odo)+rdIncFld('rd-l',o.ret.incident)}
+    else h+='<p class="t" style="margin:10px 0 0">帰庫の時刻を入れると、帰庫の積算キロと事故・大きな遅れの欄が出ます。</p>';
+    return h+'<p class="rd-err" id="rd-oerr" hidden></p>';
+  }
+  function rdOdoErr(t){var e=$('rd-oerr');if(e){e.textContent=t;e.hidden=!t}}
+  function rdOdoSave(which){
+    var o=rdLoad(RD.date),v;
+    if(which==='later'){RD.odoLater=RD.date;rdRender(true);return}
+    if(which==='skip'){RD.view='main';RD.date=rdCurDate();rdRender();return}
+    if(which==='dep'){
+      v=Calc.odoParse($('rd-odo-dep').value);
+      if(v===null){rdOdoErr('積算キロを入れてください。');return}
+      if(isNaN(v)){rdOdoErr('積算キロは、数字で入れてください（小数は1桁まで）。');return}
+      if(!o.dep)return;o.dep.odo=v;rdSave(o);showToast('出庫の積算キロを保存しました');rdRender(true);return;
+    }
+    if(which==='after'){
+      v=Calc.odoParse($('rd-odo-ret').value);
+      if(v!==null&&isNaN(v)){rdOdoErr('積算キロは、数字で入れてください（小数は1桁まで）。');return}
+      var d=Calc.odoDist(o.dep&&o.dep.odo,v);if(d&&d.err){rdOdoErr('帰庫の積算キロが、出庫（'+Number(o.dep.odo).toLocaleString('ja-JP')+'km）より小さくなっています。数字を確かめてください。');return}
+      var on=$('rd-af-inc').checked,tx=$('rd-af-inct').value.trim().slice(0,400);
+      if(on&&!tx){rdOdoErr('事故・大きな遅れの中身を書いてください。');return}
+      if(!o.ret)return;
+      if(v==null)delete o.ret.odo;else o.ret.odo=v;
+      if(on)o.ret.incident={on:true,text:tx};else delete o.ret.incident;
+      rdSave(o);showToast('乗務記録を保存しました');rdOdoErr('');rdRender(true);
+    }
+  }
+  // 一覧の画面：直したらその場で保存する（時刻の欄と同じ）
+  function rdListRecChange(which){
+    var o=rdLoad(RD.date),v;
+    if(which==='dep'||which==='ret'){
+      var el=$('rd-l-odo-'+which);v=Calc.odoParse(el.value);var x=which==='dep'?o.dep:o.ret;if(!x)return;
+      if(v!==null&&isNaN(v)){rdOdoErr('積算キロは、数字で入れてください（小数は1桁まで）。');return}
+      var dv=which==='dep'?v:(o.dep&&o.dep.odo),rv=which==='ret'?v:(o.ret&&o.ret.odo),d=Calc.odoDist(dv,rv);
+      if(d&&d.err){rdOdoErr('帰庫の積算キロが、出庫より小さくなっています。数字を確かめてください。');return}
+      if(v==null)delete x.odo;else x.odo=v;rdOdoErr('');rdSave(o);showToast((which==='dep'?'出庫':'帰庫')+'の積算キロを直しました');return;
+    }
+    if(!o.ret)return;
+    var on=$('rd-l-inc').checked,tx=$('rd-l-inct').value.trim().slice(0,400);$('rd-l-incw').hidden=!on;
+    if(!on){delete o.ret.incident;rdOdoErr('');rdSave(o);showToast('事故・大きな遅れの記録を消しました');return}
+    if(!tx){rdOdoErr('事故・大きな遅れの中身を書いてください。');return}
+    o.ret.incident={on:true,text:tx};rdOdoErr('');rdSave(o);showToast('事故・大きな遅れを保存しました');
+  }
   function rdMainHtml(){
     var o=rdLoad(RD.date),r=rdRiding(o),br=rdOnBreak(o),now=Date.now(),h=rdHead('乗車・降車');
     if(r){
@@ -5603,7 +5698,7 @@ var Calc=(function(){
     h+='<div class="rd-btns"><button type="button" class="rd-btn board" id="rd-b"'+(r?' disabled':'')+'>乗車<small>'+(r?'乗車中です':'お客さんが乗った')+'</small></button><button type="button" class="rd-btn alight" id="rd-a"'+(r?'':' disabled')+'>降車<small>'+(r?'お客さんが降りた':'乗車中だけ押せます')+'</small></button></div>';
     // 乗車の種類は、降車の後の料金の画面で選ぶ（いつ押すか迷わないように。2026-12-13 本人）
     h+=r?'<button type="button" class="rd-link" data-undo="1">まちがえて押した時は、乗車を取り消す</button>':'<p class="rd-note">押した時刻と、GPSで乗った所・降りた所を、この電話に残します。</p>';
-    h+=rdTodayCard(o)+rdDayBtns(o,r);
+    h+=rdTodayCard(o)+rdDayBtns(o,r)+rdMainOdoHtml(o);
     h+='<button type="button" class="rd-big sub" data-go="report">日報の数字を入れる</button>';
     return h;
   }
@@ -5621,7 +5716,7 @@ var Calc=(function(){
   function rdListHtml(){
     var o=rdLoad(RD.date),d=rdDone(o),h=rdHead(dlabel(RD.date)+'の乗車','main');
     h+='<div class="rd-f" style="margin-top:0"><label for="rd-date">日を変える</label><input type="date" id="rd-date" class="rd-tx" value="'+RD.date+'" max="'+Calc.jstNow(Date.now()).iso+'"></div>';
-    h+='<div class="rd-card"><h3>出庫・帰庫</h3><div class="rd-g2 rd-f" style="margin-top:0"><div><label for="rd-dep">出庫</label><input type="time" id="rd-dep" value="'+(o.dep?rdHM(o.dep.t):'')+'"></div><div><label for="rd-ret">帰庫</label><input type="time" id="rd-ret" value="'+(o.ret?rdHM(o.ret.t):'')+'"></div></div></div>';
+    h+='<div class="rd-card"><h3>出庫・帰庫</h3><div class="rd-g2 rd-f" style="margin-top:0"><div><label for="rd-dep">出庫</label><input type="time" id="rd-dep" value="'+(o.dep?rdHM(o.dep.t):'')+'"></div><div><label for="rd-ret">帰庫</label><input type="time" id="rd-ret" value="'+(o.ret?rdHM(o.ret.t):'')+'"></div></div>'+rdListRecHtml(o)+'</div>';
     h+='<div class="rd-card"><h3>乗車 '+d.length+'回</h3>';
     h+=d.length?'<ul class="rd-list">'+d.map(function(r,i){return '<li><button type="button" data-edit="'+esc(r.id)+'"><span class="n">'+(i+1)+'</span><span class="t">'+rdHM(r.bt)+'〜'+rdHM(r.at)+'</span><span class="p">'+esc((r.bPlace||'—')+' → '+(r.aPlace||'—'))+'</span><span class="y'+(r.fare==null?' no':'')+'">'+(r.fare==null?'料金まだ':Number(r.fare).toLocaleString('ja-JP')+'円')+'</span></button></li>'}).join('')+'</ul>':'<p class="t" style="margin:0">この日の乗車の記録はありません。</p>';
     h+='<p class="t" style="margin:8px 0 0">行を押すと、時刻・場所・料金を直せます。</p></div>';
@@ -5641,7 +5736,7 @@ var Calc=(function(){
   }
   function rdAfterHtml(){
     var o=rdLoad(RD.date),sm=rdSum(o);
-    return rdHead('帰庫しました')+'<div class="rd-done"><div class="ok">✓ おつかれさまでした</div><div class="rd-trip"><span>出庫</span><b>'+(o.dep?rdHM(o.dep.t):'—')+'</b><span>帰庫</span><b>'+rdHM(o.ret.t)+'</b><span>乗車</span><b>'+sm.n+'回</b><span>料金</span><b>'+sm.yen.toLocaleString('ja-JP')+'円（税込）</b></div>'+(sm.unf?'<p class="rd-err">料金をまだ入れていない乗車が '+sm.unf+'回あります。</p>':'')+'</div>'+
+    return rdHead('帰庫しました')+'<div class="rd-done"><div class="ok">✓ おつかれさまでした</div><div class="rd-trip"><span>出庫</span><b>'+(o.dep?rdHM(o.dep.t):'—')+'</b><span>帰庫</span><b>'+rdHM(o.ret.t)+'</b><span>乗車</span><b>'+sm.n+'回</b><span>料金</span><b>'+sm.yen.toLocaleString('ja-JP')+'円（税込）</b></div>'+(sm.unf?'<p class="rd-err">料金をまだ入れていない乗車が '+sm.unf+'回あります。</p>':'')+'</div>'+rdAfterRecHtml(o)+
       '<button type="button" class="rd-big" data-go="report">この記録から日報の数字を入れる</button>'+(sm.unf?'<button type="button" class="rd-big sub" data-go="list">先に料金を入れる</button>':'');
   }
   // 入れた金額を数にする（空は null）
@@ -5672,11 +5767,16 @@ var Calc=(function(){
     if(dc){dc.addEventListener('click',function(){dc.setAttribute('aria-pressed',String(dc.getAttribute('aria-pressed')!=='true'));dt2()});yi.addEventListener('input',dt2);dt2()}
     q('[data-del]',function(b){var v=b.dataset.del;if(v==='ask'){RD.askDel=true;rdRender(true);return}if(v==='no'){RD.askDel=false;rdRender(true);return}var o=rdLoad(RD.date);o.rides=o.rides.filter(function(x){return x.id!==RD.editId});rdSave(o);RD.askDel=false;RD.view='list';showToast('乗車を消しました');rdRender()});
     q('[data-day]',function(b){rdDay(b.dataset.day)});
+    q('[data-odo]',function(b){rdOdoSave(b.dataset.odo)});
+    var od=$('rd-odo-ret');if(od)od.addEventListener('input',function(){var p=$('rd-dist');if(!p||!p.dataset.dep)return;p.innerHTML=rdDistText(Number(p.dataset.dep),Calc.odoParse(od.value))});
+    [['rd-af-inc','rd-af-incw','rd-af-inct'],['rd-l-inc','rd-l-incw','rd-l-inct']].forEach(function(a){var c=$(a[0]);if(!c)return;c.addEventListener('change',function(){$(a[1]).hidden=!c.checked;if(c.checked)try{$(a[2]).focus()}catch(e){}if(a[0]==='rd-l-inc')rdListRecChange('inc')})});
+    var lt=$('rd-l-inct');if(lt)lt.addEventListener('change',function(){rdListRecChange('inc')});
+    ['dep','ret'].forEach(function(k){var e=$('rd-l-odo-'+k);if(e)e.addEventListener('change',function(){rdListRecChange(k)})});
     q('[data-ret]',function(b){if(b.dataset.ret==='no'){RD.askRet=false;rdRender(true);return}rdReturn()});
     var dt=$('rd-date');if(dt)dt.addEventListener('change',function(){if(/^\d{4}-\d{2}-\d{2}$/.test(dt.value)){RD.date=dt.value;rdRender()}});
     ['dep','ret'].forEach(function(k){var el=$('rd-'+k);if(!el)return;el.addEventListener('change',function(){
       var o=rdLoad(RD.date);if(!el.value){o[k]=null}else{var t=rdMs(RD.date,el.value,k==='dep'?null:o);if(k==='dep')t=Date.parse(RD.date+'T'+el.value+':00+09:00')+(+el.value.slice(0,2)<Calc.dayCutOf(S.me)?86400000:0);if(o[k])o[k].t=t;else o[k]={id:k,t:t,hand:true}}
-      rdSave(o);showToast((k==='dep'?'出庫':'帰庫')+'の時刻を直しました');
+      rdSave(o);showToast((k==='dep'?'出庫':'帰庫')+'の時刻を直しました');if(rdKojin())rdRender(true);
     })});
   }
   function rdBoard(){
@@ -5694,7 +5794,7 @@ var Calc=(function(){
   }
   function rdDay(k){
     var o=rdLoad(RD.date),now=Date.now();
-    if(k==='dep'){if(o.dep)return;o.dep={id:'dep',t:now};rdSave(o);rdGeo(RD.date,'dep','p');showToast('出庫 '+rdHM(now)+' を記録しました');rdRender(true);return}
+    if(k==='dep'){if(o.dep)return;RD.odoLater='';o.dep={id:'dep',t:now};rdSave(o);rdGeo(RD.date,'dep','p');showToast('出庫 '+rdHM(now)+' を記録しました');rdRender(true);return}
     if(k==='brk'){if(rdRiding(o))return;var br=rdOnBreak(o);if(br){br.e=now;showToast('休憩を終わりました（'+rdDur(rdMins(now-br.s))+'）')}else{o.breaks.push({s:now,e:null});showToast('休憩 '+rdHM(now)+' から')}rdSave(o);rdRender(true);return}
     if(k==='ret'){if(rdRiding(o))return;RD.askRet=true;rdRender(true)}
   }
