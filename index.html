@@ -1681,6 +1681,7 @@ body.rd-on .tabbar{z-index:9}
           <div id="pp-ro"></div>
           <div class="wxbox" id="pp-wx" hidden></div>
           <div id="pp-ride" hidden></div>
+          <button type="button" class="btn sub" id="pp-gps" hidden style="margin:10px 0 0;width:100%">走ったルートを見る</button>
           <div class="ro" id="pp-mrow" hidden><span>全乗車明細<small id="pp-mrow-s"></small></span><span class="rowr"><b id="pp-mrow-n"></b><button type="button" class="mini" id="pp-mopen">見る</button></span></div>
           <div id="pp-meisai" hidden></div>
         </div>
@@ -5779,6 +5780,12 @@ var Calc=(function(){
     APPK.forEach(function(a){var x=t[a[0]];$('pp-a-'+a[0]).value=x.n?x.yen.toLocaleString('ja-JP'):'';$('pp-n-'+a[0]).value=x.n?String(x.n):''});
     $('pp-tax-in').checked=true;$('pp-appcard').hidden=false;$('pp-autonote').hidden=false;RP.autoSig=appSig();ppAppSummary();
   }
+  // GPS試しのアプリの中で開いた時だけ：その日の走ったルートの記録があれば、再生画面を開くボタンを出す（2026-12-16 本人）。
+  // Safari・同僚の画面では TaxiGps が無いので、何も出ない。記録はアプリ（電話）の中だけにある
+  var GPS={date:''};
+  function gpsOn(){return !!(window.TaxiGps&&TaxiGps.postMessage)}
+  function gpsCheck(date){var b=$('pp-gps');if(!b)return;b.hidden=true;GPS.date=date||'';if(!date||!gpsOn())return;try{TaxiGps.postMessage(JSON.stringify({op:'has',date:date}))}catch(e){}}
+  window.__taxiGpsHas=function(date,has){var b=$('pp-gps');if(b&&date===GPS.date)b.hidden=!has};
   function showPhoto(mode,r,warns){
     RP.mode=mode;
     var apps=mode==='apps',lg=r.longFare>0;
@@ -5794,7 +5801,7 @@ var Calc=(function(){
     $('pp-okwrap').hidden=apps;$('pp-ok').checked=false;$('pp-retakewrap').hidden=apps;$('pp-retakeask').hidden=true;
     $('pp-second').hidden=apps;$('pp-add2pick').hidden=true;
     $('pp-crowdcard').hidden=apps;if(!apps)setCrowd('pp',RP.crowd_pp);
-    wxBox('pp-wx',apps?r.weather:null,r.date);rideBox('pp-ride',apps?r:null,apps?r.date:null); // 天気は、送った後のその日の画面だけ
+    wxBox('pp-wx',apps?r.weather:null,r.date);rideBox('pp-ride',apps?r:null,apps?r.date:null);gpsCheck(apps?r.date:null); // 天気は、送った後のその日の画面だけ
     if(apps){RP.memo0=r.memo||'';setMemo('pp',RP.memo0,false)}else{$('pp-memo-view').hidden=true;$('pp-memo-box').hidden=false} // 送る時は書く欄を開く（中身は写真を選び直す時に消す）
     $('pp-add2note').hidden=!RP.img2;$('pp-add2').textContent=RP.img2?'2枚目を撮り直す':'2枚目（営業の続き）を足す';
     $('pp-fixnote').hidden=!apps||!!r.manual;$('pp-resend').hidden=!apps; // 数字が違う時は、この画面から写真を送り直せる（2026-12-01 本人）
@@ -6112,6 +6119,7 @@ var Calc=(function(){
     $('pp-appedit').addEventListener('click',function(){$('pp-apps').hidden=false;$('pp-appsum').hidden=true});
     $('rp-appopen').addEventListener('click',function(){$('rp-appgrid').hidden=false;$('rp-appopen').hidden=true});
     $('pp-mopen').addEventListener('click',openMeisai);
+    $('pp-gps').addEventListener('click',function(){if(!GPS.date||!gpsOn())return;try{TaxiGps.postMessage(JSON.stringify({op:'open',date:GPS.date}))}catch(e){}});
     $('mx-back').addEventListener('click',function(){show('report')});
     $('pp-resend').addEventListener('click',function(){RP.held=false;RP.ticket='';RP.thumb='';openReport()});
     $('rp-back').addEventListener('click',function(){if(RP.mode==='apps'){show(RP.backTo||'records')}else{show('records')}window.scrollTo(0,0);var bs=RP.backScroll&&$(RP.backScroll);if(bs)window.scrollTo(0,Math.max(0,bs.getBoundingClientRect().top+window.pageYOffset-8))}); // 過去の日を探すから開いた時は、探す枠に戻る（2026-11-25 本人）
