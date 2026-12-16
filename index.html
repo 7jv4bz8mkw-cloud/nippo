@@ -2425,9 +2425,9 @@ var Calc=(function(){
     var s=r.rank||r;
     return {sales:s.sales,rides:s.rides,minutes:s.minutes,longFare:s.longFare==null?null:s.longFare,longFrom:s.longFrom||'',longTo:s.longTo||''};
   }
-  // 平均に使う日報の数字（手で入れた日報も入る。初めて締め切りのあとに送った物は null）
+  // 平均に使う日報の数字（手で入れた日報も入る）。締め切りのあとに初めて送った自動日報も入れる（順位には入れない。2026-12-16 本人）。締め切りのあとに初めて入れた手入力は null
   function avgEntry(r){
-    if(r.rankIn===false)return null;
+    if(r.rankIn===false&&r.manual)return null;
     var s=r.rank||r;
     return {sales:s.sales,rides:s.rides,minutes:s.minutes,longFare:s.longFare==null?null:s.longFare,longFrom:s.longFrom||'',longTo:s.longTo||''};
   }
