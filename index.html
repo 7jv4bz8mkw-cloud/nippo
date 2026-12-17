@@ -238,6 +238,11 @@ table td.sat{color:var(--sat)}
 #mo-card .rbar .t{font-size:12px}
 #mo-card .rbar b{font-size:14px}
 #mo-card #mo-formula{font-size:11px;margin-top:2px!important}
+/* 残りの出勤日の数字と「カレンダー」ボタンを横に並べる（2026-12-18 本人） */
+.kv .v.remrow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-wrap:normal}
+.kv .v.remrow #mo-remplan{white-space:nowrap}
+.kv .v.remrow .mini{flex:none;font-size:13px;padding:4px 10px}
+@media (max-width:380px){.kv .v.remrow{gap:5px}.kv .v.remrow .mini{font-size:12px;padding:3px 6px;letter-spacing:-.02em}}
 #mo-card .days{margin-top:8px;padding-top:6px}
 #mo-card .days .v{font-size:14px}
 #mo-card .pairs{gap:4px 12px;margin-top:6px}
@@ -285,6 +290,40 @@ b.good{color:var(--good)}
 .old-note{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.6}
 .rc-range{display:block;font-size:12px;font-weight:500;color:var(--muted)}
 .plan-note{margin-left:8px;font-size:11px;color:var(--muted)}
+/* 出勤日カレンダー（2026-12-18 本人）。色は今の色の決まりのまま。灰色は文字の色を薄めて作る */
+#mo-plan-sheet{--pc-off:var(--line);--pc-off:color-mix(in srgb,var(--muted) 14%,var(--panel))}
+.pc-hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pc-hrow h4{margin:0 0 6px;min-width:0}
+.pc-cnt{flex:none;text-align:right;background:var(--accent-soft);border-radius:8px;padding:4px 12px;line-height:1.2}
+.pc-cnt span{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.pc-cnt b{font-size:22px;font-weight:800;color:var(--accent);display:inline-block}
+.pc-cnt b.pop{animation:pcpop .25s ease}
+@keyframes pcpop{50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.pc-cnt b.pop{animation:none}}
+.pc-quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.pc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pc-wd{text-align:center;font-size:12px;color:var(--muted);font-weight:700}
+.pc-wd.sun{color:var(--bad)}.pc-wd.sat{color:var(--sat)}
+.pc-mon{grid-column:1/-1;font-size:13px;font-weight:700;margin-top:6px}
+.pc-d{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;min-height:46px;min-width:0;padding:2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.pc-d .n{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pc-d .s{font-size:10px;font-weight:700;min-height:12px;white-space:nowrap}
+.pc-d.plan{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pc-d.done{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+.pc-d.miss{background:var(--pc-off);color:var(--muted);border-style:dashed}
+.pc-d.miss .n{text-decoration:line-through}
+.pc-d.past{background:var(--pc-off);color:var(--muted)}
+.pc-d.istoday{box-shadow:0 0 0 3px var(--brand,#F5B800);position:relative;z-index:1} /* 今日の印：どの色の上でも見えるよう、外側にアプリの黄色の太い枠（2026-12-18 本人） */
+.pc-sum .nw{white-space:nowrap}
+.pc-d.blank{visibility:hidden;pointer-events:none}
+.pc-d:focus-visible{outline:2px solid var(--sat);outline-offset:2px}
+.pc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.pc-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+.pc-sum{background:var(--pc-off);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:14px}
+.pc-sum b{font-variant-numeric:tabular-nums}
+.pc-off{background:var(--accent-soft);color:var(--fg);border-radius:8px;padding:10px 12px;margin:0 0 4px}
+.pc-off .t{color:var(--muted)}
+.pc-off .big{font-size:18px;font-weight:800;line-height:1.35}
 table.mtable{font-size:11px}
 .mtable th{padding:6px 2px}
 .mtable td{padding:6px 2px}
@@ -1137,12 +1176,12 @@ body.rd-on .tabbar{z-index:9}
       <label class="chk"><input type="checkbox" id="su-mode-hours"><span>乗務時間の上限で<small>時間平均単価 × 月の乗務時間の上限</small></span></label>
       </div>
       <div class="cw" style="order:6">
-      <label class="f" for="su-plan">今月の出勤予定日数（日）<span class="plan-note">※変更があれば毎月入れ直す</span></label>
-      <input type="text" id="su-plan" inputmode="numeric" autocomplete="off">
+      <p class="t" style="margin:6px 0 0">出勤日は、ホームの「カレンダー」で選びます</p>
       </div>
       <div class="cw cx" style="order:7">
       <label class="f" for="su-limit">月の乗務時間の上限（時間）</label>
       <input type="text" id="su-limit" inputmode="numeric" autocomplete="off">
+      <p class="t" id="su-limit-note" style="margin:6px 0 0"></p>
       </div>
       <div class="cw cx" style="order:8">
       <label class="f" for="su-cut">日付が切り替わる時刻</label>
@@ -1231,6 +1270,7 @@ body.rd-on .tabbar{z-index:9}
       <h2>今日のリアルタイム売上</h2>
       <div id="td-open">
         <!-- 今日の目標は見出しのすぐ下にいつも出す。薄い数字＝自動の目標。変える時だけタップして入れる（2026-12-13 本人） -->
+        <div class="pc-off" id="td-off" hidden><div class="t" id="td-off-l"></div><div class="big" id="td-off-v"></div></div>
         <div id="td-goalbox">
           <label class="f" for="td-goal" style="margin-top:0">今日の目標</label><input type="text" id="td-goal" inputmode="numeric" autocomplete="off" placeholder="">
         </div>
@@ -1287,11 +1327,24 @@ body.rd-on .tabbar{z-index:9}
       <div class="g2"><button type="button" class="btn sub" id="mo-goal-no">やめる</button><button type="button" class="btn" id="mo-save">保存</button></div>
     </div>
     <div class="card sheet" id="mo-plan-sheet" hidden>
-      <h4>今月の出勤予定日数を変える</h4>
-      <label class="f" for="mo-plan-in" style="margin-top:4px">出勤予定日数（日）</label>
-      <input type="text" id="mo-plan-in" inputmode="numeric" autocomplete="off">
-      <p class="msg" id="mo-plan-msg" role="status"></p>
+      <div class="pc-hrow"><h4>今月度の出勤日を選ぶ</h4><div class="pc-cnt" aria-live="polite"><span>出勤日数</span><b class="num" id="pc-cnt">—</b></div></div>
+      <p class="t" style="margin:0">出る日を押してください。もう一度押すと外れます。日報を送った日は、自動で「出勤」になります。</p>
+      <div class="pc-quick">
+        <button type="button" class="mini" data-pq="alt">今日から1日おき</button>
+        <button type="button" class="mini" data-pq="wk">今日から平日だけ</button>
+        <button type="button" class="mini" data-pq="last">先月と同じ曜日</button>
+        <button type="button" class="mini" data-pq="off">休みの日を選ぶ</button>
+      </div>
+      <div class="pc-cal" id="pc-cal"></div>
+      <div class="pc-legend">
+        <span><i style="background:var(--good);border-color:var(--good)"></i>出勤（日報あり）</span>
+        <span><i style="background:var(--accent);border-color:var(--accent)"></i>出る予定</span>
+        <span><i style="background:var(--pc-off);border-style:dashed"></i>予定だったが日報なし（休み）</span>
+        <span><i style="box-shadow:0 0 0 2px var(--brand,#F5B800);margin-right:6px"></i>今日</span>
+      </div>
+      <div class="pc-sum num" id="pc-sum"></div>
       <div class="g2"><button type="button" class="btn sub" id="mo-plan-no">やめる</button><button type="button" class="btn" id="mo-plan-ok">保存</button></div>
+      <p class="msg" id="mo-plan-msg" role="status"></p>
     </div>
     <div class="card" id="mo-card">
       <h4 id="mo-h">今月度の目標</h4>
@@ -1304,7 +1357,7 @@ body.rd-on .tabbar{z-index:9}
       </div>
       <div class="kv">
         <div><span class="k">出勤した日数</span><span class="v num" id="mo-worked">—</span></div>
-        <div><span class="k">残りの出勤予定</span><span class="v num"><span id="mo-remplan">—</span> <button type="button" class="mini" id="mo-plan-edit">変える</button></span><span class="t" id="mo-plan" style="display:block"></span></div>
+        <div><span class="k" id="mo-rem-k">残りの出勤日</span><span class="v num remrow"><span id="mo-remplan">—</span><button type="button" class="mini" id="mo-plan-edit">カレンダー</button></span><span class="t" id="mo-plan" style="display:block"></span></div>
         <div><span class="k">乗った時間</span><span class="v num" id="mo-min">—</span></div>
         <div><span class="k">残りの乗れる時間</span><span class="v num" id="mo-left">—</span></div>
       </div>
@@ -1912,7 +1965,7 @@ var Calc=(function(){
   }
 
   // 1か月度ぶんの数字。days は {date,sales,rides,minutes} の並び（今の月度の日報だけ）
-  // p: {days, term, goal, planDays, today(日付), set:{rate,dayHours,mode,limitHours}}
+  // p: {days, term, goal, planDays, planDates(出勤日カレンダーの予定の日付の並び。無ければ今までどおり planDays で計算), today(日付), set:{rate,dayHours,mode,limitHours}}
   function summary(p){
     var days=p.days||[],t=p.term,set=p.set;
     var sales=0,rides=0,minutes=0,last=null;
@@ -1932,7 +1985,23 @@ var Calc=(function(){
     r.calRemain=Math.max(0,Math.round((parseD(t.end)-parseD(r.from))/DAY)+1);
     // 残りの日数
     r.hDays=Math.floor(r.leftMin/(set.dayHours*60)*10+1e-9)/10;
-    if(set.mode==='hours'){
+    // 出勤日カレンダー（2026-12-18 本人）：予定の日付が保存されている月度は、予定の日で数える。calRemDays＝今日以降・月度の最後の日以前・日報が無い予定の日の数
+    r.cal=Array.isArray(p.planDates);r.calRemDays=null;r.nextPlan=null;r.todayOff=false;
+    if(r.cal){
+      var repOn={},seenP={},remP=[];
+      days.forEach(function(d){repOn[d.date]=true});
+      p.planDates.forEach(function(x){if(seenP[x]||x<t.start||x>t.end)return;seenP[x]=true;if(x>=p.today&&!repOn[x])remP.push(x)});
+      remP.sort();
+      r.calRemDays=remP.length;
+      r.calTotal=worked+remP.length;
+      r.nextPlan=null;for(var qi=0;qi<remP.length;qi++)if(remP[qi]>p.today){r.nextPlan=remP[qi];break}
+      r.todayOff=!seenP[p.today]&&!repOn[p.today];
+      r.remainPlan=remP.length;r.plan=r.calTotal;
+    }
+    if(r.cal){
+      if(set.mode==='hours'){r.remain=Math.min(r.calRemDays,r.hDays);r.byCal=r.calRemDays<r.hDays}
+      else{r.remain=r.calRemDays;r.byCal=true}
+    }else if(set.mode==='hours'){
       if(minutes>0){r.remain=Math.min(r.calRemain,r.hDays);r.byCal=r.calRemain<r.hDays}
       else{r.remain=r.calRemain;r.byCal=false}
     }else{
@@ -1940,7 +2009,7 @@ var Calc=(function(){
       else{r.remain=r.calRemain;r.byCal=true}
     }
     // 進捗達成率の元になる、月末の見込み
-    r.forecast=set.mode==='hours'?(minutes?sales/minutes*r.limitMin:null):(worked?sales/worked*p.planDays:null);
+    r.forecast=set.mode==='hours'?(minutes?sales/minutes*r.limitMin:null):(worked?sales/worked*(r.cal?r.calTotal:p.planDays):null);
     var goal=p.goal>0?p.goal:null;
     r.goal=goal;r.rest=null;r.rateMonth=null;r.rateProgress=null;r.needHour=null;r.targetToday=null;
     if(goal){
@@ -1948,6 +2017,8 @@ var Calc=(function(){
       r.rateMonth=sales/goal;
       r.rateProgress=r.forecast==null?null:r.forecast/goal;
       r.needHour=r.rest>0&&r.leftMin>0?Math.ceil(r.rest/(r.leftMin/60)):null;
+      // 出勤日カレンダー＋時間で管理：残りの売上 ÷ min（上限までの残り時間, 予定の日数 × 1日の時間）
+      if(r.cal&&set.mode==='hours')r.needHour=r.rest>0&&r.leftMin>0&&r.calRemDays>0?Math.ceil(r.rest/Math.min(r.leftMin/60,r.calRemDays*set.dayHours)):null;
       r.targetToday=r.rest>0&&r.remain>0?Math.ceil(r.rest/r.remain):null;
     }
     // 今週（水曜〜火曜）。区切りは今のダッシュボードと同じ
@@ -1961,6 +2032,43 @@ var Calc=(function(){
     days.forEach(function(d){if(d.date>=ws&&d.date<=we){wSales+=d.sales;wRides+=d.rides||0}});
     r.week={start:ws,end:we,sales:wSales,rides:wRides};
     return r;
+  }
+
+  // 出勤日カレンダー（2026-12-18 本人）
+  // その月度の範囲に入る予定の日付を、全部の月度の印から拾う（締め日が変わっても印は消えない）。この月度に一度も保存していなければ null（今までどおり出勤予定日数で計算）
+  function planDatesFor(terms,t){
+    var own=terms&&terms[t.id];
+    if(!own||!Array.isArray(own.planDates))return null;
+    var seen={},out=[];
+    Object.keys(terms).forEach(function(id){
+      var a=terms[id]&&terms[id].planDates;
+      if(!Array.isArray(a))return;
+      a.forEach(function(x){if(!seen[x]&&x>=t.start&&x<=t.end){seen[x]=true;out.push(x)}});
+    });
+    return out.sort();
+  }
+  // 月度の最初の日〜最後の日の並び
+  function termDays(t){var out=[],d=t.start;while(d<=t.end){out.push(d);d=addDays(d,1)}return out}
+  // まとめて印を付けるボタン。今日から後の日だけを変える（過ぎた日・日報を送った日は触らない）。draft は {日付:true}、reported は {日付:true}、prevDows は先月の出勤の曜日（0〜6）の並び
+  // kind：'alt'＝今日から1日おき／'wk'＝今日から平日だけ／'last'＝先月と同じ曜日／'off'＝今日から最後の日まで全部（休みの日を外して使う）
+  function quickPlan(kind,t,today,draft,reported,prevDows){
+    var out={},i=0;
+    Object.keys(draft).forEach(function(k){out[k]=draft[k]});
+    termDays(t).forEach(function(s){
+      if(s<today)return;
+      var idx=Math.round((parseD(s)-parseD(today))/DAY);
+      if(reported&&reported[s])return;
+      var on=kind==='alt'?idx%2===0:kind==='wk'?(dow(s)>0&&dow(s)<6):kind==='last'?(prevDows||[]).indexOf(dow(s))>=0:true;
+      if(on)out[s]=true;else delete out[s];
+    });
+    return out;
+  }
+  // 前の月度で出勤した曜日（印を付けた日と日報を送った日の曜日）。無ければ空
+  function prevDows(terms,reports,t,c){
+    var pt=termOf(addDays(t.start,-1),c),seen={};
+    var a=planDatesFor(terms,pt)||[];
+    a.concat((reports||[]).map(function(r){return r.date})).forEach(function(x){if(x>=pt.start&&x<=pt.end)seen[dow(x)]=true});
+    return Object.keys(seen).map(Number).sort();
   }
 
   // 月度のアプリ別の合計（空は0として足す。enabled が偽なら出さない＝null。別の月度の日報は入らない）
@@ -1989,6 +2097,13 @@ var Calc=(function(){
     var yenS=function(n){return Math.round(n).toLocaleString('ja-JP')+'円'};
     var fd=function(n){return (Number.isInteger(n)?String(n):n.toFixed(1))+'日'};
     var head='残りの売上 '+yenS(s.rest)+' ÷ ';
+    if(s.cal){
+      if(set.mode==='hours'&&!s.byCal){
+        var ch=Math.floor(s.leftMin/60),cm=s.leftMin%60;
+        return head+'残り乗務可能時間 '+ch+'時間'+(cm?cm+'分':'')+' ÷ 1日 '+set.dayHours+'時間 ＝ '+fd(s.remain);
+      }
+      return head+'残りの出勤日 '+s.calRemDays+'日';
+    }
     if(set.mode==='hours'&&s.minutes>0&&!s.byCal){
       var h=Math.floor(s.leftMin/60),mm=s.leftMin%60;
       return head+'残り乗務可能時間 '+h+'時間'+(mm?mm+'分':'')+' ÷ 1日 '+set.dayHours+'時間 ＝ '+fd(s.remain);
@@ -2608,7 +2723,7 @@ var Calc=(function(){
     if(ret<dep)return {err:true};
     return {km:Math.round((ret-dep)*10)/10};
   }
-  return {odoParse:odoParse,odoDist:odoDist,shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,homeDate:homeDate,parseAmount:parseAmount,summary:summary,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,DAY:DAY};
+  return {odoParse:odoParse,odoDist:odoDist,shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,homeDate:homeDate,parseAmount:parseAmount,summary:summary,planDatesFor:planDatesFor,termDays:termDays,quickPlan:quickPlan,prevDows:prevDows,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -2689,12 +2804,12 @@ var Calc=(function(){
   }
   function termDoc(id){
     var d=S.terms[id]||{};
-    return {goal:d.goal>0?d.goal:null,planDays:d.planDays!=null?d.planDays:defaultPlan()};
+    return {goal:d.goal>0?d.goal:null,planDays:d.planDays!=null?d.planDays:defaultPlan(),planDates:Calc.planDatesFor(S.terms,Calc.termById(id,S.me.closeDay))};
   }
   function daysOfTerm(t){return ownReports().filter(function(d){return d.date>=t.start&&d.date<=t.end})}
   function curSummary(){
     var t=curTerm(),doc=termDoc(t.id);
-    return {t:t,doc:doc,s:Calc.summary({days:daysOfTerm(t),term:t,goal:doc.goal,planDays:doc.planDays,today:homeIso(),set:S.me})};
+    return {t:t,doc:doc,s:Calc.summary({days:daysOfTerm(t),term:t,goal:doc.goal,planDays:doc.planDays,planDates:doc.planDates,today:homeIso(),set:S.me})};
   }
 
   // ===== 画面の切り替え =====
@@ -2799,7 +2914,7 @@ var Calc=(function(){
     if(doc.goal){
       var l,v,n;
       if(s.rest<=0){l='目標を達成しました';v=yen(s.sales);n='目標より '+yen(-s.rest)+' 多い売上です'}
-      else if(s.remain===0){l='月度の最後の日まで入力済みです';v='あと '+yen(s.rest);n='目標に届かなかった金額です'}
+      else if(s.remain===0){l=s.cal?'これから出る予定の日がありません':'月度の最後の日まで入力済みです';v='あと '+yen(s.rest);n=s.cal?'カレンダーで出勤日を選べます':'目標に届かなかった金額です'}
       else{l=t.label+'の目標まで、あと';v=yen(s.rest);n='残り'+fmtD(s.remain)+'・くわしくは「今月」'}
       $('hm-goal-l').textContent=l;$('hm-goal-v').textContent=v;$('hm-goal-n').textContent=n;
       $('hm-goal-r').textContent=pct(s.rateMonth);$('hm-fill').style.width=Math.min(100,s.rateMonth*100)+'%';$('hm-fill').classList.toggle('good',s.rateMonth>=1);
@@ -2813,7 +2928,10 @@ var Calc=(function(){
     renderHaisha();
     var cs=curSummary(),s=cs.s,st=S.today;
     renderHomeTop(cs);
-    var auto=s.targetToday,eff=Calc.effectiveTarget(auto,st.goal),target=eff.target,sales=Calc.parseAmount(st.sales);
+    var off=!!s.todayOff; // 出勤日カレンダーで、今日に印が無く、今日の日報も無い（2026-12-18 本人）
+    var auto=off?null:s.targetToday,eff=Calc.effectiveTarget(auto,st.goal),target=eff.target,sales=Calc.parseAmount(st.sales);
+    $('td-off').hidden=!off;$('td-goalbox').hidden=off;
+    if(off){$('td-off-l').textContent='今日 '+mdLabel(homeIso())+' は休みの日です';$('td-off-v').textContent=s.nextPlan?'次の出勤は '+mdLabel(s.nextPlan)+'（'+WDN[Calc.dow(s.nextPlan)]+'）':'この先の出勤日がありません'}
     var n=Calc.jstNow(Date.now()),m=Calc.shiftMath(st,n.min);
     ['dep','ret'].forEach(function(k){var el=$('td-'+k);if(document.activeElement!==el)el.value=st[k]||''});
     var sEl=$('td-sales');if(document.activeElement!==sEl)sEl.value=st.sales?(Calc.parseAmount(st.sales)!==null?Calc.parseAmount(st.sales).toLocaleString('ja-JP'):st.sales):'';
@@ -2949,7 +3067,7 @@ var Calc=(function(){
       if(s.rest<=0){
         $('mo-need-l').textContent='目標を達成しました';$('mo-need-v').textContent=yen(s.sales);$('mo-need-n').textContent='目標より '+yen(-s.rest)+' 多い売上です';
       }else if(s.remain===0){
-        $('mo-need-l').textContent='月度の最後の日まで入力済みです';$('mo-need-v').textContent='あと '+yen(s.rest);$('mo-need-n').textContent='目標に届かなかった金額です';
+        $('mo-need-l').textContent=s.cal?'これから出る予定の日がありません':'月度の最後の日まで入力済みです';$('mo-need-v').textContent='あと '+yen(s.rest);$('mo-need-n').textContent=s.cal?'カレンダーで出勤日を選べます':'目標に届かなかった金額です';
       }else{
         $('mo-need-l').textContent='目標まで、あと';$('mo-need-v').textContent=yen(s.rest);
         $('mo-need-n').textContent='残り'+fmtD(s.remain)+'・1時間あたり '+(s.needHour!=null?yen(s.needHour):'—')+' 必要';
@@ -2960,9 +3078,12 @@ var Calc=(function(){
       var f=$('mo-formula');
       if(s.forecast==null)f.textContent='日報が入ると、月末の見込みが出ます。';
       else if(me.mode==='hours')f.textContent='時間平均単価 '+yen(s.hourAvg)+' × '+me.limitHours+'時間 ＝ 見込み '+yen(s.forecast);
+      else if(s.cal)f.textContent='1日平均 '+yen(s.avgDay)+' × 出勤日'+s.calTotal+'日 ＝ 見込み '+yen(s.forecast);
       else f.textContent='1日平均 '+yen(s.avgDay)+' × 出勤予定'+doc.planDays+'日 ＝ 見込み '+yen(s.forecast);
     }
-    $('mo-plan').textContent='今月の予定 '+doc.planDays+'日';
+    $('mo-rem-k').textContent=s.cal?'残りの出勤日':'残りの出勤予定';
+    $('mo-plan').textContent=s.cal?(s.nextPlan?'次の出勤 '+mdLabel(s.nextPlan)+'（'+WDN[Calc.dow(s.nextPlan)]+'）':'この先の出勤日がありません'):'カレンダーで出勤日を選んでください';
+    if(S.moPlanOpen)renderPlanCal();
     $('mo-worked').textContent=s.worked+'日';
     $('mo-remplan').textContent=s.remainPlan+'日';
     $('mo-min').textContent=s.minutes?hmJp(s.minutes):'—';
@@ -2990,6 +3111,36 @@ var Calc=(function(){
     $('wk-apps').hidden=!wat;
     if(wat){[['uber','nUber'],['go','nGo'],['didi','nDidi'],['other','nOther']].forEach(function(p){$('wk-ap-'+p[0]).textContent=yen(wat[p[0]]);var c=$('wk-ac-'+p[0]);c.hidden=!wat.hasCount;c.textContent=wat[p[1]]+'件'})}
   }
+  var WDN=['日','月','火','水','木','金','土'];
+  // 今の月度で日報がある日 {日付:true}
+  function reportDateSet(t){var o={};daysOfTerm(t).forEach(function(d){o[d.date]=true});return o}
+  // 出勤日カレンダーの描き直し。見た目は、日報を送った日＝緑「出勤」／今日以降の予定＝茶色「予定」／今日以降の印なし＝白「休み」／過ぎた予定日で日報なし＝灰色の点線「休み」／過ぎた印なし＝灰色／今日＝青い枠
+  function renderPlanCal(){
+    var t=curTerm(),today=homeIso(),on=reportDateSet(t),draft=S.pcDraft||{},el=$('pc-cal');
+    var html='';
+    WDN.forEach(function(w,i){html+='<div class="pc-wd'+(i===0?' sun':i===6?' sat':'')+'">'+w+'</div>'});
+    var curM=null;
+    Calc.termDays(t).forEach(function(x){
+      var m=x.slice(5,7);
+      if(m!==curM){
+        html+='<div class="pc-mon">'+Number(m)+'月</div>';
+        for(var k=0;k<Calc.dow(x);k++)html+='<div class="pc-d blank"></div>';
+        curM=m;
+      }
+      var cls='pc-d',st='';
+      if(on[x]){cls+=' done';st='出勤'}
+      else if(x<today){if(draft[x]){cls+=' miss';st='休み'}else cls+=' past'}
+      else if(draft[x]){cls+=' plan';st='予定'}
+      else st='休み';
+      if(x===today)cls+=' istoday';
+      html+='<button type="button" class="'+cls+'" data-s="'+x+'" aria-label="'+mdLabel(x)+'（'+WDN[Calc.dow(x)]+'）'+(st||'印なし')+'"><span class="n">'+Number(x.slice(8))+'</span><span class="s">'+st+'</span></button>';
+    });
+    el.innerHTML=html;
+    var c=Calc.summary({days:daysOfTerm(t),term:t,goal:null,planDays:0,planDates:Object.keys(draft),today:today,set:S.me});
+    var cn=$('pc-cnt'),nv=c.calTotal+'日';
+    if(cn.textContent!==nv){var first=cn.textContent==='—';cn.textContent=nv;if(!first){cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop')}}
+    $('pc-sum').innerHTML='<span class="nw">出勤した <b>'+c.worked+'日</b></span> ＋ <span class="nw">これから出る予定 <b>'+c.calRemDays+'日</b></span> ＝ <span class="nw">今月度 <b>'+c.calTotal+'日</b></span>';
+  }
   function saveTerm(id,fields){
     var d=S.terms[id]||(S.terms[id]={});
     Object.keys(fields).forEach(function(k){d[k]=fields[k]});
@@ -3005,17 +3156,58 @@ var Calc=(function(){
       var id=curTerm().id;setMsg($('mo-msg'),'保存しています');
       saveTerm(id,{goal:Math.round(n)}).then(function(){$('mo-goal').blur();S.moGoalOpen=false;setMsg($('mo-msg'),'');renderAll();showToast('目標を保存しました')},function(){setMsg($('mo-msg'),'保存できませんでした。もう一度押してください',true)});
     });
+    // 出勤日カレンダー（2026-12-18 本人）。押している途中の印は S.pcDraft（{日付:true}）。保存を押すまで裏には送らない
     $('mo-plan-edit').addEventListener('click',function(){
-      S.moPlanOpen=true;renderMonth();
-      var i=$('mo-plan-in');i.value=termDoc(curTerm().id).planDays;i.focus();i.select();$('mo-plan-sheet').scrollIntoView({block:'center',behavior:'smooth'});
+      var t=curTerm(),cur=Calc.planDatesFor(S.terms,t)||[],d={};cur.forEach(function(x){d[x]=true});
+      S.pcDraft=d;S.moPlanOpen=true;setMsg($('mo-plan-msg'),'');renderMonth();$('mo-plan-sheet').scrollIntoView({block:'start',behavior:'smooth'});
     });
-    function closePlan(){S.moPlanOpen=false;setMsg($('mo-plan-msg'),'');renderMonth()}
+    function closePlan(){S.moPlanOpen=false;S.pcDraft=null;setMsg($('mo-plan-msg'),'');renderMonth()}
     $('mo-plan-no').addEventListener('click',closePlan);
-    $('mo-plan-ok').addEventListener('click',function(){
-      var n=toNum($('mo-plan-in').value);
-      if(n===null||isNaN(n)||n<0||n>31||Math.floor(n)!==n){setMsg($('mo-plan-msg'),'出勤予定日数は、0〜31の整数で入れてください',true);return}
+    $('pc-cal').addEventListener('click',function(e){
+      var b=e.target.closest('.pc-d');if(!b||!b.dataset.s||!S.pcDraft)return;
+      var x=b.dataset.s,t=curTerm(),today=homeIso(),on=reportDateSet(t);
+      if(on[x]){setMsg($('mo-plan-msg'),'日報を送った日は、自動で「出勤」になります');return}
+      if(x<today){setMsg($('mo-plan-msg'),'過ぎた日は、日報を送ると「出勤」になります');return}
       setMsg($('mo-plan-msg'),'');
-      saveTerm(curTerm().id,{planDays:n}).then(function(){closePlan();renderAll();showToast('出勤予定日数を直しました')},function(){setMsg($('mo-plan-msg'),'保存できませんでした。もう一度押してください',true)});
+      if(S.pcDraft[x])delete S.pcDraft[x];else S.pcDraft[x]=true;
+      renderPlanCal();
+    });
+    [].forEach.call(document.querySelectorAll('[data-pq]'),function(b){b.addEventListener('click',function(){
+      if(!S.pcDraft)return;
+      var k=b.dataset.pq,t=curTerm(),today=homeIso(),dows=[];
+      if(k==='last'){
+        dows=Calc.prevDows(S.terms,ownReports(),t,S.me.closeDay);
+        if(!dows.length){setMsg($('mo-plan-msg'),'先月の出勤日がありません',true);return}
+      }
+      S.pcDraft=Calc.quickPlan(k,t,today,S.pcDraft,reportDateSet(t),dows);
+      setMsg($('mo-plan-msg'),k==='off'?'今日から最後の日まで全部「予定」にしました。休みの日を押して外してください':'');
+      renderPlanCal();
+    })});
+    $('mo-plan-ok').addEventListener('click',function(){
+      if(!S.pcDraft)return;
+      var t=curTerm(),own=(S.terms[t.id]&&S.terms[t.id].planDates)||[],list=[],seen={};
+      Object.keys(S.pcDraft).forEach(function(x){if(x>=t.start&&x<=t.end&&!seen[x]){seen[x]=true;list.push(x)}});
+      // 締め日を変えた時のため、この月度の範囲の外にある今までの印は残す（保存の上限は62日）
+      own.forEach(function(x){if((x<t.start||x>t.end)&&!seen[x]&&list.length<62){seen[x]=true;list.push(x)}});
+      list.sort();
+      var inRange=list.filter(function(x){return x>=t.start&&x<=t.end}),fresh={};inRange.forEach(function(x){fresh[x]=true});
+      // 別の月度の印に同じ日付が残っていると、外した日が元に戻るので、同じ範囲の日付を別の月度からも外す
+      var others=[];
+      Object.keys(S.terms).forEach(function(id){
+        var a=S.terms[id]&&S.terms[id].planDates;if(id===t.id||!Array.isArray(a))return;
+        var keep=a.filter(function(x){return !(x>=t.start&&x<=t.end&&!fresh[x])});
+        if(keep.length!==a.length)others.push({id:id,list:keep});
+      });
+      setMsg($('mo-plan-msg'),'保存しています');
+      var chain=saveTerm(t.id,{planDates:list});
+      others.forEach(function(o){chain=chain.then(function(){return saveTerm(o.id,{planDates:o.list})})});
+      chain.then(function(){
+        // 画面の記憶の planDays も、その月度の印の数にそろえる（裏と同じ）
+        [[t.id,t]].concat(others.map(function(o){return [o.id,Calc.termById(o.id,S.me.closeDay)]})).forEach(function(p){
+          var d=S.terms[p[0]];d.planDays=(d.planDates||[]).filter(function(x){return x>=p[1].start&&x<=p[1].end}).length;
+        });
+        closePlan();renderAll();showToast('出勤日を保存しました');
+      },function(){setMsg($('mo-plan-msg'),'保存できませんでした。もう一度押してください',true)});
     });
     $('mo-more-btn').addEventListener('click',function(){S.moMore=!S.moMore;renderMonth()});
   }
@@ -5005,6 +5197,14 @@ var Calc=(function(){
     el.scrollIntoView({block:'center',behavior:'smooth'});
     try{el.focus({preventScroll:true});if(el.select)el.select()}catch(e){}
   }
+  // 月の乗務時間の上限は勤務で決まる（改善基準告示。2024年4月から：昼勤・夜勤（日勤）は月288時間、隔日勤務は月262時間・労使協定で270時間まで）。
+  // 勤務を選び直した時、上限の欄が決まった数字（288・262・270）か空なら、その勤務の上限に入れ替える。自分で入れた別の数字は残す（2026-12-18 本人）
+  function limitForShift(change){
+    // 個人タクシーは、運輸規則の解釈通達 第21条(1)で「労使協定で延ばせる範囲」が上限になるので、隔日勤務は月270時間（2026-12-18 本人・令和6年8月30日版で確認）
+    var kaku=$('su-kaku').checked,kojin=$('su-kojin').checked,el=$('su-limit'),v=String(el.value||'').trim();
+    if(change&&(v===''||v==='288'||v==='262'||v==='270'))el.value=kaku?(kojin?'270':'262'):'288';
+    $('su-limit-note').textContent=kaku?(kojin?'個人タクシーの隔日勤務の上限は月270時間です。':'隔日勤務の上限は月262時間です。会社と組合の取り決めがあれば、270時間まで延ばせます。'):'昼勤・夜勤の上限は月288時間です。';
+  }
   function fillSetup(){
     var m=S.me;
     $('su-pref').value=m.pref||'大阪府';fillAreas(m.area||'');fillCities(m.city||'');
@@ -5018,7 +5218,7 @@ var Calc=(function(){
     applyType();
     $('su-rate').value=m.rate;$('su-hours').value=m.dayHours;$('su-udep').value=m.usualDep||'';$('su-uret').value=m.usualRet||'';$('su-close').value=m.closeDay;
     $('su-mode-days').checked=m.mode!=='hours';$('su-mode-hours').checked=m.mode==='hours';
-    $('su-plan').value=termDoc(curTerm().id).planDays;$('su-limit').value=m.limitHours;$('su-week').value=String(m.weekStart==null?3:m.weekStart);$('su-cut').value=String(Calc.dayCutOf(m));$('su-apps').checked=!!m.appSales;
+    $('su-limit').value=m.limitHours;limitForShift(false);$('su-week').value=String(m.weekStart==null?3:m.weekStart);$('su-cut').value=String(Calc.dayCutOf(m));$('su-apps').checked=!!m.appSales;
     fillPay(m);
     setMsg($('su-msg'),'');clearFieldErr();
     applySetupView();
@@ -5094,6 +5294,7 @@ var Calc=(function(){
     exclusive('su-sei','su-sho');
     exclusive('su-hojin','su-kojin');$('su-hojin').addEventListener('change',applyKind);$('su-kojin').addEventListener('change',applyKind);
     exclusive3(['su-day','su-night','su-kaku']);exclusive('su-mode-days','su-mode-hours');
+    ['su-day','su-night','su-kaku','su-hojin','su-kojin'].forEach(function(id){$(id).addEventListener('change',function(){limitForShift(true)})});
     exclusive('su-auto','su-hand');
     $('su-auto').addEventListener('change',applyType);$('su-hand').addEventListener('change',applyType);
     $('su-join').addEventListener('change',applyType);
@@ -5114,13 +5315,12 @@ var Calc=(function(){
       }
       var name=$('su-name').value.trim(),join=!hand&&$('su-join').checked,nick=name;
       var kojin=$('su-kojin').checked;
-      var rate=kojin?1:toNum($('su-rate').value),hours=toNum($('su-hours').value),close=toNum($('su-close').value),plan=toNum($('su-plan').value),limit=toNum($('su-limit').value);
+      var rate=kojin?1:toNum($('su-rate').value),hours=toNum($('su-hours').value),close=toNum($('su-close').value),limit=toNum($('su-limit').value);
       if(!name)return err('ニックネームを入れてください。','su-name');
       
       if(rate==null||isNaN(rate)||rate<=0||rate>1)return err('歩合の割合は、0より大きく1までの数字で入れてください（例 0.6）。','su-rate');
       if(hours==null||isNaN(hours)||hours<1||hours>24)return err('1日の乗務時間は、1〜24の数字で入れてください（例 12.5）。','su-hours');
       if(close==null||isNaN(close)||close<1||close>31||Math.floor(close)!==close)return err('締め日は、1〜31の整数で入れてください（例 15）。','su-close');
-      if(plan==null||isNaN(plan)||plan<0||plan>31||Math.floor(plan)!==plan)return err('今月の出勤予定日数は、0〜31の整数で入れてください。','su-plan');
       if(limit==null||isNaN(limit)||limit<1||limit>744)return err('月の乗務時間の上限は、1〜744の数字で入れてください（例 288）。','su-limit');
       var pc=payCollect(kojin);if(pc.err)return err(pc.err,pc.id);
       var me={kind:kojin?'個人タクシー':'法人タクシー',contract:!kojin&&$('su-sho').checked?'嘱託':'正社員',pref:$('su-pref').value||'大阪府',area:$('su-area').value||'',city:$('su-city').value||'',shift:$('su-night').checked?'夜勤':$('su-kaku').checked?'隔日勤務':'昼勤',name:name,reportType:hand?'手書き日報':'自動日報',rankJoin:join,nick:nick,rate:rate,dayHours:hours,closeDay:close,weekStart:Number($('su-week').value),dayCut:Number($('su-cut').value),appSales:$('su-apps').checked,mode:$('su-mode-hours').checked?'hours':'days',limitHours:limit,usualDep:$('su-udep').value||'',usualRet:$('su-uret').value||'',configured:true};me.pay=pc.pay;
@@ -5128,8 +5328,6 @@ var Calc=(function(){
       setMsg($('su-msg'),'保存しています');$('su-go').disabled=true;
       api('saveSettings',{settings:me}).then(function(){
         Object.assign(S.me,me);
-        var id=curTerm().id;
-        return saveTerm(id,{planDays:plan});
       }).then(function(){
         $('su-go').disabled=false;
         var first=S.firstTime;S.firstTime=false;S.suMore=false;
@@ -6625,7 +6823,7 @@ var Calc=(function(){
       if(a==='saveSlots')return delay({ok:true,saved:[]});
       if(a==='bandCompare'){var bc=function(f){return (d.bands||[]).map(function(b){return b.length?Math.round(b.length*1250*f/100)*100:null})};var gg=[];for(var q=0;q<=(d.groups||0);q++)gg.push({n:24,all:bc(1-q*0.03),top:bc(1.55-q*0.03),allDay:52000,topDay:81000});return delay({ok:true,area:me.area||'',pref:me.pref||'大阪府',shift:me.shift||'夜勤',min:3,groups:gg})} // 見本の比べる数字（作り物）
       if(a==='feedback'){if(!String(d.text||'').trim())return Promise.reject(new Error('書く欄に入れてから送ってください。'));return delay({ok:true})} // 見本では、どこにも送らない
-      if(a==='saveTerm'){var t=terms[d.term]||(terms[d.term]={});if(d.goal!=null)t.goal=d.goal;if(d.planDays!=null)t.planDays=d.planDays;return delay({ok:true})}
+      if(a==='saveTerm'){var t=terms[d.term]||(terms[d.term]={});if(d.goal!=null)t.goal=d.goal;if(d.planDays!=null)t.planDays=d.planDays;if(Array.isArray(d.planDates)){t.planDates=d.planDates.slice();var dt=Calc.termById(d.term,me.closeDay);t.planDays=d.planDates.filter(function(x){return x>=dt.start&&x<=dt.end}).length}return delay({ok:true})}
       if(a==='saveToday'){today={date:d.date,dep:d.dep,ret:d.ret,sales:d.sales,goal:d.goal};return delay({ok:true})}
       if(a==='saveReport'){
         // 手で入れた日報：「手入力」の印を付けて保存する。写真で送った日報は、手では直せない
