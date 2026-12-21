@@ -7497,7 +7497,7 @@ var Calc=(function(){
   // ===== ログイン（Apple・Google）と引き継ぎ（2026-12-16 本人が決定。仕様：ログインと引き継ぎの仕様.md） =====
   // 公開のキー（anon）がまだ入っていない間は、ログインは動かず、今までと同じに合言葉だけで開く
   var SB_URL='https://dzxzejxphnarrrugvwfd.supabase.co';
-  var SB_ANON='【Supabase の公開キー（anon）をここに入れる】';
+  var SB_ANON='sb_publishable_2TYaDR20EVoecVWG1gMi0g_NPRmwntH'; // 公開してよいキー（表はすべて RLS で閉じてある。2026-12-21 確かめた）
   var SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
   var AUTH={sb:null,session:null,inApp:!!(window.TaxiAuth&&TaxiAuth.postMessage),libP:null,n:0,cb:{}};
   // ブラウザ（Safari など）でのログインは、同僚に出すまで閉じておく（Google のログインがまだ「テスト中」で本人しか入れないため。2026-12-16）。アプリの中では使える
