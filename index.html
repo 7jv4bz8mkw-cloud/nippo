@@ -1674,6 +1674,7 @@ body.rd-on .tabbar{z-index:9}
         <button type="button" class="linkrow" id="my-set-pay"><span>決済の手数料・手当<small>給料の見込みに入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-apps"><span>アプリ別の売上<small>Uber・GO・DiDi を分けて入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-skin"><span>見た目を変える<small>色の着せ替え</small></span><span>›</span></button>
+        <button type="button" class="linkrow" id="my-set-gps" hidden><span>車庫と走った道の記録<small>車庫の登録・自動で記録を始める場所</small></span><span>›</span></button>
       </div>
       <div class="card" style="padding-top:4px;padding-bottom:4px">
         <button type="button" class="linkrow" id="my-import"><span>ほかのアプリの記録を取り込む<small>前に使っていたアプリの売上を入れる</small></span><span>›</span></button>
@@ -3278,7 +3279,7 @@ var Calc=(function(){
   function saveTerm(id,fields){
     var d=S.terms[id]||(S.terms[id]={});
     Object.keys(fields).forEach(function(k){d[k]=fields[k]});
-    return api('saveTerm',Object.assign({term:id},fields));
+    return api('saveTerm',Object.assign({term:id},fields)).then(function(r){setTimeout(gpsPlanSend,0);return r});
   }
   function setupMonth(){
     $('mo-goal').addEventListener('input',function(){setMsg($('mo-msg'),'')});
@@ -5482,6 +5483,7 @@ var Calc=(function(){
         S.rank.shift=Calc.myGroup(S.me);S.rank.pref=S.me.pref||'大阪府';S.rank.area=false;S.rank.date=null;S.rank.data=null;S.cmp.shift=Calc.myGroup(S.me);S.cmp.pref=S.me.pref||'大阪府';S.cmp.area=false;S.cmp.termId=null;S.cmp.data=null;
         applySeg();renderAll();show(first?'today':'my');
         showToast(first?'はじめの設定ができました':'設定を保存しました');
+        if(first&&gpsOn()){try{TaxiGps.postMessage(JSON.stringify({op:'setupDone'}))}catch(e){}} // アプリの中だけ：「走った道を自動で記録」の1枚を、1回出す
       },function(e){$('su-go').disabled=false;err(e.message)});
     });
   }
@@ -6260,6 +6262,20 @@ var Calc=(function(){
   function gpsOn(){return !!(window.TaxiGps&&TaxiGps.postMessage)}
   function gpsCheck(date){var b=$('pp-gps');if(!b)return;b.hidden=true;GPS.date=date||'';if(!date||!gpsOn())return;try{TaxiGps.postMessage(JSON.stringify({op:'has',date:date}))}catch(e){}}
   window.__taxiGpsHas=function(date,has){var b=$('pp-gps');if(b&&date===GPS.date)b.hidden=!has};
+  // アプリの中だけ：出勤日カレンダー（月度ごと）をアプリに渡す。アプリは、カレンダーを入れた月度で今日が休みの日なら、車庫を出ても自動で始めない（入れていない月度は毎日）。
+  // 日付の切り替わりは、設定の「日付が切り替わる時刻」（既定6時）。アプリが閉じていても読めるよう、アプリの中に持つ
+  function gpsPlanSend(){
+    if(!gpsOn()||!S.terms||!S.me)return;
+    try{
+      var out=[];
+      Object.keys(S.terms).forEach(function(id){
+        var d=S.terms[id];if(!d||!Array.isArray(d.planDates))return;
+        var t=Calc.termById(id,S.me.closeDay),dates=Calc.planDatesFor(S.terms,t);
+        if(dates)out.push({start:t.start,end:t.end,dates:dates});
+      });
+      TaxiGps.postMessage(JSON.stringify({op:'plan',cut:Calc.dayCutOf(S.me),terms:out}));
+    }catch(e){}
+  }
   function showPhoto(mode,r,warns){
     RP.mode=mode;
     var apps=mode==='apps',lg=r.longFare>0;
@@ -6799,6 +6815,7 @@ var Calc=(function(){
   function applyLoaded(j,first){
     setTimeout(function(){try{if(S.me&&S.me.configured)tbSync()}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
     S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
+    setTimeout(gpsPlanSend,0);
     var td=j.today||{};
     S.today={dep:td.dep||'',ret:td.ret||'',sales:td.sales===''||td.sales==null?'':String(td.sales),goal:td.goal===''||td.goal==null?'':String(td.goal),date:td.date||''};
     // 別の日になっていたら、時間と売上は空に戻す
@@ -6845,6 +6862,8 @@ var Calc=(function(){
     $('my-set-apps').addEventListener('click',function(){openSetup('apps')});
     $('my-set-pay').addEventListener('click',function(){openSetup('pay')});
     $('my-set-skin').addEventListener('click',function(){openSetup('skin')});
+    $('my-set-gps').hidden=!gpsOn(); // アプリの中で開いている時だけ出す（Safari では出さない）
+    $('my-set-gps').addEventListener('click',function(){try{TaxiGps.postMessage(JSON.stringify({op:'garage'}))}catch(e){}});
     function setMyDetail(on){S.myDetail=on;$('my-main').hidden=on;$('my-detail').hidden=!on;renderHead();window.scrollTo(0,0)}
     $('my-more').addEventListener('click',function(){setMyDetail(true)});
     $('my-dback').addEventListener('click',function(){setMyDetail(false)});
@@ -7608,7 +7627,15 @@ var Calc=(function(){
     // 「アプリへ移す」は、アプリを入れた人だけに出す（同僚に出すまでは、専用アドレスに &app=1 を付けて一度開いた人だけ）
     try{if(/[?&]app=1(&|$)/.test(location.search))localStorage.setItem('taxi-nippo-app-user','1')}catch(e){}
     var appUser=false;try{appUser=localStorage.getItem('taxi-nippo-app-user')==='1'}catch(e){}
-    $('tr-card').hidden=DEMO||AUTH.inApp||!(LOGIN_WEB_OPEN||appUser);
+    // 試し用のアプリ（GPS試し）の中だけ、本番のアプリ（Taxi Labo）へ移すカードを出す。印は、試し用のアプリだけが日報の画面に付ける TaxiTrial。本番用のアプリ・Safari は今まで通り
+    var inTrial=AUTH.inApp&&!!window.TaxiTrial;
+    if(inTrial){
+      var th=$('tr-card').querySelector('h4'),tp=$('tr-card').querySelector('p.t');
+      th.textContent='本番のアプリ（Taxi Labo）へ記録を移す';
+      tp.textContent='この試しのアプリに入っている記録（明細・配車ボタンの記録など）を、本番のアプリ（Taxi Labo）へ移します。中身は電話の中で鍵をかけてから預けます。預かるのは48時間で、本番のアプリが受け取ると消えます。';
+      $('tr-go').textContent='本番のアプリへ移す';
+    }
+    $('tr-card').hidden=DEMO||(AUTH.inApp?!inTrial:!(LOGIN_WEB_OPEN||appUser));
     $('tr-go').addEventListener('click',trSend);
   }
 
@@ -7644,7 +7671,7 @@ var Calc=(function(){
         $('tr-go').disabled=false;setMsg(msg,'');
         var a=document.createElement('a');a.className='btn wide';a.style.cssText='display:block;text-align:center;text-decoration:none;margin:10px 0 0';a.textContent='アプリで開く';a.href='taxilabo://transfer#'+j.id+'.'+sl.key;
         var b=$('tr-body');b.innerHTML='';b.appendChild(a);
-        var t=document.createElement('p');t.className='t';t.style.margin='8px 0 0';t.textContent='48時間のうちに、アプリで開いてください。アプリが入っていない時は、先にアプリを入れてください。';b.appendChild(t);
+        var t=document.createElement('p');t.className='t';t.style.margin='8px 0 0';t.textContent=(AUTH.inApp&&window.TaxiTrial)?'48時間のうちに、本番のアプリ（Taxi Labo）で開いてください。本番のアプリが入っていない時は、先に入れてください。':'48時間のうちに、アプリで開いてください。アプリが入っていない時は、先にアプリを入れてください。';b.appendChild(t);
       });
     }).then(null,function(e){$('tr-go').disabled=false;setMsg(msg,e&&e.message||'移せませんでした。もう一度お試しください。',true)});
   }
