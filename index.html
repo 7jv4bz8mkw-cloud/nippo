@@ -1130,6 +1130,19 @@ body.rd-on .tabbar{z-index:9}
 /* 順位の歴代 */
 .hrow small.hd{display:block;font-size:12px;color:var(--muted);font-weight:500;text-align:right}
 .rk.hrow b{text-align:right}
+/* アカウントを消す（del-）。色は着せ替えの変数。赤いボタンは --bad の地に --on-accent の字（暗い着せ替えは --bad が明るいので、字は濃い色になる） */
+.del-h{font-size:20px;margin:0}
+.del-warn{margin:4px 0 0;color:var(--bad);font-weight:700}
+.del-list{list-style:none;margin:0;padding:0}
+.del-list li{padding:9px 0;border-top:1px solid var(--line)}
+.del-list li:first-child{border-top:0}
+.del-list b{display:block}
+.del-list span{display:block;color:var(--muted);font-size:13px}
+:root:root .btn.del-red:not(.sub){background:var(--bad);color:var(--on-accent);box-shadow:none}
+.del-done{text-align:center;padding:60px 0 40px}
+.delv{position:fixed;inset:0;z-index:25;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.delv-box{width:100%;max-width:360px;max-height:100%;overflow:auto;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:18px 16px}
+.delv-box p{margin:8px 0 4px}
 </style>
 </head>
 <body>
@@ -1691,6 +1704,7 @@ body.rd-on .tabbar{z-index:9}
         <p class="t" style="margin:0 0 10px">使ってみて思ったこと、分かりにくい所、ほしい機能など、何でもどうぞ。作っている人が読みます。</p>
         <button type="button" class="btn wide sub" id="fb-open" style="margin:0">感想・困ったことを送る</button>
       </div>
+      <div class="card" id="my-del-card" hidden style="padding-top:4px;padding-bottom:4px"><button type="button" class="linkrow" id="my-del"><span>アカウントを消す<small>記録を全部消して、使うのをやめる</small></span><span>›</span></button></div>
     </div>
     <div id="my-detail" class="stack" hidden>
       <div><button type="button" class="topback" id="my-dback">‹ マイページ</button></div>
@@ -1698,6 +1712,31 @@ body.rd-on .tabbar{z-index:9}
       <div class="card" id="my-pod" hidden><h4>1・2・3位の回数</h4>
         <div class="t" id="my-pod-sub"></div><div id="my-pod-body"></div></div>
       <div class="card"><h4>自己ベスト</h4><div class="bl" id="my-best"></div></div>
+    </div>
+  </section>
+
+  <!-- アカウントを消す（2026-12-22 本人）。アプリの中でログインしていて、管理者でない人だけがマイページの一番下から開く。① 消える物・残る物 → ② 重ねて最後の確かめ → ③ 消した後 -->
+  <section id="v-del" class="stack" hidden>
+    <div id="del-ask" class="stack">
+      <div><button type="button" class="topback" id="del-back">‹ マイページ</button></div>
+      <div><h2 class="del-h">アカウントを消す</h2><p class="del-warn">消した後は、元に戻せません。</p></div>
+      <div class="card"><h4>消える物</h4><ul class="del-list">
+        <li><b id="del-days">日報の記録</b><span>売上・営業回数・乗務時間・自己ベスト</span></li>
+        <li><b>順位にのっている数字</b><span>ニックネームも消えます</span></li>
+        <li><b>この電話の中の記録</b><span>全乗車明細・走った道・過去の月の数字</span></li>
+        <li><b>設定</b><span>目標・手数料・車庫の場所など</span></li>
+      </ul></div>
+      <div class="card" id="del-keep" hidden><h4>残る物</h4><p class="t" style="margin:0">あなたのGoogleドライブに書いたシートは残ります。いらない時は、ご自分で消してください。</p></div>
+      <div>
+        <p class="msg err" id="del-msg" aria-live="polite"></p>
+        <button type="button" class="btn wide del-red" id="del-go">アカウントを消す</button>
+        <button type="button" class="btn wide sub" id="del-cancel">やめる</button>
+      </div>
+    </div>
+    <div id="del-done" class="del-done" hidden>
+      <h2 class="del-h" id="del-done-h" tabindex="-1">アカウントを消しました</h2>
+      <p id="del-done-t">記録は全部消えました。<br>ご利用ありがとうございました。</p>
+      <button type="button" class="btn wide sub" id="del-restart">はじめの画面へ</button>
     </div>
   </section>
 
@@ -2013,6 +2052,11 @@ body.rd-on .tabbar{z-index:9}
     <div class="scs-btns"><button type="button" class="btn" id="sc-share" hidden>共有する</button><button type="button" class="btn sub" id="sc-close">閉じる</button></div>
   </div>
 </div>
+<div class="delv" id="delv" hidden><div class="delv-box" id="delv-box" role="dialog" aria-modal="true" aria-labelledby="delv-t" aria-describedby="delv-s" tabindex="-1">
+  <h2 class="del-h" id="delv-t">本当に消しますか？</h2><p id="delv-s"></p>
+  <button type="button" class="btn wide del-red" id="delv-yes">消す</button>
+  <button type="button" class="btn wide sub" id="delv-no">やめる</button>
+</div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -2908,6 +2952,7 @@ var Calc=(function(){
   // ===== 裏とのやり取り =====
   function api(action,data){
     if(DEMO)return Demo.call(action,data||{});
+    if(DEL.on&&action!=='deleteAccount')return Promise.reject(new Error('アカウントを消しています。'));
     if(API_URL.indexOf('【')>=0)return Promise.reject(Object.assign(new Error('設置がまだ終わっていません（裏のアドレスが入っていません）。'),{fatal:true}));
     var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort()},action==='read'||action==='importRead'?90000:30000);
     var go=function(t){
@@ -2949,7 +2994,7 @@ var Calc=(function(){
   // ===== 画面の切り替え =====
   // 下の5つのボタン：ホーム（今日・今月）・記録（日ごと・月ごと・探す）・日報を送る・順位・比較分析（時間帯・平均と比べる）。マイページは右上の歯車（2026-12-10 本人）
   // 2026-12-10 本人：マイページは右上の歯車へ。右下は「比較分析」（時間帯・平均と比べる）
-  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm','im'];
+  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm','im','del'];
   var MAIN=['today','month','event','records','rank','compare','tband','my'];
   var SECOF={compare:'rank'};
   // 下の5つのボタンを出すか。写真を確かめる間・数字を入れる間・設定を直す間などは出さない（やめる・保存を押し忘れないように）
@@ -2957,7 +3002,7 @@ var Calc=(function(){
     if(!S.me||!S.me.configured||S.view==='msg')return false;
     if(S.view==='setup')return !S.firstTime&&S.setMode.panel==='skin';
     if(S.view==='report')return RP.stage==='pick'&&!RP.consentOn;
-    if(S.view==='meisai'||S.view==='fb'||S.view==='pm')return false;
+    if(S.view==='meisai'||S.view==='fb'||S.view==='pm'||S.view==='del')return false;
     if(S.view==='im')return IM.stage==='pick'||IM.stage==='done'||IM.stage==='day'; // 読んでいる間・確かめる間は、下のボタンを出さない
     return true;
   }
@@ -5268,6 +5313,7 @@ var Calc=(function(){
   function renderMy(){
     if(!S.me||!S.me.configured)return;
     gdRender();
+    delChrome();
     var me=S.me,acc=Calc.tabAccess(me);
     $('my-name').innerHTML=esc(me.name);
     $('my-line').textContent=[me.pref,me.shift,me.kind==='個人タクシー'?'個人タクシー':me.contract,me.reportType,me.rankJoin&&acc.canJoin?'ランキングに参加':'ランキングに参加していません'].join('・');
@@ -6265,7 +6311,7 @@ var Calc=(function(){
   // アプリの中だけ：出勤日カレンダー（月度ごと）をアプリに渡す。アプリは、カレンダーを入れた月度で今日が休みの日なら、車庫を出ても自動で始めない（入れていない月度は毎日）。
   // 日付の切り替わりは、設定の「日付が切り替わる時刻」（既定6時）。アプリが閉じていても読めるよう、アプリの中に持つ
   function gpsPlanSend(){
-    if(!gpsOn()||!S.terms||!S.me)return;
+    if(DEL.on||!gpsOn()||!S.terms||!S.me)return;
     try{
       var out=[];
       Object.keys(S.terms).forEach(function(id){
@@ -6881,11 +6927,11 @@ var Calc=(function(){
         showToast('送りました。ありがとうございます',4000);
       },function(e){$('fb-send').disabled=false;setMsg($('fb-msg'),e.message,true)});
     });
-    authWire();
+    authWire();delWire();
     if(!DEMO&&authPossible()&&(authStored()||!K||(AUTH.inApp&&!authLater())))authBoot();else firstLoad(); // ログインしていない人は今までと同じ（合言葉で開く）
-    setInterval(function(){if(S.me&&S.me.configured&&S.view!=='report'&&S.view!=='setup')renderAll()},60000);
+    setInterval(function(){if(!DEL.on&&S.me&&S.me.configured&&S.view!=='report'&&S.view!=='setup')renderAll()},60000);
     document.addEventListener('visibilitychange',function(){
-      if(document.hidden||!S.me||!S.me.configured)return;
+      if(DEL.on||document.hidden||!S.me||!S.me.configured)return;
       if(Date.now()-S.loadedAt>120000)reload();else if(S.view!=='report'&&S.view!=='setup')renderAll();
     });
   }
@@ -7499,7 +7545,7 @@ var Calc=(function(){
   var SB_URL='https://dzxzejxphnarrrugvwfd.supabase.co';
   var SB_ANON='sb_publishable_2TYaDR20EVoecVWG1gMi0g_NPRmwntH'; // 公開してよいキー（表はすべて RLS で閉じてある。2026-12-21 確かめた）
   var SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-  var AUTH={sb:null,session:null,inApp:!!(window.TaxiAuth&&TaxiAuth.postMessage),libP:null,n:0,cb:{}};
+  var AUTH={sb:null,session:null,inApp:!!(window.TaxiAuth&&TaxiAuth.postMessage),libP:null,n:0,cb:{},author:null/* 管理者か（whoami の返事。null＝まだ聞いていない） */};
   // ブラウザ（Safari など）でのログインは、同僚に出すまで閉じておく（Google のログインがまだ「テスト中」で本人しか入れないため。2026-12-16）。アプリの中では使える
   var LOGIN_WEB_OPEN=false;
   function authPossible(){return SB_ANON.indexOf('【')<0&&API_URL.indexOf('【')<0&&(LOGIN_WEB_OPEN||AUTH.inApp)}
@@ -7525,7 +7571,7 @@ var Calc=(function(){
   function authToken(){
     return AUTH.sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;AUTH.session=s||null;return s?s.access_token:''},function(){return ''});
   }
-  function authSignOut(){try{if(AUTH.sb)AUTH.sb.auth.signOut({scope:'local'})}catch(e){}AUTH.session=null}
+  function authSignOut(){try{if(AUTH.sb)AUTH.sb.auth.signOut({scope:'local'})}catch(e){}AUTH.session=null;AUTH.author=null}
   // 合言葉で開く（今までの道筋）。ログインしている時は、同じ呼び出しに t が付く
   function firstLoad(){
     api('load',{device:deviceKind()}).then(function(j){
@@ -7555,10 +7601,13 @@ var Calc=(function(){
   function authAfterSignIn(){
     var e0=function(e){if(e.code==='auth'){authSignOut();showLogin('ログインし直してください','ログインの期限が切れたようです。',false)}else fatal(e.message)};
     return api('whoami').then(function(j){
-      if(j.linked)return firstLoad();
+      if(j.linked){AUTH.author=!!j.author;return firstLoad()}
       if(K)return api('link').then(function(){
         showToast('ログインに結びつけました。専用アドレスは14日後に使えなくなります',6000);firstLoad();
-      },function(e){if(e.code==='link_taken_key'||e.code==='link_taken_login')fatal('結びつけられませんでした',e.message);else e0(e)});
+      },function(e){if(e.code==='link_taken_key'||e.code==='link_taken_login')fatal('結びつけられませんでした',e.message);
+        // whoami は通ったのに auth＝ログインは生きていて、覚えている合言葉の人がもういない（アカウントを消した後など）。合言葉を忘れて、新しく始める画面へ
+        else if(e.code==='auth'){K='';try{localStorage.removeItem('taxi-nippo-k')}catch(x){}showStart()}
+        else e0(e)});
       showStart();
     },e0);
   }
@@ -7639,6 +7688,105 @@ var Calc=(function(){
     $('tr-go').addEventListener('click',trSend);
   }
 
+  // ===== アカウントを消す（2026-12-22 本人。仕様：アカウントを消す仕様.md） =====
+  // on：消している途中か消し終えた（自動の送信・保存を止める）。lost：前の回の返事が届かなかった。back：重ねた確かめを閉じた時に戻す所
+  var DEL={on:false,busy:false,lost:false,back:null};
+  var DEL_FAIL='消せませんでした。記録は残っています。電波の良い所で、もう一度お試しください。';
+  var DEL_LOST='返事が届かず、消えたかどうか分かりませんでした。電波の良い所で、もう一度お試しください。';
+  // 出すのは、アプリの中でログインしていて、管理者でない時だけ（ブラウザ・見本では出さない）
+  function delChrome(){
+    var c=$('my-del-card'),can=!DEMO&&AUTH.inApp&&!!AUTH.session;
+    c.hidden=!(can&&AUTH.author===false);
+    if(can&&AUTH.author===null)api('whoami').then(function(j){if(j.linked){AUTH.author=!!j.author;c.hidden=AUTH.author}},function(){}); // 結びつけた直後などで、まだ聞いていない時
+  }
+  function delDays(){return Calc.myStats(S.reports,S.me.closeDay,todayIso()).sentDays}
+  function delOpen(){
+    $('del-days').textContent='日報の記録（'+delDays()+'日分）';
+    $('del-keep').hidden=!gdLoad(); // Googleドライブと連携している人にだけ
+    setMsg($('del-msg'),'');$('del-ask').hidden=false;$('del-done').hidden=true;
+    show('del');
+  }
+  function delAsk(){
+    DEL.back=document.activeElement;
+    $('delv-s').textContent='日報の記録'+delDays()+'日分と、この電話の中の記録が消えます。元に戻せません。';
+    delBusy(false);$('delv').hidden=false;document.body.style.overflow='hidden';$('delv-no').focus();
+  }
+  function delClose(){
+    $('delv').hidden=true;document.body.style.overflow='';
+    if(DEL.back&&DEL.back.focus)DEL.back.focus();DEL.back=null;
+  }
+  function delBusy(on){
+    DEL.busy=on;$('delv-yes').disabled=on;$('delv-no').disabled=on;$('delv-yes').textContent=on?'消しています':'消す';
+    if(on)$('delv-box').focus();
+  }
+  // アプリ（Flutter）に頼む。返事は window.__authNative。返事が無い時（前の版のアプリなど）は、ms たったら空の返事で先へ進む
+  function delNative(op,ms){
+    return new Promise(function(ok){
+      var id=String(++AUTH.n),t=setTimeout(function(){delete AUTH.cb[id];ok({})},ms);
+      AUTH.cb[id]=function(r){clearTimeout(t);ok(r||{})};
+      try{TaxiAuth.postMessage(JSON.stringify({op:op,id:id}))}catch(e){clearTimeout(t);delete AUTH.cb[id];ok({})}
+    });
+  }
+  function delRun(){
+    if(DEL.busy)return;
+    DEL.on=true;delBusy(true);setMsg($('del-msg'),'');
+    var u=AUTH.session&&AUTH.session.user,apple=!!(u&&u.app_metadata&&u.app_metadata.provider==='apple');
+    (apple?delNative('appleCode',120000):Promise.resolve({})).then(function(r){
+      if(r.err==='cancel'){DEL.on=false;delBusy(false);delClose();return} // Apple の画面でやめた：何も消さない
+      var data={};
+      if(r.authorizationCode){data.appleCode=r.authorizationCode;data.appleClient=window.TaxiTrial?'com.nishimura.taxilabo.gpstest':'com.nishimura.taxilabo'}
+      return api('deleteAccount',data).then(delFinish,function(e){
+        if(e.code==='auth'){
+          if(DEL.lost)return delFinish(); // 前の回の返事が届かなかっただけで、裏では消え終わっている
+          DEL.on=false;delBusy(false);delClose();authSignOut();showLogin('ログインし直してください','ログインの期限が切れたようです。',false);return;
+        }
+        if(!e.code)DEL.lost=true;
+        if(e.code!=='auth_left')DEL.on=false;
+        delBusy(false);delClose();
+        setMsg($('del-msg'),e.code==='author'||e.code==='auth_left'?e.message:e.code?DEL_FAIL:DEL_LOST,true);
+        $('del-go').focus();$('del-msg').scrollIntoView({block:'center'});
+      });
+    });
+  }
+  // 裏で消せた後：アプリの中の記録 → この画面の保存場所 → ③の画面
+  function delFinish(){
+    DEL.lost=false;
+    return delNative('wipe',20000).then(function(r){
+      if(r.ok!==true)$('del-done-t').textContent='日報と順位の記録は消えました。走った道の記録は、この電話に残っているかもしれません。iPhone からこのアプリを削除すると消えます。'; // 消し切れない・返事が無い時は「全部」と言わない
+      var out=null;
+      try{AUTH.sb.auth.stopAutoRefresh()}catch(e){}
+      try{out=AUTH.sb.auth.signOut({scope:'local'}).catch(function(){})}catch(e){}
+      return Promise.race([out,new Promise(function(ok){setTimeout(ok,3000)})]);
+    }).then(function(){
+      AUTH.session=null;AUTH.author=null;K='';
+      var re=/^(nippo_|taxi-nippo-|sb-)/;
+      try{
+        var set=Storage.prototype.setItem; // 読み込み直すまで、消した物を書き戻させない
+        Storage.prototype.setItem=function(k,v){if(!re.test(String(k)))return set.call(this,k,v)};
+        Object.keys(localStorage).forEach(function(k){if(re.test(k))localStorage.removeItem(k)});
+      }catch(e){}
+      delBusy(false);DEL.back=null;delClose();
+      $('del-ask').hidden=true;$('del-done').hidden=false;$('hd-user').hidden=true;
+      window.scrollTo(0,0);$('del-done-h').focus();
+    });
+  }
+  function delWire(){
+    $('my-del').addEventListener('click',delOpen);
+    $('del-back').addEventListener('click',function(){show('my')});
+    $('del-cancel').addEventListener('click',function(){show('my')});
+    $('del-go').addEventListener('click',delAsk);
+    $('delv-no').addEventListener('click',delClose);
+    $('delv-yes').addEventListener('click',delRun);
+    $('delv').addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();if(!DEL.busy)delClose();return}
+      if(e.key!=='Tab')return;
+      e.preventDefault();if(DEL.busy)return;
+      (document.activeElement===$('delv-no')?$('delv-yes'):$('delv-no')).focus(); // ボタンは2つだけ。外へ出さない
+    });
+    // はじめの画面へ：専用アドレス（?k=）を外して読み込み直す（消した合言葉でログインが止まらないように）
+    $('del-restart').addEventListener('click',function(){location.replace(location.pathname)});
+  }
+
   // ===== 引き継ぎ（ブラウザ → アプリ）：中身は電話の中で鍵をかけ、鍵のかかった物だけを裏に預ける =====
   var b64=function(u8){var s='',i;for(i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
   var unb64=function(t){var s=atob(t),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
@@ -7678,6 +7826,14 @@ var Calc=(function(){
   // アプリから呼ばれる：taxilabo://transfer#<id>.<鍵>。日報が開いた後に受け取る
   var TR={pending:null,busy:false};
   window.__transferIn=function(id,key){TR.pending=[String(id||''),String(key||'')];if(S.me)trRun()};
+  // 移し終わった知らせ。読み込み直すと消えるので、画面に出したままにし、押した時に読み込み直す（2026-12-22 本人：知らせが見えなかった）
+  function trDone(keys){
+    var m=keys.filter(function(k){return /^nippo_meisai_\d{4}-\d{2}-\d{2}$/.test(k)}).length,o=keys.length-m;
+    var t=[m?'全乗車明細 '+m+'日分':'',o?(m?'ほかの':'')+'記録 '+o+'件':''].filter(Boolean).join('と、');
+    if(t)fatal('記録を移しました',t+'が入りました。');else fatal('新しく移す記録はありませんでした','記録は、もう全部アプリに入っています。');
+    var b=$('msg-box');b.innerHTML='';b.hidden=false;
+    b.appendChild(mkBtn('日報を開く',false,function(){location.reload()}));
+  }
   function trRun(){
     if(!TR.pending||TR.busy||!S.me)return;
     var id=TR.pending[0],key=TR.pending[1];TR.pending=null;TR.busy=true;
@@ -7692,7 +7848,7 @@ var Calc=(function(){
       });
       var fin=function(useMoved){
         try{Object.keys(cur).forEach(function(k){localStorage.setItem(k,cur[k])});if(useMoved)conflict.forEach(function(k){localStorage.setItem(k,items[k])})}catch(e){TR.busy=false;fatal('受け取れませんでした','保存する場所がいっぱいのようです。');return}
-        TR.busy=false;showToast('記録を移しました',4000);setTimeout(function(){location.reload()},600);
+        TR.busy=false;trDone(Object.keys(cur).concat(useMoved?conflict:[]));
       };
       if(!conflict.length){fin(false);return}
       fatal('同じ名前の記録があります','アプリにすでにある記録が '+conflict.length+' 件、移す記録と重なっています。どちらを残しますか。日ごとの記録は、いまアプリにある方を残します。');
