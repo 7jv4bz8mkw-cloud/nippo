@@ -162,6 +162,24 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--bar);outline-of
 :root:is(:not([data-skin]),[data-skin="unique"]) #td-done .t{color:#E5EAF3}
 :root:is(:not([data-skin]),[data-skin="unique"]) #td-haisha{background:var(--panel);margin:10px -16px -16px!important;padding:10px 16px 16px!important;border-top:0!important}
 :root:is(:not([data-skin]),[data-skin="unique"]) #hs-btns .hbtn{background:#EEF3FC;border-color:#C9D8F5;color:var(--fg)}
+/* 普段の出庫・帰庫の時刻：電話の時計を出さず、iPhone の目覚ましのように上下に回して選ぶ（2026-12-27 本人） */
+.tmbtn{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;font:inherit;font-size:20px;font-weight:700;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tmbtn{background:#fff;border-color:var(--fline);border-radius:12px}
+:root:is(:not([data-skin]),[data-skin="unique"]) .tmbtn[aria-expanded="true"]{border-color:var(--accent)}
+.tmbtn .no{font-size:16px;font-weight:500;color:var(--muted)}
+.tmbtn .ar{font-size:13px;color:var(--muted)}
+.tmbtn[aria-expanded="true"]{border-color:var(--accent)}
+.tmbox{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px}
+.tmwh{position:relative;display:flex;justify-content:center;gap:12px;height:210px;overflow:hidden}
+.tmwh::before{content:"";position:absolute;left:0;right:0;top:84px;height:42px;border-radius:10px;background:var(--accent-soft)}
+.tmcol{position:relative;width:112px;height:210px;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;touch-action:pan-y;scrollbar-width:none;-webkit-user-select:none;user-select:none;-webkit-mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent);mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent)}
+.tmcol::-webkit-scrollbar{display:none}
+.tmcol:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
+.tmcol i{display:block;height:84px}
+.tmcol b{display:block;height:42px;line-height:42px;padding-right:22px;text-align:center;font-size:25px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg);scroll-snap-align:center;cursor:pointer}
+.tmun{position:absolute;top:84px;line-height:42px;font-size:15px;font-weight:700;color:var(--fg);pointer-events:none}
+.tmun.h{right:calc(50% + 14px)}.tmun.m{left:calc(50% + 90px)}
+.tmfoot{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 .withnow{display:flex;gap:4px;align-items:stretch}
 .withnow input{flex:1 1 auto;min-width:0}
 .nowbtn{flex:0 0 36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:1px;line-height:1}
@@ -1256,10 +1274,13 @@ body.rd-on .tabbar{z-index:9}
       <input type="text" id="su-hours" inputmode="decimal" autocomplete="off">
       </div>
       <div class="cw" style="order:2" id="su-usual-wrap">
-      <label class="f" for="su-udep">普段の出庫の時刻（空でもよい）</label>
-      <input type="time" id="su-udep" autocomplete="off">
-      <label class="f" for="su-uret">普段の帰庫の時刻（空でもよい。出庫より前なら翌日）</label>
-      <input type="time" id="su-uret" autocomplete="off">
+      <label class="f" id="su-udep-l" for="su-udep-b">普段の出庫の時刻（空でもよい）</label>
+      <input type="hidden" id="su-udep"><button type="button" class="tmbtn" id="su-udep-b" aria-expanded="false" aria-controls="su-udep-p" aria-labelledby="su-udep-l su-udep-v"><span id="su-udep-v"></span><span class="ar" aria-hidden="true">▼</span></button>
+      <div class="tmbox" id="su-udep-p" hidden></div>
+      <label class="f" id="su-uret-l" for="su-uret-b">普段の帰庫の時刻（空でもよい。出庫より前なら翌日）</label>
+      <input type="hidden" id="su-uret"><button type="button" class="tmbtn" id="su-uret-b" aria-expanded="false" aria-controls="su-uret-p" aria-labelledby="su-uret-l su-uret-v"><span id="su-uret-v"></span><span class="ar" aria-hidden="true">▼</span></button>
+      <div class="tmbox" id="su-uret-p" hidden></div>
+      <p class="t" style="margin:4px 0 0">普段の帰庫の時刻は、ホームの「帰庫時間」に最初から入ります（その日だけ変えられます）。</p>
       <p class="t" style="margin:4px 0 0">夜勤の人は、締め日の夜に出た乗務を終えた後しばらく、ホームの「今月」を前の月度のまま見られます（例 17:00 出庫・翌 5:30 帰庫）。</p>
       </div>
       <div class="cw" style="order:3">
@@ -5398,6 +5419,60 @@ var Calc=(function(){
     if(change&&(v===''||v==='288'||v==='262'||v==='270'))el.value=kaku?(kojin?'270':'262'):'288';
     $('su-limit-note').textContent=kaku?(kojin?'個人タクシーの隔日勤務の上限は月270時間です。':'隔日勤務の上限は月262時間です。会社と組合の取り決めがあれば、270時間まで延ばせます。'):'昼勤・夜勤の上限は月288時間です。';
   }
+  // 普段の出庫・帰庫の時刻の選び方：押すと「時」「分」の2列が開き、iPhone の目覚ましのように上下に回して選ぶ。端まで行くと最初に戻って続く（2026-12-27 本人）
+  // 開いた時に空なら、勤務と1日の乗務時間から目安の時刻を入れる。帯の中に見えている時刻が、そのまま入る
+  var TM_H=42,TM_N={h:24,m:60},TM_C={h:9,m:5}; // 1つの高さ・数の種類・続けて並べる回数（奇数）
+  function tmShow(id){
+    var v=$(id).value,open=!$(id+'-p').hidden;
+    $(id+'-v').textContent=v?(+v.slice(0,2))+':'+v.slice(3,5):'選んでいません';$(id+'-v').className=v?'num':'no';
+    $(id+'-b').setAttribute('aria-expanded',open?'true':'false');$(id+'-b').querySelector('.ar').textContent=open?'▲':'▼';
+  }
+  function tmGuess(id){
+    var dep=$('su-udep').value||($('su-night').checked?'17:00':'08:00');if(id==='su-udep')return dep;
+    var h=toNum($('su-hours').value),t=(+dep.slice(0,2)*60+ +dep.slice(3,5)+Math.round((h>0&&h<=24?h:12)*60))%1440;
+    return pad2(Math.floor(t/60))+':'+pad2(t%60);
+  }
+  function tmCol(id,k){return $(id+'-p').querySelector('.tmcol[data-k="'+k+'"]')}
+  // k の列を v に合わせる（まん中の組の v へ、動きなしで）
+  function tmPut(id,k,v){var c=tmCol(id,k);c.scrollTop=(TM_N[k]*((TM_C[k]-1)/2)+v)*TM_H;tmTurn(c)}
+  // 丸い筒が回って見えるよう、まん中から離れた数字ほど傾けて薄くする
+  function tmTurn(c){
+    var p=c.scrollTop/TM_H,a=Math.round(p),b=c.querySelectorAll('b'),i,d;
+    for(i=Math.max(0,a-4);i<=Math.min(b.length-1,a+4);i++){d=i-p;b[i].style.transform='perspective(400px) rotateX('+(-d*22).toFixed(1)+'deg) scale('+(1-Math.min(3,Math.abs(d))*.07).toFixed(3)+')';b[i].style.opacity=Math.abs(d)<.5?1:.5}
+  }
+  function tmRead(id,k){var c=tmCol(id,k),n=TM_N[k];return ((Math.round(c.scrollTop/TM_H)%n)+n)%n}
+  function tmOpen(id,on){
+    ['su-udep','su-uret'].forEach(function(x){$(x+'-p').hidden=!(on&&x===id);tmShow(x)});
+    if(!on)return;
+    if(!$(id).value)$(id).value=tmGuess(id);
+    var v=$(id).value;tmPut(id,'h',+v.slice(0,2));tmPut(id,'m',+v.slice(3,5));tmShow(id);
+  }
+  function tmInit(id){
+    var P=$(id+'-p'),col=function(k,l){var n=TM_N[k],s='',i;for(i=0;i<n*TM_C[k];i++)s+='<b>'+(k==='h'?i%n:pad2(i%n))+'</b>';return '<div class="tmcol" data-k="'+k+'" tabindex="0" role="spinbutton" aria-label="'+l+'" aria-valuemin="0" aria-valuemax="'+(n-1)+'"><i></i>'+s+'<i></i></div>'};
+    P.innerHTML='<div class="tmwh">'+col('h','時')+col('m','分')+'<span class="tmun h" aria-hidden="true">時</span><span class="tmun m" aria-hidden="true">分</span></div><div class="tmfoot"><button type="button" class="mini" data-x="clear">空にする</button><button type="button" class="mini" data-x="ok">決める</button></div>';
+    ['h','m'].forEach(function(k){
+      var c=tmCol(id,k),touch=false,tm=null;
+      // 止まったら、同じ数字のまま、まん中の組へ戻しておく（何回でも回せるように）。指が触れている間は動かさない
+      var rest=function(){clearTimeout(tm);tm=setTimeout(function(){if(P.hidden||touch)return;var x=tmRead(id,k),mid=(TM_N[k]*((TM_C[k]-1)/2)+x)*TM_H;if(Math.abs(c.scrollTop-mid)>=TM_H)tmPut(id,k,x)},180)};
+      c.addEventListener('scroll',function(){
+        if(P.hidden)return;tmTurn(c);
+        var x=tmRead(id,k),v=$(id).value||'00:00',nv=k==='h'?pad2(x)+v.slice(2):v.slice(0,3)+pad2(x);
+        c.setAttribute('aria-valuenow',x);if(nv!==$(id).value){$(id).value=nv;tmShow(id)}
+        rest();
+      },{passive:true});
+      c.addEventListener('touchstart',function(){touch=true},{passive:true});
+      ['touchend','touchcancel'].forEach(function(e){c.addEventListener(e,function(){touch=false;rest()},{passive:true})});
+      c.addEventListener('click',function(e){if(e.target.tagName!=='B')return;var i=[].indexOf.call(c.querySelectorAll('b'),e.target);c.scrollTo({top:i*TM_H,behavior:'smooth'})});
+      c.addEventListener('keydown',function(e){var d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();tmPut(id,k,(tmRead(id,k)+d+TM_N[k])%TM_N[k])});
+    });
+    $(id+'-b').addEventListener('click',function(){tmOpen(id,P.hidden)});
+    P.querySelector('.tmfoot').addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      if(b.dataset.x==='clear')$(id).value='';
+      tmOpen(id,false);$(id+'-b').focus({preventScroll:true});
+    });
+    tmShow(id);
+  }
   function fillSetup(){
     var m=S.me;
     $('su-pref').value=m.pref||'大阪府';fillAreas(m.area||'');fillCities(m.city||'');
@@ -5409,7 +5484,7 @@ var Calc=(function(){
     $('su-auto').checked=m.reportType!=='手書き日報';$('su-hand').checked=m.reportType==='手書き日報';
     $('su-join').checked=!!m.rankJoin&&m.reportType!=='手書き日報';$('su-nick').value=m.nick||'';
     applyType();
-    $('su-rate').value=m.rate;$('su-hours').value=m.dayHours;$('su-udep').value=m.usualDep||'';$('su-uret').value=m.usualRet||'';$('su-close').value=m.closeDay;
+    $('su-rate').value=m.rate;$('su-hours').value=m.dayHours;$('su-udep').value=m.usualDep||'';$('su-uret').value=m.usualRet||'';tmOpen('',false);$('su-close').value=m.closeDay;
     $('su-mode-days').checked=m.mode!=='hours';$('su-mode-hours').checked=m.mode==='hours';
     $('su-limit').value=m.limitHours;limitForShift(false);$('su-week').value=String(m.weekStart==null?3:m.weekStart);$('su-cut').value=String(Calc.dayCutOf(m));$('su-apps').checked=!!m.appSales;
     fillPay(m);cfFill();
@@ -5479,7 +5554,7 @@ var Calc=(function(){
     el.innerHTML=html;el.value=list.indexOf(cur)>=0?cur:'';
   }
   function setupSetup(){
-    setupSkins();initCf();initQ();
+    setupSkins();initCf();initQ();tmInit('su-udep');tmInit('su-uret');
     (function(){var h='';for(var i=0;i<=10;i++)h+='<option value="'+i+'">'+i+'時'+(i===6?'（ふつう）':'')+'</option>';$('su-cut').innerHTML=h})();
     fillPrefs($('su-pref'),false);
     $('su-pref').addEventListener('change',function(){fillAreas('');fillCities('')});
@@ -5521,7 +5596,8 @@ var Calc=(function(){
       if(kojin)carNoSet($('su-carno').value.trim()); // 法人に切り替えた時は、置いたままにして触らない
       setMsg($('su-msg'),'保存しています');$('su-go').disabled=true;
       api('saveSettings',{settings:me}).then(function(){
-        Object.assign(S.me,me);cfSet(cf.v); // 足切りは、この電話に覚える
+        if(S.today&&S.today.ret===(S.me.usualRet||''))S.today.ret=''; // 今日の帰庫時間を手で変えていない時は、新しい普段の時刻に入れ替える
+        Object.assign(S.me,me);fillTodayRet();cfSet(cf.v); // 足切りは、この電話に覚える
       }).then(function(){
         $('su-go').disabled=false;
         var first=S.firstTime;S.firstTime=false;S.suMore=false;
@@ -6858,14 +6934,20 @@ var Calc=(function(){
     if(tab==='rank')loadRank();
   }
 
+  // 今日の帰庫時間が空なら、設定の「普段の帰庫の時刻」を最初から入れておく（2026-12-27 本人）。
+  // 今日の欄だけに入れ、乗車・降車の記録の「帰庫」には入れない（帰庫を押したことになってしまうため）
+  function fillTodayRet(){if(S.today&&!S.today.ret&&S.me&&S.me.usualRet)S.today.ret=S.me.usualRet}
+
   function applyLoaded(j,first){
     setTimeout(function(){try{if(S.me&&S.me.configured)tbSync()}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
     S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
     setTimeout(gpsPlanSend,0);
     var td=j.today||{};
     S.today={dep:td.dep||'',ret:td.ret||'',sales:td.sales===''||td.sales==null?'':String(td.sales),goal:td.goal===''||td.goal==null?'':String(td.goal),date:td.date||''};
-    // 別の日になっていたら、時間と売上は空に戻す
+    fillTodayRet();
+    // 別の日になっていたら、時間と売上は空に戻す（帰庫時間は、普段の帰庫の時刻に戻す）
     if(S.today.date&&S.today.date!==Calc.todayKey(S.today,Date.now()))S.today={dep:'',ret:'',sales:'',goal:'',date:''};
+    fillTodayRet();
     S.loadedAt=Date.now();
     applySeg();
     if(first){
