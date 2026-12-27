@@ -560,6 +560,9 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .memo .mtext{white-space:pre-wrap;word-break:break-all;font-size:15px}
 .rrow .a i{font-style:normal;color:var(--muted);font-weight:500;margin-left:6px}
 .rrow .r2{font-size:13px;color:var(--muted);margin-top:2px}
+/* 探す結果：日付を年から書くので小さめにし、天気の印は下の段に置く（2026-12-25 本人） */
+#sr-rows .d{font-size:16px;white-space:nowrap}#sr-rows .r2{margin-top:4px}#sr-rows .r2 .wxb{margin:0 6px 0 0}#sr-ord{margin:0}#sr-ord button{padding:11px 0;font-size:15px}
+@media (max-width:359px){#sr-rows .rrow{padding-inline:10px}#sr-rows .r1{gap:4px}#sr-rows .d{font-size:14px}#sr-rows .a{font-size:18px}#sr-rows .a i{margin-left:4px}}
 .pmtag{display:inline-block;font-size:11px;font-weight:700;line-height:1.4;padding:0 6px;border-radius:6px;background:var(--accent-soft);color:var(--fg);white-space:nowrap}
 .pmtag.s{margin-left:6px}
 .imopt{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:left;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:14px 12px;margin-top:10px;cursor:pointer}
@@ -1095,9 +1098,7 @@ body.rd-on .tabbar{z-index:9}
 .qbox .qc{display:block;margin:6px 0 0 auto;border:0;background:transparent;color:var(--sat);font:inherit;font-weight:800;font-size:14px;cursor:pointer;padding:4px 0 0}
 .cfseg{margin:10px 0 4px}
 /* 記録のグラフ */
-.gchk{margin:4px 0 0}
-.gper{transition:opacity .15s}
-.gper.dim{opacity:.45;pointer-events:none}
+.gper button{flex:1 1 auto;white-space:nowrap;padding-left:4px;padding-right:4px;font-size:15px}
 .gline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;font-weight:800;font-size:16px}
 @media (max-width:380px){.gline{font-size:15px}}
 .gline span{min-width:0}
@@ -1161,6 +1162,117 @@ body.rd-on .tabbar{z-index:9}
 .delv{position:fixed;inset:0;z-index:25;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .delv-box{width:100%;max-width:360px;max-height:100%;overflow:auto;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:18px 16px}
 .delv-box p{margin:8px 0 4px}
+/* 月額の課金（pl-。2026-12-22 本人）。load の返事に plan がある時だけ使う。色は着せ替えの変数 */
+.pl-pt,[data-lock="std"]::after,[data-lock="pre"]::after{display:inline-block;background:var(--accent-soft);color:var(--fg);-webkit-text-fill-color:var(--fg);border:1px solid var(--accent);border-radius:5px;font-size:10px;font-weight:700;line-height:1.5;padding:0 5px;margin-left:5px;white-space:nowrap;vertical-align:1px;text-shadow:none;letter-spacing:0}
+[data-lock="std"]::after{content:"スタンダード"}
+[data-lock="pre"]::after{content:"プレミアム"}
+.seg button[data-lock]::after{display:block;width:max-content;margin:2px auto 0}
+.midlab[data-lock]::after{display:block;width:max-content;margin:1px auto 0}
+button.pl-lock{display:block;width:100%;text-align:left;font:inherit;color:var(--fg);cursor:pointer;line-height:1.6}
+.pl-lock b{font-size:15px}.pl-lock .t{display:block;margin-top:6px}.pl-lock .go{display:block;margin-top:8px;font-size:13px;font-weight:700;text-decoration:underline}
+#v-rank.plk>:not(.pl-lock):not(.aseg):not(#rs-seg),#v-tband.plk>:not(.pl-lock):not(.aseg),#rc-g.plk>:not(.pl-lock),#v-event.plk>:not(.pl-lock):not(.hseg):not(#pl-bar),.memo.plk>:not(.pl-lock),#my-pod.plk>:not(.pl-lock){display:none!important}
+.memo>button.pl-lock{margin:0}
+.card .card.pl-lock{background:var(--bg);box-shadow:none} /* カードの中では、二重の影にしない */
+.srg.plk-box{cursor:pointer;background:var(--bg);border-radius:10px;padding:8px 9px}
+.srg.plk-box>:not(.srl){opacity:.5;pointer-events:none}
+#pl-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;width:100%;text-align:left;font:inherit;font-size:13px;color:var(--fg);background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:8px 11px;cursor:pointer}
+#pl-bar b{margin-left:auto;white-space:nowrap}
+#pl-bar small{flex-basis:100%;font-size:11px}
+.pl-card{display:block;margin-top:0}
+.plh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}
+.plh>b{font-size:16px}
+.ply{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+.ply small{font-size:12px;font-weight:700}
+.plc ul,.plv-box ul{margin:6px 0 0;padding-left:1.2em}
+.plc.on{border:2px solid var(--accent);padding:13px}
+.pl-now{font-size:11px;font-weight:700;border:1px solid var(--fg);border-radius:5px;padding:0 6px;margin-left:6px;white-space:nowrap;vertical-align:2px}
+.pl-links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.pl-links a{color:var(--fg)}
+.pl-links button{font:inherit;color:var(--fg);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.plv{position:fixed;inset:0;z-index:24;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
+.plv-box{width:100%;max-width:430px;max-height:90%;overflow:auto;background:var(--panel);color:var(--fg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.plv-box h2{font-size:16px;line-height:1.5;margin:0 0 6px;text-wrap:balance}
+.plv-box p{margin:0 0 4px;font-size:14px;text-wrap:pretty}
+#v-plan .seg button{white-space:nowrap;padding-left:2px;padding-right:2px}
+@media (max-width:379px){#v-plan .seg button{font-size:13px}}
+/* 幅の狭いiPhone・表示を拡大したiPhone（幅320）でも、はみ出さず、「円」だけが次に落ちないようにする（2026-12-23 本人） */
+#mo-card .rbar{grid-template-columns:10.2em minmax(0,1fr) auto}
+#mo-card .rbar b{min-width:2.7em}
+.kv .v.remrow{flex-wrap:wrap;row-gap:4px}
+#td-goal.phs::placeholder{font-size:14px}
+.toast{width:max-content;box-sizing:border-box}
+.tb-g3 .k{letter-spacing:-.03em}
+@media (max-width:389px){
+  .tb-g3 .k{white-space:normal;word-break:keep-all;min-height:2.9em;line-height:1.45}
+  .gcard .gs .nw{display:inline-block}
+  .dtable th,.mtable th{white-space:normal;word-break:keep-all;vertical-align:bottom}
+  .legend{flex-wrap:wrap;gap:4px 14px}
+  .legend span{white-space:nowrap}
+  .nbox .nv small{font-size:11px;margin-left:2px}
+}
+@media (max-width:360px){
+  .gper button{font-size:14px}
+  #td-goal.phs{padding-left:8px;padding-right:4px}
+  #td-goal.phs::placeholder{font-size:12.5px}
+  .aseg button{flex:1 1 auto;padding-left:6px;padding-right:6px}
+  :root[data-skin="unique"] .aseg button{padding-left:2px;padding-right:2px;font-size:12.5px}
+  #mo-card .rbar{grid-template-columns:9.6em minmax(0,1fr) auto}
+  #mo-card .rbar>span{white-space:nowrap;letter-spacing:-.03em}
+  .kv .v{font-size:16px;letter-spacing:-.03em}
+  :root:is(:not([data-skin]),[data-skin="unique"]) #v-month .kv>div{padding:10px 8px}
+  #td-need-card .nv{font-size:19px;letter-spacing:-.03em}
+  .brand .bn b{font-size:18px;letter-spacing:.04em}
+  .brand .bn small{letter-spacing:.12em}
+  #td-need-card .g2{gap:6px}
+  #td-card .withnow input{padding-left:8px;padding-right:4px}
+  #td-card .withnow input::-webkit-calendar-picker-indicator{display:none}
+  .rrow .d{font-size:17px;letter-spacing:-.04em}
+  .rrow .a{font-size:19px}
+  .ev-ticks span:last-child{margin-left:-6px}
+  .rrow .r2{font-size:12px;letter-spacing:-.03em}
+  #rc-tbl,#rc-mtbl{padding-left:8px;padding-right:8px}
+  .dtable th,.dtable td{padding-left:2px;padding-right:2px;letter-spacing:-.03em}
+  table.mtable{font-size:10.5px}
+  .mtable th{font-size:10px}
+  .mtable th,.mtable td{padding-left:4px;padding-right:0;letter-spacing:-.05em}
+  .mtable th:first-child,.mtable td:first-child{padding-left:0}
+  .mnav button{font-size:14px;padding:9px 8px}
+  .mnav .rc-range{white-space:nowrap}
+  .prow .pp,.prow .kn{padding-left:6px;padding-right:4px}
+  :root[data-skin="unique"] #hd-date::after{content:none}
+  .tb-g3{gap:4px}
+  .tb-g3>div{border-left-width:3px;padding-left:5px}
+  .tb-g3 .v{font-size:14.5px;letter-spacing:-.03em;white-space:nowrap}
+  .tb-g3 .s{font-size:11px;letter-spacing:-.03em;white-space:nowrap}
+}
+/* ===== アプリに移る画面（2026-12-23） ===== */
+.mv-card{background:var(--panel);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(20,40,80,.10);min-width:0}
+.mv-card h4{font-size:18px;margin:0 0 6px;font-weight:700;line-height:1.45;word-break:auto-phrase}
+.mv-card p{margin:0 0 10px;font-size:14px;color:var(--muted);line-height:1.65}
+.mv-card p:last-child{margin-bottom:0}
+.mv-card .msg:empty{display:none}
+.mv-card p b{color:var(--fg)}
+.mv-top{border:2px solid var(--accent);margin:12px 0}
+.mv-b{display:block;width:100%;border:0;border-radius:12px;padding:15px 10px;font:inherit;font-size:17px;font-weight:700;line-height:1.6;text-align:center;text-decoration:none;background:var(--accent);color:var(--on-accent);margin-top:10px;cursor:pointer}
+.mv-b.s{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.mv-b.k{background:#000;color:#fff;border:1px solid var(--line)}
+.mv-b.l{background:none;color:var(--muted);font-weight:500;font-size:14px;padding:8px 0 0;margin-top:0}
+.mv-b:disabled{opacity:.5}
+.mv-n{display:flex;gap:10px;align-items:flex-start}
+.mv-n>i{flex:none;font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;display:grid;place-items:center;font-size:15px}
+.mv-n>div{flex:1;min-width:0}
+.mv-step{margin-top:12px;font-size:15px}
+.mv-step>div{padding-top:2px}
+.mv-step small{display:block;color:var(--muted)}
+.mv-r{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.mv-r b{font-size:17px}
+.mv-card .mv-note{font-size:12.5px;margin:-6px 0 10px}
+.mv-ch{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:18px 16px;color:var(--fg);cursor:pointer}
+.mv-ch b{display:block;font-size:17px}
+.mv-ch small{font-size:13px;color:var(--muted)}
+.mv-ch.p{border-color:var(--accent)}
+body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!important}
+#v-move{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1174,9 +1286,15 @@ body.rd-on .tabbar{z-index:9}
   <div class="banner" id="banner" role="status" hidden></div>
   <div class="banner" id="auth-note" hidden><span>いまは専用アドレスで使っています。Google のログインに切り替えられます。</span> <button type="button" class="btn sub" id="auth-note-btn" style="margin:6px 0 0">ログインに切り替える</button></div>
 
+  <!-- アプリに移る：ホームの一番上のカード（出す相手にだけ） -->
+  <div class="mv-card mv-top" id="mv-card" hidden><h4>iPhoneのアプリができました</h4><p>今までの記録は消えずに、そのまま移せます。今は無料で使えます。今までのページも、しばらく使えます。</p><button type="button" class="mv-b" id="mv-open">アプリに移る</button><button type="button" class="mv-b l" id="mv-later">あとで</button></div>
+
   <main>
   <!-- 読み込み中・開けない時の知らせ -->
+  <button type="button" id="pl-bar" hidden><span id="pl-bar-t"></span><b>プランを見る ›</b><small>終わっても、自動で料金はかかりません。</small></button>
   <section id="v-msg" class="stack" style="margin-top:16px"><div class="card"><p id="msg-text" class="msg-lead">読み込んでいます</p><p class="t" id="msg-sub"></p><div id="msg-box" hidden></div></div></section>
+  <!-- アプリに移る・アプリで受け取る（中身は画面の切り替えのたびに入れる） -->
+  <section id="v-move" class="stack" hidden></section>
 
   <!-- はじめの設定（2枚）と、設定の4つの画面。同じ欄を、場面に合わせて見せ分ける -->
   <section id="v-setup" class="stack" hidden>
@@ -1525,14 +1643,14 @@ body.rd-on .tabbar{z-index:9}
       <div class="mnav"><button type="button" id="rc-prev" aria-label="前の月度を見る">‹ 前の月度</button><span class="num" id="rc-label"></span><button type="button" id="rc-next" aria-label="次の月度を見る">次の月度 ›</button></div>
       <label class="chk smallchk"><input type="checkbox" id="rc-small-d"><span>小さい字で1か月分を並べる</span></label>
       <div id="rc-list" class="rlist"></div>
-      <div class="card" id="rc-tbl" hidden><div class="tablewrap" style="margin-top:0"><table class="dtable"><thead><tr><th scope="col">日付</th><th scope="col">売上</th><th scope="col">回数</th><th scope="col">平均単価</th><th scope="col">乗務時間</th><th scope="col">時間あたり</th><th scope="col" class="go" aria-hidden="true"></th></tr></thead><tbody id="rc-rows"></tbody></table></div></div>
+      <div class="card" id="rc-tbl" hidden><div class="tablewrap" style="margin-top:0"><table class="dtable"><thead><tr><th scope="col">日付</th><th scope="col">売上</th><th scope="col">回数</th><th scope="col">平均<wbr>単価</th><th scope="col">乗務<wbr>時間</th><th scope="col">時間<wbr>あたり</th><th scope="col" class="go" aria-hidden="true"></th></tr></thead><tbody id="rc-rows"></tbody></table></div></div>
       <p class="t" id="rc-dnote" style="margin:0">日報が入っている日を押すと、その日の数字を見たり、直したりできます。</p>
     </div>
 
     <div id="rc-m" class="stack" hidden>
       <label class="chk smallchk"><input type="checkbox" id="rc-small-m"><span>小さい字で12か月分を並べる</span></label>
       <div id="rc-mlist" class="rlist"></div>
-      <div class="card" id="rc-mtbl" hidden><div class="tablewrap" style="margin-top:0"><table class="mtable"><thead><tr><th scope="col">月度</th><th scope="col">売上合計</th><th scope="col">営業回数</th><th scope="col">時間あたり</th><th scope="col">客単価</th><th scope="col">乗務時間</th></tr></thead><tbody id="rc-mrows"></tbody><tfoot id="rc-mavg"></tfoot></table></div></div>
+      <div class="card" id="rc-mtbl" hidden><div class="tablewrap" style="margin-top:0"><table class="mtable"><thead><tr><th scope="col">月度</th><th scope="col">売上<wbr>合計</th><th scope="col">営業<wbr>回数</th><th scope="col">時間<wbr>あたり</th><th scope="col">客単価</th><th scope="col">乗務<wbr>時間</th></tr></thead><tbody id="rc-mrows"></tbody><tfoot id="rc-mavg"></tfoot></table></div></div>
       <p class="t" id="rc-mnote" style="margin:0"></p>
     </div>
 
@@ -1560,13 +1678,13 @@ body.rd-on .tabbar{z-index:9}
     </div>
     <div id="sr-res" class="stack" hidden>
       <div class="srsum"><div class="row"><div id="sr-count" style="font-weight:700"></div><button type="button" class="mini" id="sr-clear">条件を消す</button></div><div class="t" id="sr-avg"></div><div class="t" id="sr-tnote"></div><div class="t" id="sr-diff"></div></div>
+      <div class="seg" id="sr-ord" role="tablist" aria-label="結果の並び" hidden><button type="button" role="tab" data-o="high" aria-selected="true">売上が高い順</button><button type="button" role="tab" data-o="new" aria-selected="false">新しい順</button></div>
       <div id="sr-rows" class="rlist"></div>
     </div>
     </div>
-    <!-- グラフ（2026-12-18 本人がOK）：曜日別の売上・営業回数・客単価。上の「全期間」にチェックがある間は、記録のぜんぶで出す -->
+    <!-- グラフ（2026-12-18 本人がOK）：曜日別の売上・営業回数・客単価。期間は上の1列（全期間・今月度・3か月・期間を指定）から選ぶ（2026-12-23 本人） -->
     <div id="rc-g" class="stack" hidden>
-      <label class="chk gchk"><input type="checkbox" id="g-all" checked><span>全期間<small>入れると、記録のぜんぶで出します</small></span></label>
-      <div class="seg gper dim" id="g-per" role="tablist" aria-label="見る期間" style="margin:0"><button type="button" role="tab" data-p="1" aria-selected="false">今月度</button><button type="button" role="tab" data-p="3" aria-selected="false">3か月</button><button type="button" role="tab" data-p="c" aria-selected="false">期間を指定</button></div>
+      <div class="seg gper" id="g-per" role="tablist" aria-label="見る期間" style="margin:0"><button type="button" role="tab" data-p="all" aria-selected="true">全期間</button><button type="button" role="tab" data-p="1" aria-selected="false">今月度</button><button type="button" role="tab" data-p="3" aria-selected="false">3か月</button><button type="button" role="tab" data-p="c" aria-selected="false">期間を指定</button></div>
       <div class="card pickc" id="g-pick" hidden>
         <h4>見る期間を選ぶ（回して選ぶ）</h4>
         <p class="t" style="margin:0">上下になぞって、年・月・日を回します。</p>
@@ -1658,8 +1776,7 @@ body.rd-on .tabbar{z-index:9}
   <section id="v-tband" class="stack" hidden>
     <div class="seg big aseg" role="tablist" aria-label="比較分析の切り替え"><button type="button" role="tab" data-an="tband" aria-selected="false">時間帯の分析・比較</button><button type="button" role="tab" data-an="compare" aria-selected="false">平均と比べる</button></div>
     <div id="rc-t" class="stack">
-      <label class="chk gchk"><input type="checkbox" id="tb-all" checked><span>全期間<small>入れると、記録のぜんぶで出します</small></span></label>
-      <div class="seg gper dim" id="tb-per" role="tablist" aria-label="見る期間" style="margin:0"><button type="button" role="tab" data-p="1" aria-selected="false">今月度</button><button type="button" role="tab" data-p="3" aria-selected="false">3か月</button><button type="button" role="tab" data-p="c" aria-selected="false">期間を指定</button></div>
+      <div class="seg gper" id="tb-per" role="tablist" aria-label="見る期間" style="margin:0"><button type="button" role="tab" data-p="all" aria-selected="true">全期間</button><button type="button" role="tab" data-p="1" aria-selected="false">今月度</button><button type="button" role="tab" data-p="3" aria-selected="false">3か月</button><button type="button" role="tab" data-p="c" aria-selected="false">期間を指定</button></div>
       <div class="card pickc" id="tb-pick" hidden>
         <h4>見る期間を選ぶ（回して選ぶ）</h4>
         <p class="t" style="margin:0" id="tb-pick-n"></p>
@@ -1702,6 +1819,7 @@ body.rd-on .tabbar{z-index:9}
   <section id="v-my" class="stack" hidden>
     <div id="my-main" class="stack">
       <div class="card"><div id="my-name" style="font-weight:700;font-size:18px"></div><div class="t" id="my-line"></div></div>
+      <div class="card" id="pl-card" hidden></div>
       <div class="card" style="padding-top:4px;padding-bottom:4px">
         <button type="button" class="linkrow" id="my-set-self"><span>自分のこと<small>働き方・都道府県・勤務・ニックネーム</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-calc"><span>売上の計算<small>歩合・締め日・乗務時間・目標の出し方</small></span><span>›</span></button>
@@ -1716,6 +1834,7 @@ body.rd-on .tabbar{z-index:9}
       </div>
       <div class="card" id="au-card" hidden><h4>ログイン</h4><p class="t" id="au-t" style="margin:0 0 10px"></p><button type="button" class="btn wide sub" id="au-btn" style="margin:0"></button><p class="msg" id="au-msg" aria-live="polite"></p></div>
       <div class="card" id="tr-card" hidden><h4>アプリへ移す</h4><p class="t" style="margin:0 0 10px">いまこのブラウザに入っている記録（明細・配車ボタンの記録など）を、アプリへ移します。中身は電話の中で鍵をかけてから預けます。預かるのは48時間で、アプリが受け取ると消えます。</p><div id="tr-body"><button type="button" class="btn wide sub" id="tr-go" style="margin:0">アプリへ移す</button></div><p class="msg" id="tr-msg" aria-live="polite"></p></div>
+      <div id="gd-lock" hidden></div>
       <div class="card" id="gd-card" hidden><h4>Googleドライブと連携</h4><div id="gd-body"></div><p class="msg" id="gd-msg" aria-live="polite"></p></div>
       <div class="card"><h4>これまでの記録</h4>
         <div class="kv"><div><span class="k">日報を送った日数</span><span class="v num" id="my-days">—</span></div><div id="my-first-w"><span class="k">1位になった回数</span><span class="v num" id="my-first">—</span></div></div>
@@ -1748,6 +1867,7 @@ body.rd-on .tabbar{z-index:9}
         <li><b>設定</b><span>目標・手数料・車庫の場所など</span></li>
       </ul></div>
       <div class="card" id="del-keep" hidden><h4>残る物</h4><p class="t" style="margin:0">あなたのGoogleドライブに書いたシートは残ります。いらない時は、ご自分で消してください。</p></div>
+      <div class="card" id="del-sub" hidden><p style="margin:0;font-weight:700;color:var(--bad)">先に App Store で解約してください。アカウントを消しても、料金は止まりません。</p><p class="t" id="del-sub-how" style="margin:6px 0 0" hidden>iPhone の「設定」で、一番上の自分の名前を押して、「サブスクリプション」を開くと解約できます。</p><button type="button" class="btn wide sub" id="del-sub-go" hidden>解約の画面を開く</button></div>
       <div>
         <p class="msg err" id="del-msg" aria-live="polite"></p>
         <button type="button" class="btn wide del-red" id="del-go">アカウントを消す</button>
@@ -1760,6 +1880,10 @@ body.rd-on .tabbar{z-index:9}
       <button type="button" class="btn wide sub" id="del-restart">はじめの画面へ</button>
     </div>
   </section>
+
+  <!-- 月額の課金（2026-12-22 本人）。プランを選ぶ画面と、無料の期間が終わった日の画面。中身は画面を開く時に作る -->
+  <section id="v-plan" class="stack" hidden></section>
+  <section id="v-plend" class="stack" hidden></section>
 
   <!-- 過去の月の数字を入れる（2026-12-13 本人）。この電話の中にだけ保存。記録の「月ごと」にだけ出る -->
   <section id="v-pm" class="stack" hidden>
@@ -1796,7 +1920,7 @@ body.rd-on .tabbar{z-index:9}
       </ul></div>
       <div class="card" id="im-have" hidden><h4>取り込んだ記録</h4>
         <p class="t" id="im-have-t" style="margin:0"></p>
-        <div id="im-del-ask" hidden><p class="t" style="margin:10px 0 0"><b>取り込んだ記録を全部消します。元には戻せません。</b>（Taxi Labo の日報と、「過去の月の数字」は消えません）</p>
+        <div id="im-del-ask" hidden><p class="t" style="margin:10px 0 0"><b>取り込んだ記録を全部消します。元には戻せません。</b>（Taxi Lab の日報と、「過去の月の数字」は消えません）</p>
           <div class="grid2" style="margin-top:10px"><button type="button" class="btn sub" id="im-del-no">やめる</button><button type="button" class="btn" id="im-del-yes">全部消す</button></div></div>
         <button type="button" class="btn sub wide" id="im-del">取り込んだ記録を消す</button>
         <p class="msg" id="im-del-msg" role="status" aria-live="polite"></p>
@@ -2073,10 +2197,16 @@ body.rd-on .tabbar{z-index:9}
     <div class="scs-btns"><button type="button" class="btn" id="sc-share" hidden>共有する</button><button type="button" class="btn sub" id="sc-close">閉じる</button></div>
   </div>
 </div>
-<div class="delv" id="delv" hidden><div class="delv-box" id="delv-box" role="dialog" aria-modal="true" aria-labelledby="delv-t" aria-describedby="delv-s" tabindex="-1">
-  <h2 class="del-h" id="delv-t">本当に消しますか？</h2><p id="delv-s"></p>
+<div class="delv" id="delv" hidden><div class="delv-box" id="delv-box" role="dialog" aria-modal="true" aria-labelledby="delv-t" aria-describedby="delv-s delv-sub" tabindex="-1">
+  <h2 class="del-h" id="delv-t">本当に消しますか？</h2><p id="delv-s"></p><p id="delv-sub" style="font-weight:700;color:var(--bad)" hidden></p>
   <button type="button" class="btn wide del-red" id="delv-yes">消す</button>
   <button type="button" class="btn wide sub" id="delv-no">やめる</button>
+</div></div>
+<div class="plv" id="plv" hidden><div class="plv-box" id="plv-box" role="dialog" aria-modal="true" aria-labelledby="plv-t" aria-describedby="plv-s plv-price">
+  <h2 id="plv-t"></h2><p id="plv-s"></p><p id="plv-price"></p>
+  <button type="button" class="btn wide" id="plv-go">プランを見る</button>
+  <button type="button" class="btn wide sub" id="plv-hand" hidden>手で入れる</button>
+  <button type="button" class="btn wide sub" id="plv-no">とじる</button>
 </div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -2431,7 +2561,7 @@ var Calc=(function(){
     notes=notes.map(function(t){return String(t||'').trim()}).filter(Boolean);
     return {rows:Object.keys(by).sort().map(function(k){return by[k]}),dropped:dropped,notes:notes};
   }
-  // 確かめる画面の1行の状態：'skip'＝同じ日に Taxi Labo の日報がある（入れない）、'nosales'＝売上が読めない（入れない。押して直せば入る）、'ok'＝入る。have は Taxi Labo の日報がある日付の {日付:1}
+  // 確かめる画面の1行の状態：'skip'＝同じ日に Taxi Lab の日報がある（入れない）、'nosales'＝売上が読めない（入れない。押して直せば入る）、'ok'＝入る。have は Taxi Lab の日報がある日付の {日付:1}
   function impState(row,have){
     if(have&&have[row.date])return 'skip';
     return row.sales==null?'nosales':'ok';
@@ -2443,7 +2573,7 @@ var Calc=(function(){
     rows.forEach(function(r){if(impState(r,have)==='ok')o[r.date]={sales:r.sales,rides:r.rides,minutes:r.minutes,km:r.km}});
     return o;
   }
-  // 記録・分析に使う日報の並び。Taxi Labo の日報（reports）に、取り込んだ日（imp：{日付:{…}}）を足す。同じ日に Taxi Labo の日報があれば取り込みは使わない（あとから日報が入った日も同じ）。元の reports は変えない。取り込みの行には imported:true を付ける
+  // 記録・分析に使う日報の並び。Taxi Lab の日報（reports）に、取り込んだ日（imp：{日付:{…}}）を足す。同じ日に Taxi Lab の日報があれば取り込みは使わない（あとから日報が入った日も同じ）。元の reports は変えない。取り込みの行には imported:true を付ける
   function impOwn(reports,imp){
     var have={},out=reports.slice();
     reports.forEach(function(r){have[r.date]=1});
@@ -2453,6 +2583,13 @@ var Calc=(function(){
       out.push({date:d,sales:x.sales,rides:x.rides==null?null:x.rides,minutes:x.minutes||null,km:x.km==null?null:x.km,imported:true});
     });
     return out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  }
+  // 年まで入れた日付：2026年11月27日（金）。探す結果と、1日の画面の見出しに使う（2026-12-25 本人）
+  function ymdLabel(iso){var d=parseD(iso);return d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日（'+'日月火水木金土'[d.getUTCDay()]+'）'}
+  // 探す結果の並び：'new'＝新しい順、それ以外＝売上が高い順。時間帯で探した時（_win がある時）は、その時間帯の売上で比べる。同じ売上なら新しい日が上。元の並びは変えない（2026-12-25 本人）
+  function srSort(list,ord){
+    var v=function(r){return r._win?r._win.sales:r.sales},nd=function(a,b){return a.date<b.date?1:a.date>b.date?-1:0};
+    return list.slice().sort(ord==='new'?nd:function(a,b){return v(b)-v(a)||nd(a,b)});
   }
   // 取り込んだ日の画面の「戻る」：探す（backScroll が 'sr-card'）から開いた時は「‹ 探す」で探す枠へ、記録の日別から開いた時は「‹ 記録」
   function impDayBack(backScroll){return backScroll?{label:'‹ 探す',scroll:backScroll}:{label:'‹ 記録',scroll:''}}
@@ -2919,7 +3056,7 @@ var Calc=(function(){
     if(ret<dep)return {err:true};
     return {km:Math.round((ret-dep)*10)/10};
   }
-  return {odoParse:odoParse,odoDist:odoDist,shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,homeDate:homeDate,parseAmount:parseAmount,summary:summary,planDatesFor:planDatesFor,termDays:termDays,quickPlan:quickPlan,prevDows:prevDows,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,DAY:DAY};
+  return {odoParse:odoParse,odoDist:odoDist,shortPlace:shortPlace,rankPlace:rankPlace,shareModel:shareModel,AREAS:AREAS,isRide:isRide,dayCutOf:dayCutOf,haishaDay:haishaDay,matchTaps:matchTaps,matchPays:matchPays,tallyApps:tallyApps,plausible:plausible,avgEntry:avgEntry,myStats:myStats,podiumCounts:podiumCounts,grp:grp,myGroup:myGroup,rankValue:rankValue,tabAccess:tabAccess,jstStamp:jstStamp,deadlineOf:deadlineOf,isLate:isLate,rankState:rankState,rankUpdate:rankUpdate,rankEntry:rankEntry,reportFromTicket:reportFromTicket,appTotals:appTotals,basisText:basisText,effectiveTarget:effectiveTarget,todayNeed:todayNeed,termList:termList,groupAvg:groupAvg,avgDaily:avgDaily,avgMonths:avgMonths,meDaily:meDaily,meMonths:meMonths,compareSummary:compareSummary,diffOf:diffOf,niceTicks:niceTicks,PREFS:PREFS,monthRank:monthRank,dailyRank:dailyRank,dateRange:dateRange,addDays:addDays,parseD:parseD,isoD:isoD,dow:dow,termOf:termOf,termById:termById,termFor:termFor,jstNow:jstNow,shiftMath:shiftMath,todayKey:todayKey,homeDate:homeDate,parseAmount:parseAmount,summary:summary,planDatesFor:planDatesFor,termDays:termDays,quickPlan:quickPlan,prevDows:prevDows,monthSum:monthSum,groupTerms:groupTerms,termSumOf:termSumOf,monthMeans:monthMeans,pastSum:pastSum,pastCheck:pastCheck,pastTermList:pastTermList,groupTermsPast:groupTermsPast,impDate:impDate,impNum:impNum,impMinutes:impMinutes,impRows:impRows,impState:impState,impCount:impCount,impStore:impStore,impOwn:impOwn,impManualTerms:impManualTerms,impDayBack:impDayBack,ymdLabel:ymdLabel,srSort:srSort,DAY:DAY};
 })();
 /*CALC-END*/
 
@@ -2947,6 +3084,12 @@ var Calc=(function(){
 
   // ===== 状態 =====
   var K='';
+  // アプリに移る画面（仕様：アプリに移る画面の仕様.md）。出す相手は、専用アドレスの合言葉を SHA-256 にした16進の頭16文字。今までの &app=1 の人にも出す。APP_URL（TestFlight の公開リンク）が空の間は誰にも出さない
+  // Android では出さない（MV_AND）：Android 版には Apple のログインと、記録を受け取る入口が無いため、今までのログイン画面のまま（2026-12-27）
+  var MOVE_FOR=['51040c5ce63e4924'];
+  var APP_URL='https://testflight.apple.com/join/nURGHbUd';
+  var MV_AND=deviceKind()==='Android';
+  var MV={on:false/* アプリで記録を受け取っている間。ほかの画面に切り替えさせない */,busy:false,ok:false/* この人に出す */};
   document.body.classList.add('ui-a'); // 順位の数字は下線のタブ（2026-11-18 本人がA案に決めた）
   var S={me:null,reports:[],terms:{},today:{dep:'',ret:'',sales:'',goal:'',date:''},main:'today',viewTerm:null,
     rank:{mode:'daily',pref:null,shift:null,metric:'sales',/* 順位を開いた時は売上（2026-12-12 本人） */date:null,data:null,loading:false},cmp:{mode:'daily',pref:null,shift:null,metric:'hour',termId:null,data:null,loading:false},view:'msg',firstTime:false,loadedAt:0,micMsg:'',
@@ -2972,6 +3115,8 @@ var Calc=(function(){
 
   // ===== 裏とのやり取り =====
   function api(action,data){
+    // 今のプランで使えない操作は、裏を呼ばない（plan が無い時は何もしない）
+    if(S.plan&&PL_ACT[action]&&!planCan(PL_ACT[action]))return Promise.reject(Object.assign(new Error(planMsg(PL_ACT[action])),{code:'plan',need:PL_ACT[action]}));
     if(DEMO)return Demo.call(action,data||{});
     if(DEL.on&&action!=='deleteAccount')return Promise.reject(new Error('アカウントを消しています。'));
     if(API_URL.indexOf('【')>=0)return Promise.reject(Object.assign(new Error('設置がまだ終わっていません（裏のアドレスが入っていません）。'),{fatal:true}));
@@ -2982,7 +3127,7 @@ var Calc=(function(){
         .then(function(r){return r.json()})
         .then(function(j){
           clearTimeout(to);
-          if(!j||!j.ok){var e=new Error(j&&j.message?j.message:'うまくいきませんでした。もう一度お試しください。');e.code=j&&j.error;throw e}
+          if(!j||!j.ok){var e=new Error(j&&j.message?j.message:'うまくいきませんでした。もう一度お試しください。');e.code=j&&j.error;if(e.code==='plan')setTimeout(function(){planRefused(j.need)},0);throw e}
           return j;
         },function(){
           clearTimeout(to);
@@ -3015,7 +3160,7 @@ var Calc=(function(){
   // ===== 画面の切り替え =====
   // 下の5つのボタン：ホーム（今日・今月）・記録（日ごと・月ごと・探す）・日報を送る・順位・比較分析（時間帯・平均と比べる）。マイページは右上の歯車（2026-12-10 本人）
   // 2026-12-10 本人：マイページは右上の歯車へ。右下は「比較分析」（時間帯・平均と比べる）
-  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm','im','del'];
+  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm','im','del','plan','plend','move'];
   var MAIN=['today','month','event','records','rank','compare','tband','my'];
   var SECOF={compare:'rank'};
   // 下の5つのボタンを出すか。写真を確かめる間・数字を入れる間・設定を直す間などは出さない（やめる・保存を押し忘れないように）
@@ -3023,7 +3168,7 @@ var Calc=(function(){
     if(!S.me||!S.me.configured||S.view==='msg')return false;
     if(S.view==='setup')return !S.firstTime&&S.setMode.panel==='skin';
     if(S.view==='report')return RP.stage==='pick'&&!RP.consentOn;
-    if(S.view==='meisai'||S.view==='fb'||S.view==='pm'||S.view==='del')return false;
+    if(S.view==='meisai'||S.view==='fb'||S.view==='pm'||S.view==='del'||S.view==='plan'||S.view==='plend'||S.view==='move')return false;
     if(S.view==='im')return IM.stage==='pick'||IM.stage==='done'||IM.stage==='day'; // 読んでいる間・確かめる間は、下のボタンを出さない
     return true;
   }
@@ -3040,7 +3185,9 @@ var Calc=(function(){
     rdChrome();if(RD.mode!==rideMode())rdTick();
   }
   function show(view){
+    if(MV.on&&view!=='move')return;
     busyOff();
+    document.body.classList.toggle('mv-page',view==='move');
     var prev=S.view;
     S.view=view;
     var sec=SECOF[view]||view;
@@ -3055,9 +3202,11 @@ var Calc=(function(){
     if(view==='today')setTimeout(evPopup,0); // その日初めて今日の画面を開いた時のイベントのポップアップ
     $('my-main').hidden=S.myDetail;$('my-detail').hidden=!S.myDetail;
     updateChrome();
+    mvCard();
     window.scrollTo(0,0);
     renderHead();
     if(view==='my'){renderMy();loadPodium()}
+    planApply();
     // 読み取った日報を送らずに画面を離れた時は、まだ保存されていないと知らせる（2026-11-29 本人：「置き換えますか？」で止まって保存されていなかった）
     if(prev==='report'&&view!=='report'&&view!=='meisai'&&RP.held&&RP.mode==='photo'&&RP.ticket)setTimeout(function(){showToast('読み取った日報は、まだ保存されていません。下の「日報を送る」を押すと、続きから送信できます。',8000)},0); // 画面の下に出す（上のお知らせは、ホームで下に動くと見えないため）
   }
@@ -3077,6 +3226,8 @@ var Calc=(function(){
       else if(v==='rank'||v==='compare'||v==='tband')title='';
       else if(v==='my'||v==='fb')title='マイページ';
       else if(v==='pm')title='過去の月の数字';
+      else if(v==='plan')title='プランを選ぶ';
+      else if(v==='plend')title='';
       else if(v==='im')title='記録の取り込み';
       else if(v==='meisai'){title='全乗車明細';subt=RP.mxDate?dlabel(RP.mxDate):''}
       else if(v==='setup'){title=S.firstTime?'はじめの設定':{self:'自分のこと',calc:'売上の計算',pay:'決済の手数料・手当',apps:'アプリ別の売上',skin:'見た目を変える'}[S.setMode.panel];subt=S.firstTime?'あとで直せます':'設定'}
@@ -3090,7 +3241,7 @@ var Calc=(function(){
       }
     }
     h.textContent=title||'タクシー日報';sub.textContent=subt;$('hd-row').hidden=!title;
-    var bl=$('rp-backlab');if(bl)bl.textContent=S.me&&S.view==='report'&&RP.stage==='photo'&&RP.mode==='apps'&&RP.date?dlabel(RP.date)+'の日報':'';
+    var bl=$('rp-backlab');if(bl)bl.textContent=S.me&&S.view==='report'&&RP.stage==='photo'&&RP.mode==='apps'&&RP.date?Calc.ymdLabel(RP.date)+'の日報':'';
   }
 
   // ===== 今日 =====
@@ -3137,7 +3288,7 @@ var Calc=(function(){
     var sEl=$('td-sales');if(document.activeElement!==sEl)sEl.value=st.sales?(Calc.parseAmount(st.sales)!==null?Calc.parseAmount(st.sales).toLocaleString('ja-JP'):st.sales):'';
     var gEl=$('td-goal');if(document.activeElement!==gEl)gEl.value=st.goal?(Calc.parseAmount(st.goal)!==null?Calc.parseAmount(st.goal).toLocaleString('ja-JP'):st.goal):'';
     // 薄い字は、今月の目標から出した今日の目標（出勤日数で管理＝残りの出勤予定日数で割る／時間で管理＝残りの乗務時間÷1日の時間で割る）。例の数字は出さない（2026-12-13 本人）
-    gEl.placeholder=auto!=null?auto.toLocaleString('ja-JP'):'今月の目標を入れると出ます';
+    gEl.placeholder=auto!=null?auto.toLocaleString('ja-JP'):'今月の目標を入れると出ます';gEl.classList.toggle('phs',auto==null);
     $('td-avg').textContent=sales!==null&&m&&m.elapsed>0?yen(sales/(m.elapsed/60)):'—'; // 出庫前も「—」に戻す（2026-11-20 本人）
     var need=$('td-need'),sub=$('td-need-sub'),note=$('td-note');
     need.textContent='—';sub.textContent='';$('td-need-tax').hidden=true;
@@ -3421,7 +3572,7 @@ var Calc=(function(){
     var el=document.createElement(o.fn?'button':'div');
     el.className='rrow'+(o.off?' off':'')+(o.avg?' avg':'');
     if(o.fn){el.type='button';el.setAttribute('aria-label',o.label||'');el.addEventListener('click',o.fn)}
-    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+wxBadge(o.wx)+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+esc(o.sub||'')+(o.tag?(o.sub?' ':'')+'<span class="pmtag s">'+esc(o.tag)+'</span>':'')+'</div>'+(o.win?'<div class="r4">'+esc(o.win)+'</div>':'')+(o.memo?'<div class="r3">メモ：'+esc(o.memo)+'</div>':'');
+    el.innerHTML='<div class="r1"><span class="d'+(o.cls||'')+'">'+esc(o.head)+(o.wxLow?'':wxBadge(o.wx))+'</span><span class="a">'+esc(o.big)+(o.fn?'<i aria-hidden="true">›</i>':'')+'</span></div><div class="r2">'+(o.wxLow?wxBadge(o.wx):'')+esc(o.sub||'')+(o.tag?(o.sub?' ':'')+'<span class="pmtag s">'+esc(o.tag)+'</span>':'')+'</div>'+(o.win?'<div class="r4">'+esc(o.win)+'</div>':'')+(o.memo?'<div class="r3">メモ：'+esc(o.memo)+'</div>':'');
     return el;
   }
   // 天気（Apple の天気。2026-12-05 本人）。取れていない日は何も出さない
@@ -3501,6 +3652,7 @@ var Calc=(function(){
   function rideBox(id,r,date){
     var el=$(id);if(!el)return;el.hidden=true;el.innerHTML='';
     var C=rideCalc(r,date);if(!C)return;
+    if(!planCan('std')){el.innerHTML=planLockHtml('ride');el.hidden=false;return}
     var rides=C.rides,rests=C.rests,start=C.start,end=C.end,jm=C.jm,rm=C.rm,sales=C.sales,total=C.total,km=C.km,base=C.base,pct=C.pct,net=C.net,kojin=C.kojin,gs=C.gs;
     var hm=function(n){n=Math.round(n);return Math.floor(n/60)+'時間'+pad2(n%60)+'分'};
     var seg=[];rides.forEach(function(z){seg.push([z.b,z.a,'j'])});rests.forEach(function(z){seg.push([z.b,z.a,'r'])});
@@ -3588,7 +3740,7 @@ var Calc=(function(){
       var lastIso=t.end<todayI?t.end:todayI,n=Math.round((Calc.parseD(lastIso)-Calc.parseD(t.start))/Calc.DAY)+1;
       for(var k=n-1;k>=0;k--){
         var iso=Calc.addDays(t.start,k),rec=byDate[iso];
-        list.appendChild(rec?bigRow({head:dlabel2(iso),cls:rcCls(iso),wx:rec.weather,big:yenC(rec.sales),sub:daySub(rec),tag:rec.imported?'取り込み':'',memo:memoLine(rec.memo),label:dlabel2(iso)+' の日報を開く',fn:(function(r){return function(){openDay(r,'')}})(rec)})
+        list.appendChild(rec?bigRow({head:dlabel2(iso),cls:rcCls(iso),wx:rec.weather,big:yenC(rec.sales),sub:daySub(rec),tag:rec.imported?'取り込み':'',memo:planCan('std')?memoLine(rec.memo):'',label:dlabel2(iso)+' の日報を開く',fn:(function(r){return function(){openDay(r,'')}})(rec)})
           :bigRow({head:dlabel2(iso),cls:rcCls(iso),big:'—',sub:iso===todayI?'日報はまだです':'日報なし',off:true}));
       }
     }else{
@@ -3748,7 +3900,7 @@ var Calc=(function(){
   function imSave(o){
     try{if(Object.keys(o).length)localStorage.setItem(IM_KEY,JSON.stringify({v:1,days:o}));else localStorage.removeItem(IM_KEY);IMP=o;return true}catch(e){return false}
   }
-  // 記録・分析に使う日報の並び（Taxi Labo の日報＋取り込んだ日。同じ日は日報が先）。順位・比べる・送る物には使わない
+  // 記録・分析に使う日報の並び（Taxi Lab の日報＋取り込んだ日。同じ日は日報が先）。順位・比べる・送る物には使わない
   function ownReports(){return Calc.impOwn(S.reports,imLoad())}
   var IM={stage:'pick',rows:[],notes:[],dropped:0,edit:-1,run:0,dayDate:'',editHome:null};
   function imHave(){var h={};S.reports.forEach(function(r){h[r.date]=1});return h}
@@ -3860,7 +4012,7 @@ var Calc=(function(){
     var tb=$('im-rows');tb.replaceChildren();
     rows.forEach(function(r,i){
       var st=Calc.impState(r,have),tr=document.createElement('tr');
-      if(st==='skip'){skip++;tr.className='sk';tr.innerHTML='<td colspan="6">'+esc(imMD(r.date))+'<br>Taxi Labo の日報があるので入れません</td>';tb.appendChild(tr);return}
+      if(st==='skip'){skip++;tr.className='sk';tr.innerHTML='<td colspan="6">'+esc(imMD(r.date))+'<br>Taxi Lab の日報があるので入れません</td>';tb.appendChild(tr);return}
       if(st==='nosales')nos++;
       var q=r.sales==null||(col.rides&&r.rides==null)||(col.minutes&&r.minutes==null)||(col.km&&r.km==null);
       tr.className='tap'+(q?' q':'');tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',imMD(r.date)+' の数字を直す');
@@ -3870,7 +4022,7 @@ var Calc=(function(){
       tb.appendChild(tr);
     });
     var p=['読んだのは'+n+'日分。入れるのは'+k+'日分'];
-    if(skip)p.push(skip+'日は Taxi Labo の日報があるので入れません');
+    if(skip)p.push(skip+'日は Taxi Lab の日報があるので入れません');
     if(nos)p.push(nos+'日は売上が読めないので入れません（押して売上を入れれば入ります）');
     var s=p[0]+(p.length>1?'で、'+p.slice(1).join('。'):'')+'。';
     if(rows.some(function(r){return Calc.impState(r,have)==='ok'&&((col.rides&&r.rides==null)||(col.minutes&&r.minutes==null)||(col.km&&r.km==null))}))s+='「？」が残る回数・時間・距離は、空のまま入ります。';
@@ -3919,7 +4071,7 @@ var Calc=(function(){
   function imDayRender(){
     var r=imLoad()[IM.dayDate];if(!r)return false;
     var d=dlabel2(IM.dayDate),q=function(v,f){return v==null?'—':f(v)};
-    $('im-day-h').textContent=dlabel(IM.dayDate);
+    $('im-day-h').textContent=Calc.ymdLabel(IM.dayDate);
     $('im-day-kv').innerHTML=[['税抜売上',yenC(r.sales)],['営業回数',q(r.rides,function(v){return v+'回'})],['乗務時間',q(r.minutes,function(v){return Math.floor(v/60)+'時間'+pad2(v%60)+'分'})],['走行距離',q(r.km,function(v){return v+'km'})]].map(function(x){return '<div><span class="k">'+x[0]+'</span><span class="v num">'+esc(x[1])+'</span></div>'}).join('');
     return true;
   }
@@ -4001,6 +4153,7 @@ var Calc=(function(){
   function openDay(r,backScroll){if(r.imported){imDayOpen(r.date,backScroll);return}RP.backScroll=backScroll||'';RP.held=false;RP.thumb='';if(!r.manual){openApps(r,'records');return}RP.mode='edit';fillCheck({weather:r.weather,crowd:r.crowd,date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,memo:r.memo,appUber:r.appUber,appGo:r.appGo,appDidi:r.appDidi,appOther:r.appOther,appTax:r.appTax,cntUber:r.cntUber,cntGo:r.cntGo,cntDidi:r.cntDidi,cntOther:r.cntOther,night:false},'',[],'edit');show('report')}
   // ===== 過去の日を探す =====
   var SR={dow:[],per:[],crowd:[],wx:[],word:'',ts:'',te:'',tmin:''};
+  var srOrd='high'; // 結果の並び：high＝売上が高い順（最初）、new＝新しい順（2026-12-25 本人）
   // 時間帯：選べる時刻は「日付が切り替わる時刻」から1日分（例 6時〜翌6時）。値は 6〜30 の数（24以上は翌日）
   function hLabel(h){return h===24?'24時':(h>24?'翌'+(h-24):h)+'時'}
   function srTime(){var c=Calc.dayCutOf(S.me),a=SR.ts===''?null:+SR.ts,b=SR.te===''?null:+SR.te;if(a==null||b==null||b<=a)return null;var m=Number(String(SR.tmin).replace(/[^0-9]/g,''));return {a:a,b:b,c:c,min:m>0?m:0}}
@@ -4046,7 +4199,10 @@ var Calc=(function(){
     var any=SR.dow.length||SR.per.length||SR.crowd.length||SR.wx.length||srWords().length||tw;
     $('sr-res').hidden=!any;$('sr-hint').hidden=!!any;
     if(!any)return;
-    var all=ownReports().filter(function(r){return r.sales!=null}),hit=all.filter(srMatch).filter(function(r){return !tw||srTimeMatch(r,tw,cnt)}).sort(function(a,b){return a.date<b.date?1:-1});
+    var all=ownReports().filter(function(r){return r.sales!=null}),hit=all.filter(srMatch).filter(function(r){return !tw||srTimeMatch(r,tw,cnt)});
+    all.forEach(function(r){if(!tw)delete r._win}); // 前に時間帯で探した時の数字を残さない
+    hit=Calc.srSort(hit,srOrd);$('sr-ord').hidden=hit.length<2;
+    Array.prototype.forEach.call($('sr-ord').children,function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-o')===srOrd))});
     var labels=[];
     if(SR.dow.length)labels.push(SR.dow.map(function(v){return '日月火水木金土'[+v]}).join('・')+'曜');
     SR.per.forEach(function(p){labels.push({p1:'1〜10日',p2:'11〜20日',p3:'21日〜月末',p25:'25日〜月末'}[p])});
@@ -4068,13 +4224,14 @@ var Calc=(function(){
     hit.slice(0,200).forEach(function(r){
       // 押すとその日の画面へ。「戻る」で、この探す枠に戻る（2026-11-25 本人）
       var sa=[];if(r.rides!=null)sa.push(r.rides+'回');if(r.minutes)sa.push('1時間 '+yenC(r.sales/(r.minutes/60)));if(r.crowd)sa.push('人：'+r.crowd);
-      tb.appendChild(bigRow({head:dlabel2(r.date),cls:rcCls(r.date),wx:r.weather,big:yenC(r.sales),sub:sa.join('・'),tag:r.imported?'取り込み':'',win:tw&&r._win?hLabel(tw.a)+'〜'+hLabel(tw.b)+'：'+yenC(r._win.sales)+'（1時間 '+yenC(r._win.hour)+'・'+r._win.rides+'回）':'',memo:srMemoLine(r.memo),label:dlabel2(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
+      tb.appendChild(bigRow({head:Calc.ymdLabel(r.date),wxLow:true,cls:rcCls(r.date),wx:r.weather,big:yenC(r.sales),sub:sa.join('・'),tag:r.imported?'取り込み':'',win:tw&&r._win?hLabel(tw.a)+'〜'+hLabel(tw.b)+'：'+yenC(r._win.sales)+'（1時間 '+yenC(r._win.hour)+'・'+r._win.rides+'回）':'',memo:planCan('std')?srMemoLine(r.memo):'',label:Calc.ymdLabel(r.date)+' の日の詳しい画面を開く',fn:(function(r){return function(){openDay(r,'sr-card')}})(r)}));
     });
   }
   function setupSearch(){
     [['sr-dow','dow'],['sr-per','per'],['sr-per2','per'],['sr-crowd','crowd'],['sr-wx','wx']].forEach(function(g){
       Array.prototype.forEach.call($(g[0]).children,function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-v'),a=SR[g[1]],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);renderSearch()})});
     });
+    Array.prototype.forEach.call($('sr-ord').children,function(b){b.addEventListener('click',function(){srOrd=b.getAttribute('data-o');renderSearch()})});
     $('sr-word').addEventListener('input',function(){SR.word=this.value;renderSearch()});
     $('sr-ts').addEventListener('change',function(){SR.ts=this.value;renderSearch()});
     $('sr-te').addEventListener('change',function(){SR.te=this.value;renderSearch()});
@@ -4100,7 +4257,7 @@ var Calc=(function(){
   // 区切りは「その日の0時からの分」（日付が切り替わる時刻より前の時刻は +24時間。例 1:00 → 1500）。曜日の種類は '0'〜'6'（日〜土）と 'h'（祝日）
   var TB_KEY='nippo_tband',TB_KINDS=[['1','月'],['2','火'],['3','水'],['4','木'],['5','金'],['6','土'],['0','日'],['h','祝']];
   var TB_PRE={std:[['平日',['1','2','3','4','5']],['土曜',['6']],['日祝',['0','h']]],fri:[['平日',['1','2','3','4']],['金曜',['5']],['土曜',['6']],['日祝',['0','h']]],we:[['平日',['1','2','3','4','5']],['土日祝',['6','0','h']]],all:[['月',['1']],['火',['2']],['水',['3']],['木',['4']],['金',['5']],['土',['6']],['日',['0']],['祝',['h']]]};
-  var TB={cfg:null,per:'1',all:true,cust:null,gOpen:false,lo:960,hi:1920}; // all：「全期間」のチェック（開いた時はチェックあり）。per：1＝今月度・3＝3か月・c＝期間を指定（cust＝{from,to} 月度の名前。2026-12-18 本人）
+  var TB={cfg:null,per:'1',all:true,cust:null,gOpen:false,lo:960,hi:1920}; // all：「全期間」を選んでいるか（開いた時は全期間）。per：1＝今月度・3＝3か月・c＝期間を指定（cust＝{from,to} 月度の名前。2026-12-18 本人）
   function tbPreset(k){return TB_PRE[k].map(function(x){return {name:x[0],kinds:x[1].slice()}})}
   function tbLoad(){
     if(TB.cfg)return TB.cfg;var o=null;try{o=JSON.parse(localStorage.getItem(TB_KEY)||'null')}catch(e){}
@@ -4131,7 +4288,7 @@ var Calc=(function(){
   }
   function tbOv(a,b,c,d){return Math.max(0,Math.min(b,d)-Math.max(a,c))}
   function tbDays(){
-    // 期間：全期間のチェックがあれば全部。なければ 今月度・3か月（直近3か月度）・期間を指定（はじめの月度〜おわりの月度。2026-12-18 本人）
+    // 期間：全期間を選んでいれば全部。ほかは 今月度・3か月（直近3か月度）・期間を指定（はじめの月度〜おわりの月度。2026-12-18 本人）
     var c=Calc.dayCutOf(S.me),groups=Calc.groupTerms(S.reports,S.me.closeDay,todayIso()),out=[],miss=0,sel,label,from,to=todayIso(),n;
     if(TB.all){sel=groups;label='全部の記録';from=groups[groups.length-1].term.start}
     else if(TB.per==='c'&&TB.cust){
@@ -4185,7 +4342,7 @@ var Calc=(function(){
     r.b.forEach(function(b,i){if(r.tot>0)h+='<i style="width:'+(b.s/r.tot*100)+'%;background:'+COL[i]+'"></i>'});
     h+='</div><div class="tb-g3">';
     r.b.forEach(function(b,i){
-      h+='<div style="border-color:'+COL[i]+'"><span class="k">'+esc(bands[i][0])+'</span><span class="v num">'+(b.d?yenC(b.s/b.d):'—')+'</span>'+
+      h+='<div style="border-color:'+COL[i]+'"><span class="k">'+esc(bands[i][0]).replace('〜','〜<wbr>')+'</span><span class="v num">'+(b.d?yenC(b.s/b.d):'—')+'</span>'+
         '<span class="s">'+(r.tot>0?Math.round(b.s/r.tot*100):0)+'%'+(b.d?'・'+(Math.round(b.n/b.d*10)/10)+'回':'')+'</span>'+
         '<span class="s">'+(b.m>0?'1時間 '+yenC(b.s/(b.m/60)):'')+'</span>'+
         (cg&&cg.all?'<span class="tb-cmp"><span>上位10%</span><b class="num top">'+(cg.top[i]!=null?yenC(cg.top[i]):'—')+'</b><span>平均</span><b class="num">'+(cg.all[i]!=null?yenC(cg.all[i]):'—')+'</b></span>':'')+'</div>';
@@ -4196,8 +4353,8 @@ var Calc=(function(){
   }
   function renderTband(fromCmp){
     var cfg=tbLoad(),D=tbDays(),rg=tbRange(D.days);TB.lo=rg[0];TB.hi=rg[1];
-    [].forEach.call($('tb-per').querySelectorAll('button'),function(b){b.disabled=TB.all;b.setAttribute('aria-selected',String(!TB.all&&b.dataset.p===TB.per))});
-    $('tb-per').classList.toggle('dim',TB.all);$('tb-all').checked=TB.all;$('tb-pick').hidden=!TBP.pickOpen;
+    [].forEach.call($('tb-per').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.p===(TB.all?'all':TB.per)))});
+    $('tb-pick').hidden=!TBP.pickOpen;
     var tbLine=!TB.all&&TB.per==='c'&&!!TB.cust&&!TBP.pickOpen;$('tb-line').hidden=!tbLine;if(tbLine)$('tb-line-t').textContent=cTermName(TB.cust.from)+'〜'+cTermName(TB.cust.to);
     [].forEach.call($('rc-t').children,function(c){if(c.matches('.card:not(.pickc), #tb-res, p'))c.hidden=TBP.pickOpen});
     tbSlider();tbEndsSel();
@@ -4254,7 +4411,7 @@ var Calc=(function(){
     return {from:D.from,to:D.to,groups:cfg.groups.length,kinds:kinds,bands:bs};
   }
   function tbFetch(){
-    if(!S.me)return;var D=tbDays(),q=tbReq(D),key=JSON.stringify(q);
+    if(!S.me||!planCan('pre'))return;var D=tbDays(),q=tbReq(D),key=JSON.stringify(q);
     if(key===TB.cmpKey)return;TB.cmpKey=key;clearTimeout(TB.cmpT);
     TB.cmpT=setTimeout(function(){
       api('bandCompare',q).then(function(j){if(TB.cmpKey!==key)return;TB.cmp=j;if(S.view==='tband')renderTband(true)},function(){if(TB.cmpKey===key){TB.cmp={err:true};if(S.view==='tband')renderTband(true)}});
@@ -4381,6 +4538,7 @@ var Calc=(function(){
     list.innerHTML=html;
   }
   function loadRank(){
+    if(!planCan('std'))return;
     var rk=S.rank;if(rk.mode==='all'){loadHist();return}
     rk.loading=true;rk.err='';renderRank();
     var want={mode:rk.mode,pref:rk.pref,shift:rk.shift,metric:rk.metric,date:rk.date||'',term:rk.term||'',area:!!(rk.area&&S.me.area&&rk.pref===S.me.pref)};
@@ -4907,6 +5065,7 @@ var Calc=(function(){
     $('cp-tablecard').hidden=!tb.children.length;
   }
   function loadCompare(){
+    if(!planCan('std'))return;
     var c=S.cmp;if(!c.pref)c.pref=S.rank.pref||S.me.pref||'大阪府';if(!c.shift)c.shift=S.rank.shift||Calc.myGroup(S.me);c.loading=true;c.err='';renderCompare();
     var want={mode:c.mode,pref:c.pref,shift:c.shift,metric:c.metric,term:c.mode==='daily'?cmpTerm().id:'',area:!!(c.area&&S.me.area&&c.pref===S.me.pref)};
     var key=JSON.stringify(want);
@@ -5048,7 +5207,7 @@ var Calc=(function(){
   var GD_H3=['日付','時刻','空','雨（mm）','売上（税抜）','回数'];
   var GD_TAB3='1時間ごと';
   var GD_HOWTO=[['項目','意味'],
-    ['このシートについて','タクシーの日報アプリ（Taxi Labo）が、乗務員本人のGoogleドライブに作ったシートです。日報を送るたびに、「日ごと」のタブに1日1行、「1時間ごと」のタブに乗務した1時間ごとの行が書かれます。AIに成績を聞く時は、このシートを読ませてください。'],
+    ['このシートについて','タクシーの日報アプリ（Taxi Lab）が、乗務員本人のGoogleドライブに作ったシートです。日報を送るたびに、「日ごと」のタブに1日1行、「1時間ごと」のタブに乗務した1時間ごとの行が書かれます。AIに成績を聞く時は、このシートを読ませてください。'],
     ['タブ「日ごと」','1日1行。日付の列（A列）が同じ日は、1行だけです（日報を直すと、その行が書き換わります）。'],
     ['タブ「明細」','お客さんを乗せた1回ごとの行。「全乗車明細も入れる」をオンにした人だけにできます。オフにしても、もう書いた行は消えません。'],
     ['タブ「1時間ごと」','乗務した1時間ごとに1行。天気（空・雨）と、その時間の売上・回数が入ります。「この時間は雨だと売上が違うか」を聞く時に使います。日付の列（A列）が同じ日は、送り直すと書き換わります。天気が取れていない日は、行がありません。'],
@@ -5144,7 +5303,7 @@ var Calc=(function(){
   var gdRange=function(tab,a){return encodeURIComponent("'"+tab+"'!"+a)};
   var gdHead=function(sid){return {repeatCell:{range:{sheetId:sid,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true},backgroundColor:{red:0.91,green:0.94,blue:0.91}}},fields:'userEnteredFormat(textFormat,backgroundColor)'}}};
   function gdCreate(email){
-    return gdFetch(GD_API,'POST',{properties:{title:'Taxi Labo の記録',locale:'ja_JP',timeZone:'Asia/Tokyo'},
+    return gdFetch(GD_API,'POST',{properties:{title:'Taxi Lab の記録',locale:'ja_JP',timeZone:'Asia/Tokyo'},
       sheets:[{properties:{title:'日ごと',gridProperties:{frozenRowCount:1}}},{properties:{title:GD_TAB3,gridProperties:{frozenRowCount:1}}},{properties:{title:'読み方',gridProperties:{frozenRowCount:1}}}]}).then(function(j){
       var id=j.spreadsheetId,ids={};(j.sheets||[]).forEach(function(s){ids[s.properties.title]=s.properties.sheetId});
       if(!id)throw Object.assign(new Error('nocreate'),{gm:'シートを作れませんでした。もう一度お試しください。'});
@@ -5252,12 +5411,13 @@ var Calc=(function(){
   }
   // 送信ボタンを押したその場で、トークンを用意しておく（保存の後に書くため）
   function gdPre(){
-    if(DEMO||!GDRIVE_CLIENT_ID||!gdLoad())return;
+    if(DEMO||!GDRIVE_CLIENT_ID||!gdLoad()||!planCan('pre'))return;
     GD.pre=gdAsk('');GD.pre.catch(GD_EMPTY);
   }
   // 日報の保存が成功した後：連携していれば、その日の行を書く。失敗しても日報の保存は止めない
   function gdAfterSave(date){
     var g=gdLoad();if(DEMO||!g||!GDRIVE_CLIENT_ID)return;
+    if(!planCan('pre')){GD.pre=null;gdDone([date],false);gdRender();return} // プレミアムでない間は書かない。日だけ残し、戻ったら続きから書く
     var pre=GD.pre||Promise.reject(new Error('nopre'));GD.pre=null;
     pre.then(function(){return gdSync(g,[date],{meisai:!!g.meisai})}).then(function(){gdDone([date],true);gdRender()},function(e){
       gdDone([date],false);GD.msg=e&&e.message==='nopre'?'ログインが必要です。「今書く」を押してください。':gdMsg(e);GD.err=true;gdRender();
@@ -5268,18 +5428,21 @@ var Calc=(function(){
   function gdRender(){
     var card=$('gd-card');if(!card)return;
     var on=DEMO||!!GDRIVE_CLIENT_ID;card.hidden=!on;if(!on)return;
-    var g=DEMO?null:gdLoad(),dis=GD.busy?' disabled':'',h;
+    var g=DEMO?null:gdLoad(),dis=GD.busy?' disabled':'',h,lock=!planCan('pre');
+    // プレミアムでない人：連携していなければカードごと案内に替える。連携している人は、シートを開く・連携をやめるを残す
+    var box=$('gd-lock');box.hidden=!(lock&&!g);box.innerHTML=box.hidden?'':planLockHtml('drive');card.hidden=!box.hidden;
     if(!g){
-      h='<p class="t" style="margin:0">あなたのGoogleドライブに「Taxi Labo の記録」というシートを作り、日報を送るたびに書き足します（日ごと・1時間ごとの天気と売上）。ChatGPT・Gemini・Claude にGoogleドライブをつなぐと、AIにあなたの成績を聞けます。</p>'+
+      h='<p class="t" style="margin:0">あなたのGoogleドライブに「Taxi Lab の記録」というシートを作り、日報を送るたびに書き足します（日ごと・1時間ごとの天気と売上）。ChatGPT・Gemini・Claude にGoogleドライブをつなぐと、AIにあなたの成績を聞けます。</p>'+
         '<button type="button" class="btn sub wide gd-go" id="gd-go"'+dis+'><span class="gd-dot"></span>Googleでログインして連携</button>'+
         '<p class="t" style="margin:0">このアプリが作ったシートだけを触ります。あなたのほかのファイルは見えません。</p>';
     }else{
       var pn=(g.pend||[]).length;
       h='<div class="gd-row"><span>連携しているアカウント</span><span>'+esc(g.email||'（確認できません）')+'</span></div>'+
         '<div class="gd-row"><span>最後に書いた日</span>'+(g.last?'<b>'+esc(mdLabel(g.last))+' の日報 ✓</b>':'<span>まだありません</span>')+'</div>'+
+        (lock?planLockHtml('drive','書き足しを止めています','プレミアムにすると、続きから書けます。シートは消えません。'):
         (pn?'<div class="gd-row"><span>まだ書いていない日 '+pn+'日</span><button type="button" class="mini" id="gd-now"'+dis+'>今書く</button></div>':'')+
         '<div class="gd-row"><label for="gd-meisai">全乗車明細も入れる</label><input type="checkbox" class="gd-sw" id="gd-meisai" role="switch"'+(g.meisai?' checked':'')+dis+'></div>'+
-        '<p class="t" style="margin:6px 0">明細にはお客さんの乗り降りの町と時刻が入ります。入れると、AIに「どこで次のお客さんが取れたか」も聞けます。オンにすると、この電話にある今までの明細も全部入れます。オフにしても、もう書いた明細はシートに残ります。</p>'+
+        '<p class="t" style="margin:6px 0">明細にはお客さんの乗り降りの町と時刻が入ります。入れると、AIに「どこで次のお客さんが取れたか」も聞けます。オンにすると、この電話にある今までの明細も全部入れます。オフにしても、もう書いた明細はシートに残ります。</p>')+
         '<a class="btn sub wide gd-open" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(g.id)+'" target="_blank" rel="noopener">シートを開く</a>'+
         '<button type="button" class="gd-link" id="gd-off"'+dis+'>連携をやめる（シートは消えません）</button>';
     }
@@ -5292,6 +5455,7 @@ var Calc=(function(){
     if(!DEMO&&GDRIVE_CLIENT_ID&&gdLoad()&&!gdNative())gdLib().catch(GD_EMPTY); // 送信ボタンを押した時にすぐ使えるよう、先に読み込んでおく
     card.addEventListener('click',function(ev){
       var t=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!t||GD.busy)return;
+      if(!planCan('pre')&&(t.id==='gd-go'||t.id==='gd-now'))return;
       if(t.id==='gd-go'){
         if(DEMO){gdSet('見本では連携できません。',true);return}
         gdBusy(true,'Googleにつないでいます');
@@ -5319,7 +5483,7 @@ var Calc=(function(){
       }
     });
     card.addEventListener('change',function(ev){
-      var t=ev.target;if(!t||t.id!=='gd-meisai'||GD.busy)return;
+      var t=ev.target;if(!t||t.id!=='gd-meisai'||GD.busy||!planCan('pre'))return;
       var g=gdLoad();if(!g)return;
       if(!t.checked){g.meisai=false;gdSave(g);gdSet('明細を入れるのをやめました。もう書いた明細は、シートに残っています。');return}
       gdBusy(true,'今までの明細を書いています');
@@ -5353,6 +5517,7 @@ var Calc=(function(){
     if(show1)renderPodium();
   }
   function renderPodium(){
+    if(!planCan('std')){$('my-first').textContent='—';return}
     var p=S.podium,body=$('my-pod-body');
     $('my-pod-sub').textContent=S.me.pref+'・'+shiftLabel(S.me.shift)+'／これまでの通算';
     if(!p||p.loading){body.innerHTML='<p class="t" style="margin:8px 0 0">読み込んでいます</p>';$('my-first').textContent='—';return}
@@ -5366,7 +5531,7 @@ var Calc=(function(){
     body.innerHTML='<div class="mysec">日別（確定した日）</div>'+tbl(['hour','sales','rides','long'],d.daily)+'<div class="mysec">月間（終わった月度）</div>'+tbl(['hour','sales'],d.month);
   }
   function loadPodium(){
-    if(!S.me||!(S.me.rankJoin&&Calc.tabAccess(S.me).canJoin))return;
+    if(!S.me||!(S.me.rankJoin&&Calc.tabAccess(S.me).canJoin)||!planCan('std'))return;
     S.podium={loading:true};renderPodium();
     api('podium').then(function(j){S.podium={data:j.podium};if(S.view==='my')renderPodium()},function(e){S.podium={err:e.message};if(S.view==='my')renderPodium()});
   }
@@ -5866,6 +6031,7 @@ var Calc=(function(){
     var c=payOf(me),kojin=me.kind==='個人タクシー',box=$('ms-paybox');
     var use=(!kojin&&c.tier.on&&c.tier.rows.length)||c.fee.on||(!kojin&&c.allow.on);
     if(!use){box.hidden=true;box.innerHTML='';return}
+    if(!planCan('std')){box.innerHTML=planLockHtml('pay');box.hidden=false;return} // 今月の合計の一律の歩合（ms-pay）は、そのまま出る
     var appYen=0,meth={},none=0,miss=0;
     S.reports.forEach(function(r){
       if(r.date<t.start||r.date>t.end)return;
@@ -6324,7 +6490,7 @@ var Calc=(function(){
   function rdTick(){clearInterval(RD.tick);RD.mode=rideMode();if(!rideMode())return;RD.tick=setInterval(function(){if(document.hidden)return;rdChrome();rdTickText()},RD.open?1000:30000)}
   function setupRide(){
     // 真ん中の丸：手書き日報の人は乗車・降車、ほかの人は今までどおり日報を送る
-    $('b-send').addEventListener('click',function(e){if(!rideMode())return;e.stopImmediatePropagation();if(RD.open)rdClose();else rdOpen()},true);
+    $('b-send').addEventListener('click',function(e){if(!rideMode())return;e.stopImmediatePropagation();if(RD.open)rdClose();else if(!planCan('std')&&!rdRiding(rdLoad(rdCurDate())))planOffer('tap');else rdOpen()},true); // 乗車中の記録は、プランが切れても最後まで入れられる
     window.addEventListener('resize',function(){var s=$('rd-sheet');if(s)rdPos2(s)});
     document.addEventListener('visibilitychange',function(){if(!document.hidden){rdChrome();rdTickText()}});
   }
@@ -6395,7 +6561,7 @@ var Calc=(function(){
         var t=Calc.termById(id,S.me.closeDay),dates=Calc.planDatesFor(S.terms,t);
         if(dates)out.push({start:t.start,end:t.end,dates:dates});
       });
-      TaxiGps.postMessage(JSON.stringify({op:'plan',cut:Calc.dayCutOf(S.me),terms:out}));
+      TaxiGps.postMessage(JSON.stringify(Object.assign({op:'plan',cut:Calc.dayCutOf(S.me),terms:out},planRecFields())));
     }catch(e){}
   }
   function showPhoto(mode,r,warns){
@@ -6663,18 +6829,19 @@ var Calc=(function(){
     if(ap.err)return ap;
     var py=readPayInputs();if(py.err)return py;
     var rep0={date:date,sales:Math.round(sales),rides:rides,minutes:minutes,longFare:lf?Math.round(lf):null,longFrom:$('rp-from').value.trim().slice(0,30),longTo:$('rp-to').value.trim().slice(0,30),crowd:RP.crowd_rp||''};
-    var rm=memoOf('rp');if(rm||RP.edit)rep0.memo=rm; // 新しく入れる時の空のメモは送らない（もう入っている日のメモを消さないため）
+    var rm=memoOf('rp');if((rm||RP.edit)&&planCan('std'))rep0.memo=rm; // 新しく入れる時の空のメモは送らない（もう入っている日のメモを消さないため）
     Object.keys(ap.apps).forEach(function(k){rep0[k]=ap.apps[k]});
     return {report:rep0,pay:py};
   }
   function finishSave(rep){
     var i=S.reports.findIndex(function(d){return d.date===rep.date});
-    if(i>=0){if(rep.appUber===undefined){['appUber','appGo','appDidi','appOther','appTax','cntUber','cntGo','cntDidi','cntOther'].forEach(function(k){rep[k]=S.reports[i][k]})}S.reports[i]=rep}else S.reports.push(rep);
+    if(i>=0){if(rep.memo===undefined&&!planCan('std'))rep.memo=S.reports[i].memo;if(rep.appUber===undefined){['appUber','appGo','appDidi','appOther','appTax','cntUber','cntGo','cntDidi','cntOther'].forEach(function(k){rep[k]=S.reports[i][k]})}S.reports[i]=rep}else S.reports.push(rep);
     S.reports.sort(function(a,b){return a.date<b.date?-1:1});
     var edit=RP.edit;if(!edit){S.viewTerm=null;S.tdOpen=false}RP.saving=false;RP.held=false;RP.img1=null;RP.img2=null;
     renderAll();show(edit?'records':'today'); // 送信のあとはホームに戻る
     showBanner(mdLabel(rep.date)+' の日報を保存しました');
     gdAfterSave(rep.date);
+    if(S.plan&&S.plan.kind==='before')planReload(); // 初めての日報で、無料の1か月が始まる
   }
   function doSave(overwrite){
     if(RP.saving)return;
@@ -6702,8 +6869,8 @@ var Calc=(function(){
       var q=location.search||'';if(!/[?&]k=/.test(q)&&K)q=(q?q+'&':'?')+'k='+encodeURIComponent(K);
       location.href='intent://'+location.host+location.pathname+q+'#Intent;scheme=https;package=com.android.chrome;end';
     });
-    $('rp-cam').addEventListener('click',function(){RP.pickSrc='in-cam';if(!consented()){showConsent('cam');return}$('in-cam').click()});
-    $('rp-file').addEventListener('click',function(){RP.pickSrc='in-file';if(!consented()){showConsent('file');return}$('in-file').click()});
+    $('rp-cam').addEventListener('click',function(){if(!planCan('std')){planOffer('photo');return}RP.pickSrc='in-cam';if(!consented()){showConsent('cam');return}$('in-cam').click()});
+    $('rp-file').addEventListener('click',function(){if(!planCan('std')){planOffer('photo');return}RP.pickSrc='in-file';if(!consented()){showConsent('file');return}$('in-file').click()});
     // 読み取りの前の確かめの画面
     $('rp-lsend').addEventListener('click',function(){var L=RP.look;if(!L)return;RP.look=null;if(L.which===2)readSecond(L.p.dataUrl);else readFirst(L.p.dataUrl)});
     $('rp-lretake').addEventListener('click',function(){var L=RP.look;if(!L)return;$(L.src).click()});
@@ -6720,8 +6887,8 @@ var Calc=(function(){
     $('in-cam').addEventListener('change',function(){onPhoto(this.files[0]);this.value=''});
     $('in-file').addEventListener('change',function(){onPhoto(this.files[0]);this.value=''});
     $('pp-add2').addEventListener('click',function(){$('pp-add2pick').hidden=!$('pp-add2pick').hidden});
-    $('pp-cam2').addEventListener('click',function(){RP.pickSrc2='in-cam2';$('in-cam2').click()});
-    $('pp-file2').addEventListener('click',function(){RP.pickSrc2='in-file2';$('in-file2').click()});
+    $('pp-cam2').addEventListener('click',function(){if(!planCan('std')){planOffer('photo');return}RP.pickSrc2='in-cam2';$('in-cam2').click()});
+    $('pp-file2').addEventListener('click',function(){if(!planCan('std')){planOffer('photo');return}RP.pickSrc2='in-file2';$('in-file2').click()});
     $('in-cam2').addEventListener('change',function(){onSecondPhoto(this.files[0]);this.value=''});
     $('in-file2').addEventListener('change',function(){onSecondPhoto(this.files[0]);this.value=''});
     $('rp-hand').addEventListener('click',function(){RP.thumb='';RP.mode='hand';fillCheck({date:todayIso(),sales:null,rides:null,minutes:0,night:false},'',[],'hand')});
@@ -6731,7 +6898,7 @@ var Calc=(function(){
     $('pp-appedit').addEventListener('click',function(){$('pp-apps').hidden=false;$('pp-appsum').hidden=true});
     $('rp-appopen').addEventListener('click',function(){$('rp-appgrid').hidden=false;$('rp-appopen').hidden=true});
     $('pp-mopen').addEventListener('click',openMeisai);
-    $('pp-gps').addEventListener('click',function(){if(!GPS.date||!gpsOn())return;try{TaxiGps.postMessage(JSON.stringify({op:'open',date:GPS.date}))}catch(e){}});
+    $('pp-gps').addEventListener('click',function(){if(!planCan('pre')){planOffer('gps');return}if(!GPS.date||!gpsOn())return;try{TaxiGps.postMessage(JSON.stringify({op:'open',date:GPS.date}))}catch(e){}});
     $('mx-back').addEventListener('click',function(){show('report')});
     $('pp-resend').addEventListener('click',function(){RP.held=false;RP.ticket='';RP.thumb='';openReport()});
     $('rp-back').addEventListener('click',function(){if(RP.mode==='apps'){show(RP.backTo||'records')}else{show('records')}window.scrollTo(0,0);var bs=RP.backScroll&&$(RP.backScroll);if(bs)window.scrollTo(0,Math.max(0,bs.getBoundingClientRect().top+window.pageYOffset-8))}); // 過去の日を探すから開いた時は、探す枠に戻る（2026-11-25 本人）
@@ -6754,7 +6921,7 @@ var Calc=(function(){
       var done=function(){RP.saving=false;$('pp-send').disabled=RP.mode!=='apps'&&!$('pp-ok').checked};
       if(RP.mode==='apps'){
         // アプリ別（入れる人だけ）とメモ（変えた時だけ）を保存する
-        var memo=memoOf('pp'),memoChg=memo!==(RP.memo0||''),hasA=!!S.me.appSales;
+        var memo=memoOf('pp'),memoChg=planCan('std')&&memo!==(RP.memo0||''),hasA=!!S.me.appSales;
         (hasA?api('saveApps',{date:RP.date,apps:a.apps}):Promise.resolve()).then(function(){
           return memoChg?api('saveMemo',{date:RP.date,memo:memo}):null;
         }).then(function(){
@@ -6764,7 +6931,7 @@ var Calc=(function(){
         },function(e){done();setMsg($('pp-msg'),e.message,true)});
         return;
       }
-      var pm=memoOf('pp');
+      var pm=planCan('std')?memoOf('pp'):'';
       api('submitReport',{ticket:RP.ticket,overwrite:!!overwrite,apps:a.apps,crowd:RP.crowd_pp||'',memo:pm||undefined}).then(function(j){
         if(j.status==='conflict'){
           done();setMsg($('pp-msg'),'');
@@ -6794,7 +6961,7 @@ var Calc=(function(){
   }
 
   // ===== まとめ =====
-  function renderAll(){renderHead();renderToday();renderMonth();renderEvents();renderRecords();if(S.view==='rank')renderRank();if(S.view==='compare')renderCompare();if(S.view==='tband')renderTband()}
+  function renderAll(){renderHead();renderToday();renderMonth();renderEvents();renderRecords();if(S.view==='rank')renderRank();if(S.view==='compare')renderCompare();if(S.view==='tband')renderTband();planApply()}
   // ===== イベント情報（大阪だけ。2026-12-09 本人が案Aに決めた） =====
   // 同じ場所の events.json を読む（週2回の自動更新で作り直す）。営業する都道府県が大阪府の人だけに出す
   var EV={data:null,mode:'day',day:null,loading:false};
@@ -6825,7 +6992,7 @@ var Calc=(function(){
   }
   // 今日の画面を開いた時、その日初めてならイベントをポップアップで出す（閉じる／7日間の一覧で見る）
   function evPopup(){
-    if(S.view!=='today'||!$('evpop').hidden||!evOn())return;
+    if(S.view!=='today'||!$('evpop').hidden||!evOn()||!planCan('std'))return;
     var td=evToday(),list=[];
     if(td)td.ev.forEach(function(ev){(ev.b||[]).forEach(function(b){var e=evMin(b[2]);if(e!=null)list.push({e:e,ev:ev})})});
     if(!list.length)return;
@@ -6846,7 +7013,7 @@ var Calc=(function(){
     var td=evToday(),card=$('ev-today'),list=[];
     if(td)td.ev.forEach(function(ev){(ev.b||[]).forEach(function(b){var e=evMin(b[2]);if(e!=null)list.push({e:e,ev:ev})})});
     list.sort(function(a,b){return a.e-b.e});
-    if(!list.length){card.hidden=true}else{
+    if(!list.length){card.hidden=true}else if(!planCan('std')){card.innerHTML=planLockHtml('event','今日の終演ピーク（大阪）');card.hidden=false}else{
       var h='<h2>今日の終演ピーク（大阪）</h2>';
       list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small>'+(x.ev.w?'<small class="ev-rain">☂ '+evEsc(x.ev.w)+'</small>':'')+'</span><span class="ev-pp"'+(/万/.test(x.ev.ps||x.ev.p||'')?' data-big="1"':'')+'>'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
       h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'<span class="lb-n">7日間の一覧で見る</span><span class="lb-u">7日間の稼ぎ時一覧を見る</span> ›</button>';
@@ -6941,6 +7108,7 @@ var Calc=(function(){
   function applyLoaded(j,first){
     setTimeout(function(){try{if(S.me&&S.me.configured)tbSync()}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
     S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
+    S.plan=planRead(j.plan);
     setTimeout(gpsPlanSend,0);
     var td=j.today||{};
     S.today={dep:td.dep||'',ret:td.ret||'',sales:td.sales===''||td.sales==null?'':String(td.sales),goal:td.goal===''||td.goal==null?'':String(td.goal),date:td.date||''};
@@ -6954,8 +7122,9 @@ var Calc=(function(){
       S.firstTime=!S.me.configured;
       if(!S.rank.shift)S.rank.shift=Calc.myGroup(S.me);if(!S.rank.pref)S.rank.pref=S.me.pref||'大阪府';
       if(S.firstTime){S.setMode={kind:'first',panel:'self',page:1};S.suMore=false;fillSetup();show('setup')}
-      else{show('today');renderAll()} // 開いた時の最初の画面はホーム（2026-11-19 本人）
-    }else renderAll();
+      else{show('today');renderAll();planShowEnd()} // 開いた時の最初の画面はホーム（2026-11-19 本人）
+      planStart();
+    }else{renderAll();planShowEnd()}
   }
   // 使っている電話の種類を1語だけ（iPhone・Android・その他）。userAgent の文字列そのものは送らない
   function inLineAndroid(){var u='';try{u=navigator.userAgent||''}catch(e){}return /Android/.test(u)&&/ Line\//i.test(u)}
@@ -7009,8 +7178,9 @@ var Calc=(function(){
         showToast('送りました。ありがとうございます',4000);
       },function(e){$('fb-send').disabled=false;setMsg($('fb-msg'),e.message,true)});
     });
-    authWire();delWire();
-    if(!DEMO&&authPossible()&&(authStored()||!K||(AUTH.inApp&&!authLater())))authBoot();else firstLoad(); // ログインしていない人は今までと同じ（合言葉で開く）
+    authWire();delWire();planWire();mvWire();
+    if(mvResume()){} // 受け取りの途中（ログインの前後で閉じた時など）は、続きから
+    else if(!DEMO&&authPossible()&&(authStored()||!K||(AUTH.inApp&&!authLater())))authBoot();else firstLoad(); // ログインしていない人は今までと同じ（合言葉で開く）
     setInterval(function(){if(!DEL.on&&S.me&&S.me.configured&&S.view!=='report'&&S.view!=='setup')renderAll()},60000);
     document.addEventListener('visibilitychange',function(){
       if(DEL.on||document.hidden||!S.me||!S.me.configured)return;
@@ -7197,9 +7367,7 @@ var Calc=(function(){
   function gTopOf(vals){var bi=-1;vals.forEach(function(v,i){if(v!=null&&(bi<0||v>vals[bi]))bi=i});return bi}
   function renderGraph(){
     if(!S.me||!S.me.configured)return;
-    $('g-all').checked=G.all;
-    var per=$('g-per');per.classList.toggle('dim',G.all);
-    [].forEach.call(per.querySelectorAll('button'),function(b){b.disabled=G.all;b.setAttribute('aria-selected',String(!G.all&&b.dataset.p===G.per))});
+    [].forEach.call($('g-per').querySelectorAll('button'),function(b){b.setAttribute('aria-selected',String(b.dataset.p===(G.all?'all':G.per)))});
     $('g-pick').hidden=!G.pickOpen;
     var showLine=!G.all&&G.per==='c'&&G.cust&&!G.pickOpen;
     $('g-line').hidden=!showLine;
@@ -7338,14 +7506,15 @@ var Calc=(function(){
     G.pickOpen=true;renderGraph();G.wf.set(f);G.wt.set(t);gPickSum();
   }
   function initGraph(){
-    $('g-all').addEventListener('change',function(){G.all=this.checked;G.pickOpen=false;gSnsClose();if(!G.all&&G.per==='c'&&!G.cust)G.per='1';renderGraph()});
     [].forEach.call($('g-per').querySelectorAll('button'),function(b){b.addEventListener('click',function(){
-      G.per=b.dataset.p;gSnsClose();
+      if(!G.pickOpen)G.back=G.all?'all':G.per; // 期間を選ぶのをやめた時に戻る所
+      G.all=b.dataset.p==='all';if(!G.all)G.per=b.dataset.p;gSnsClose();
+      if(G.all){if(G.per==='c'&&!G.cust)G.per='1';G.pickOpen=false;renderGraph();return}
       if(G.per==='c'&&!G.cust){gPickOpen();return}
       G.pickOpen=false;renderGraph();
     })});
     $('g-line-chg').addEventListener('click',gPickOpen);
-    $('g-pno').addEventListener('click',function(){G.pickOpen=false;if(!G.cust&&G.per==='c')G.per='1';renderGraph()});
+    $('g-pno').addEventListener('click',function(){G.pickOpen=false;if(!G.cust&&G.per==='c'){G.all=G.back==='all';G.per=G.all?'1':G.back||'1'}renderGraph()});
     $('g-pok').addEventListener('click',function(){G.cust={from:G.wf.get(),to:G.wt.get()};G.per='c';G.pickOpen=false;renderGraph();window.scrollTo(0,0)});
     $('g-cards').addEventListener('click',function(e){var b=e.target.closest('[data-sns]');if(b)gSnsOpen(b.dataset.sns)});
     $('g-sns-no').addEventListener('click',function(){gSnsClose();renderGraph()});
@@ -7353,7 +7522,7 @@ var Calc=(function(){
   }
   function gSnsClose(){$('g-sns').hidden=true;$('g-sns-img').removeAttribute('src');gSnsRelease()}
 
-  // ----- 比較分析の「時間帯の分析・比較」の期間：全期間のチェック＋今月度・3か月・期間を指定（年と月度の2列だけ） -----
+  // ----- 比較分析の「時間帯の分析・比較」の期間：全期間・今月度・3か月・期間を指定（年と月度の2列だけ） -----
   var TBP={pickOpen:false,wf:null,wt:null,prev:'1'};
   function tbBounds(){
     var today=todayIso(),c=S.me.closeDay,cur=Calc.termOf(today,c).id,y=+cur.slice(0,4),mn=(y-2)+'-01',e=gEarliest();
@@ -7377,14 +7546,15 @@ var Calc=(function(){
 
   // 比較分析の期間のつなぎ（initTband から呼ぶ）
   function initTbPeriod(){
-    $('tb-all').addEventListener('change',function(){TB.all=this.checked;TBP.pickOpen=false;if(!TB.all&&TB.per==='c'&&!TB.cust)TB.per='1';renderTband()});
     [].forEach.call($('tb-per').querySelectorAll('button'),function(b){b.addEventListener('click',function(){
-      TB.per=b.dataset.p;
+      if(!TBP.pickOpen)TBP.prev=TB.all?'all':TB.per; // 期間を選ぶのをやめた時に戻る所
+      TB.all=b.dataset.p==='all';if(!TB.all)TB.per=b.dataset.p;
+      if(TB.all){if(TB.per==='c'&&!TB.cust)TB.per='1';TBP.pickOpen=false;renderTband();return}
       if(TB.per==='c'&&!TB.cust){tbPickOpen();return}
       TBP.pickOpen=false;renderTband();
     })});
     $('tb-line-chg').addEventListener('click',tbPickOpen);
-    $('tb-pno').addEventListener('click',function(){TBP.pickOpen=false;if(!TB.cust&&TB.per==='c')TB.per='1';renderTband()});
+    $('tb-pno').addEventListener('click',function(){TBP.pickOpen=false;if(!TB.cust&&TB.per==='c'){TB.all=TBP.prev==='all';TB.per=TB.all?'1':TBP.prev||'1'}renderTband()});
     $('tb-pok').addEventListener('click',function(){TB.cust={from:TBP.wf.get(),to:TBP.wt.get()};TB.per='c';TBP.pickOpen=false;renderTband();window.scrollTo(0,0)});
   }
 
@@ -7511,9 +7681,18 @@ var Calc=(function(){
     function inArea(list,d,pf){var ar=d.area&&me.area&&pf===me.pref?me.area:'';return {ar:ar,list:ar?list.filter(function(x){return x.area===ar}):list}}
     function delay(v,ms){return new Promise(function(r){setTimeout(function(){r(v)},ms||120)})}
     function copy(o){return JSON.parse(JSON.stringify(o))}
+    // 見本のプラン（&plan=before|trial|trial7|ended|free|std|pre|cancel|tester。付けない時は plan を返さない＝今の本番と同じ）
+    function demoPlan(){
+      var PLQ=(/[?&]plan=([a-z0-9]+)/.exec(location.search)||[])[1]||'';
+      var p=function(level,kind,until,ended,sub){return {level:level,kind:kind,until:until,ended:ended,sub:sub||null}},day=function(n){return Calc.addDays(iso0,n)};
+      var sub=function(plan,cycle,renew,n){return {plan:plan,cycle:cycle,renew:renew,next:day(n),nextPlan:plan,nextCycle:cycle}};
+      return ({before:p('pre','before','',''),trial:p('pre','trial',day(20),''),trial7:p('pre','trial',day(7),''),ended:p('free','free','',day(-1)),free:p('free','free','',day(-30)),
+        std:p('std','sub','','',sub('std','m',true,40)),pre:p('pre','sub','','',sub('pre','y',true,200)),cancel:p('std','sub','','',sub('std','m',false,12)),tester:p('pre','tester',day(150),'')})[PLQ]||null;
+    }
     function call(a,d){
-      if(a==='load')return delay({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null,hwy:{checked:iso0+' 06:00',off:false,hanshin:{n:1,links:['/drivers/douro/files/20261207_wangansen.pdf']},nexco:{has:true}}});
-      // 他社の取り込みの見本：AI の代わりに、決まった作り物の返りを返す（日付は今日から数える。1日は Taxi Labo の日報がある日、1日は売上が読めない日、1日は回数が読めない日）
+      if(a==='planSync')return delay({ok:true,plan:demoPlan(),linked:(d.tx||[]).slice()});
+      if(a==='load')return delay(Object.assign({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null,hwy:{checked:iso0+' 06:00',off:false,hanshin:{n:1,links:['/drivers/douro/files/20261207_wangansen.pdf']},nexco:{has:true}}},demoPlan()?{plan:demoPlan()}:{}));
+      // 他社の取り込みの見本：AI の代わりに、決まった作り物の返りを返す（日付は今日から数える。1日は Taxi Lab の日報がある日、1日は売上が読めない日、1日は回数が読めない日）
       if(a==='importRead'){var ib=[[-124,48200,21,860,212],[-122,52900,24,845,228],[-120,null,19,820,196],[-117,46300,20,850,204],[-115,50100,null,870,219],[-113,44800,18,830,190],[-109,55400,25,855,231]],id=ib.map(function(x){return {date:Calc.addDays(iso0,x[0]),sales:x[1],rides:x[2],minutes:x[3],km:x[4]}});if(reports.length)id.push({date:reports[0].date,sales:47100,rides:20,minutes:825,km:200});return delay({ok:true,days:id,explain:['『売上（税込）』の列を、税抜売上として読みました（÷1.1）','『実車回数』を営業回数として読みました','『拘束時間』を乗務時間、『走行』を走行距離として読みました'],model:'demo'},1200)}
       if(a==='saveSettings'){Object.assign(me,d.settings);return delay({ok:true})}
       if(a==='saveSlots')return delay({ok:true,saved:[]});
@@ -7658,8 +7837,9 @@ var Calc=(function(){
   function firstLoad(){
     api('load',{device:deviceKind()}).then(function(j){
       if(!DEMO&&K){try{localStorage.setItem('taxi-nippo-k',K)}catch(e){}}
-      applyLoaded(j,true);authChrome();trRun();
+      applyLoaded(j,true);authChrome();trRun();mvCheck();
     },function(e){
+      if(MV.on)return;
       if(e.code==='key_stopped'){showLogin('ログインして使います',e.message||'アプリか、Google でサインインして使ってください。',false);return}
       if(e.code==='auth'||e.code==='unlinked'){
         if(AUTH.session){authSignOut();showLogin('ログインし直してください','ログインの期限が切れたようです。',false);return}
@@ -7673,14 +7853,16 @@ var Calc=(function(){
     authLib().then(function(){return AUTH.sb.auth.getSession()}).then(function(r){
       var ses=r&&r.data&&r.data.session;AUTH.session=ses||null;
       if(ses)return authAfterSignIn();
-      if(K){if(AUTH.inApp)showLogin('ログインして使います','アプリか Google でログインすると、機種変更のあとも続けて使えます。',true);else firstLoad();return}
-      showLogin('ログインして使います','アプリか Google でログインしてください。',false);
+      if(!K&&AUTH.inApp&&!MV_AND){mvAsk();return}
+      if(K){if(AUTH.inApp)showLogin('ログインして使います','Apple か Google でログインすると、機種変更のあとも続けて使えます。',true);else firstLoad();return}
+      showLogin('ログインして使います','Apple か Google でログインしてください。',false);
     }).catch(function(){
       if(K)firstLoad();else fatal('つながりませんでした','電波の良い所で、もう一度開いてください。');
     });
   }
   // ログインできた後：結びついた人がいれば開く／合言葉があれば結びつける／どちらも無ければ新しく始める
   function authAfterSignIn(){
+    if(MV.on){mvLink();return}
     var e0=function(e){if(e.code==='auth'){authSignOut();showLogin('ログインし直してください','ログインの期限が切れたようです。',false)}else fatal(e.message)};
     return api('whoami').then(function(j){
       if(j.linked){AUTH.author=!!j.author;return firstLoad()}
@@ -7694,12 +7876,13 @@ var Calc=(function(){
     },e0);
   }
   function showStart(){
-    fatal('このログインの日報は、まだありません','新しく始めますか。以前の専用アドレスをお持ちの方は、そのアドレスを開いてからログインしてください。');
+    fatal('このログインの日報は、まだありません',AUTH.inApp&&!MV_AND?'新しく始めますか。今まで日報のページを使っていた方は、「使っていた」を押してください。':'新しく始めますか。以前の専用アドレスをお持ちの方は、そのアドレスを開いてからログインしてください。');
     var b=$('msg-box');b.innerHTML='';b.hidden=false;
     b.appendChild(mkBtn('新しく始める',false,function(){
       b.hidden=true;$('msg-text').textContent='準備しています';$('msg-sub').textContent='';
       api('signup').then(function(){firstLoad()},function(e){fatal(e.message)});
     }));
+    if(AUTH.inApp&&!MV_AND){var mv=mkBtn('使っていた（記録を移す）',true,function(){mvHow(showStart)});mv.style.whiteSpace='normal';b.appendChild(mv)}
     b.appendChild(mkBtn('ログインをやめる',true,function(){authSignOut();location.reload()}));
   }
   function mkBtn(text,sub,fn){var x=document.createElement('button');x.type='button';x.className='btn wide'+(sub?' sub':'');x.style.marginTop='10px';x.textContent=text;x.addEventListener('click',fn);return x}
@@ -7758,16 +7941,16 @@ var Calc=(function(){
     // 「アプリへ移す」は、アプリを入れた人だけに出す（同僚に出すまでは、専用アドレスに &app=1 を付けて一度開いた人だけ）
     try{if(/[?&]app=1(&|$)/.test(location.search))localStorage.setItem('taxi-nippo-app-user','1')}catch(e){}
     var appUser=false;try{appUser=localStorage.getItem('taxi-nippo-app-user')==='1'}catch(e){}
-    // 試し用のアプリ（GPS試し）の中だけ、本番のアプリ（Taxi Labo）へ移すカードを出す。印は、試し用のアプリだけが日報の画面に付ける TaxiTrial。本番用のアプリ・Safari は今まで通り
+    // 試し用のアプリ（GPS試し）の中だけ、本番のアプリ（Taxi Lab）へ移すカードを出す。印は、試し用のアプリだけが日報の画面に付ける TaxiTrial。本番用のアプリ・Safari は今まで通り
     var inTrial=AUTH.inApp&&!!window.TaxiTrial;
     if(inTrial){
       var th=$('tr-card').querySelector('h4'),tp=$('tr-card').querySelector('p.t');
-      th.textContent='本番のアプリ（Taxi Labo）へ記録を移す';
-      tp.textContent='この試しのアプリに入っている記録（明細・配車ボタンの記録など）を、本番のアプリ（Taxi Labo）へ移します。中身は電話の中で鍵をかけてから預けます。預かるのは48時間で、本番のアプリが受け取ると消えます。';
+      th.textContent='本番のアプリ（Taxi Lab）へ記録を移す';
+      tp.textContent='この試しのアプリに入っている記録（明細・配車ボタンの記録など）を、本番のアプリ（Taxi Lab）へ移します。中身は電話の中で鍵をかけてから預けます。預かるのは48時間で、本番のアプリが受け取ると消えます。';
       $('tr-go').textContent='本番のアプリへ移す';
     }
     $('tr-card').hidden=DEMO||(AUTH.inApp?!inTrial:!(LOGIN_WEB_OPEN||appUser));
-    $('tr-go').addEventListener('click',trSend);
+    $('tr-go').addEventListener('click',function(){if(MV.ok)mvSteps();else trSend()}); // アプリに移る相手は②へ（鍵だけを渡す道に入れない）
   }
 
   // ===== アカウントを消す（2026-12-22 本人。仕様：アカウントを消す仕様.md） =====
@@ -7786,11 +7969,13 @@ var Calc=(function(){
     $('del-days').textContent='日報の記録（'+delDays()+'日分）';
     $('del-keep').hidden=!gdLoad(); // Googleドライブと連携している人にだけ
     setMsg($('del-msg'),'');$('del-ask').hidden=false;$('del-done').hidden=true;
-    show('del');
+    show('del');planDel();
   }
   function delAsk(){
     DEL.back=document.activeElement;
     $('delv-s').textContent='日報の記録'+delDays()+'日分と、この電話の中の記録が消えます。元に戻せません。';
+    var pay=!!(S.plan&&S.plan.sub&&S.plan.sub.renew); // 購入が続いている人だけ
+    $('delv-sub').hidden=!pay;$('delv-sub').textContent=pay?'月額の料金は止まりません。先に解約してください。':'';
     delBusy(false);$('delv').hidden=false;document.body.style.overflow='hidden';$('delv-no').focus();
   }
   function delClose(){
@@ -7869,6 +8054,368 @@ var Calc=(function(){
     $('del-restart').addEventListener('click',function(){location.replace(location.pathname)});
   }
 
+  // ===== 月額の課金（2026-12-22 本人。仕様：課金の仕様.md） =====
+  // load の返事に plan が無い時（裏のスイッチが切れている間）は、全部使えて、課金の物は何も出さない。
+  // ここで何か失敗しても、日報を送る・見るは止めない（分からない時は使える側にする）
+  var TERMS_URL='',PRIVACY_URL=''; // 利用規約・プライバシーポリシーのページ（公開したら入れる。空の間は「準備中」）
+  var PL_N={free:0,std:1,pre:2},PL_NAME={free:'無料',std:'スタンダード',pre:'プレミアム'};
+  var PL_ACT={read:'std',ranking:'std',rankAll:'std',compare:'std',podium:'std',saveMemo:'std',bandCompare:'pre'}; // 裏と同じ表
+  var PL_ITEM={std:{m:'com.nishimura.taxilabo.standard.monthly',y:'com.nishimura.taxilabo.standard.yearly'},pre:{m:'com.nishimura.taxilabo.premium.monthly',y:'com.nishimura.taxilabo.premium.yearly'}};
+  var PL_YEN={std:{m:'350円',y:'3,500円'},pre:{m:'600円',y:'6,000円'}};
+  // 使えない機能の案内：[要る強さ, 案内の見出し, 何ができるか, 印の付いた枠の名前]
+  var PL_F={
+    photo:['std','日報の写真の読み取りは、スタンダードの機能です','写真を1枚送るだけで、売上・回数・乗務時間が入ります。','写真の読み取り'],
+    rank:['std','順位は、スタンダードの機能です','ほかの人と比べた順位を見て、成績を画像にできます。','順位'],
+    compare:['std','平均と比べるのは、スタンダードの機能です','同じ地域と勤務の人の平均と、自分の数字を並べて見られます。','平均と比べる'],
+    podium:['std','1・2・3位の回数は、スタンダードの機能です','順位で1位から3位に入った回数を見られます。','1・2・3位の回数'],
+    event:['std','イベントの情報は、スタンダードの機能です','大阪のイベントが終わる時刻を、7日先まで見られます。','イベント'],
+    memo:['std','メモは、スタンダードの機能です','その日にあったことを書き残して、後で読めます。','この日のメモ'],
+    pay:['std','給料の見込みは、スタンダードの機能です','段階の歩合・決済の手数料・手当を入れた金額を出せます。','給料の見込み'],
+    ride:['std','実車と空車は、スタンダードの機能です','実車の割合と、次のお客さんまでの時間を出せます。','実車と空車・次のお客さんまで'],
+    tap:['std','乗車・降車ボタンは、スタンダードの機能です','押すだけで、乗車と降車の時刻と場所が残ります。','乗車・降車ボタン'],
+    wx:['pre','天気で探すのは、プレミアムの機能です','雨の日だけを集めて、売上の平均を見られます。','天気'],
+    word:['pre','メモで探すのは、プレミアムの機能です','メモに書いた言葉から、その日を探せます。','メモのキーワード'],
+    time:['pre','時間帯の売上で探すのは、プレミアムの機能です','選んだ時間帯の売上が多かった日を探せます。','時間帯の売上'],
+    graph:['pre','グラフは、プレミアムの機能です','曜日ごとの売上・営業回数・客単価を見比べられます。','曜日別のグラフ'],
+    tband:['pre','時間帯の分析・比較は、プレミアムの機能です','時間帯ごとの1日平均を、ほかの人の平均と並べて見られます。','時間帯の分析・比較'],
+    drive:['pre','ドライブ連携は、プレミアムの機能です','日報を送るたびに、あなたのGoogleドライブのシートに書き足します。','Googleドライブと連携'],
+    gps:['pre','走った道は、プレミアムの機能です','その日に走った道を記録して、地図でもう一度見られます。','走った道']
+  };
+  var PL={cycle:'m',back:'today',guide:'',focus:null,busy:false,prices:{},msg:'',err:false,queue:[],endShown:false};
+  // 裏の返事の plan。形がおかしい時は、無い時と同じ扱い
+  function planRead(p){return p&&PL_N[p.level]!=null?p:null}
+  function planCan(need){var p=S.plan;return !p||PL_N[p.level]==null||PL_N[p.level]>=PL_N[need]}
+  function planMsg(need){return 'この機能は、'+PL_NAME[need]+'のプランで使えます。'}
+  function planDay(iso){var d=Calc.parseD(iso);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日'}
+  function planToday(){return Calc.jstNow(Date.now()).iso}
+  function planGet(k){try{return localStorage.getItem(k+(DEMO?'_demo':''))||''}catch(e){return ''}}
+  function planSet(k,v){try{localStorage.setItem(k+(DEMO?'_demo':''),v)}catch(e){}}
+  function planLockHtml(key,title,text){
+    var f=PL_F[key];
+    return '<button type="button" class="card pl-lock" data-plan="'+key+'"><b>'+esc(title||f[3])+'</b><span class="pl-pt">'+PL_NAME[f[0]]+'</span><span class="t">'+esc(text||f[2])+'</span><span class="go">くわしく ›</span></button>';
+  }
+  // 画面の中の場所に、印の付いた枠を出す・外す
+  function planBox(el,key){
+    var old=el.querySelector(':scope>.pl-lock'),on=!!key&&!planCan(PL_F[key][0]);
+    el.classList.toggle('plk',on);
+    if(old&&(!on||old.getAttribute('data-plan')!==key)){el.removeChild(old);old=null}
+    if(on&&!old){
+      var d=document.createElement('div');d.innerHTML=planLockHtml(key);
+      var segs=el.querySelectorAll(':scope>.aseg,:scope>#rs-seg,:scope>.hseg,:scope>h4'); // 切り替えのボタンや見出しの下に置く
+      el.insertBefore(d.firstChild,segs.length?segs[segs.length-1].nextSibling:el.firstChild);
+    }
+  }
+  function planMark(el,need){if(!el)return;if(need&&!planCan(need))el.setAttribute('data-lock',need);else el.removeAttribute('data-lock')}
+  // 今のプランに合わせて、印・知らせ・マイページのプランを付け直す
+  function planApply(){try{planApply_()}catch(e){}}
+  function planApply_(){
+    if(!S.me)return;
+    planBox($('v-rank'),S.view==='compare'?'compare':'rank');
+    planBox($('v-tband'),'tband');planBox($('rc-g'),'graph');planBox($('v-event'),'event');
+    planBox($('pp-memo'),'memo');planBox($('rp-memo'),'memo');
+    planBox($('my-pod'),'podium');
+    planMark(document.querySelector('#rc-seg [data-rc="g"]'),'pre');
+    [].forEach.call(document.querySelectorAll('.aseg [data-an="tband"]'),function(b){planMark(b,'pre')});
+    planMark($('pp-gps'),'pre');
+    planMark($('my-set-pay').querySelector('small'),'std');planMark($('my-set-gps').querySelector('small'),'pre');
+    // 探すの天気・メモ・時間帯の売上
+    [['sr-wx','wx'],['sr-word','word'],['sr-ts','time']].forEach(function(x){
+      var box=$(x[0]).closest('.srg'),lab=box.querySelector('.srl'),on=!planCan('pre');
+      box.classList.toggle('plk-box',on);planMark(lab,'pre');
+      if(on){box.setAttribute('data-plan',x[1]);box.setAttribute('role','button');box.setAttribute('tabindex','0')}else{box.removeAttribute('data-plan');box.removeAttribute('role');box.removeAttribute('tabindex')}
+      [].forEach.call(box.querySelectorAll('button,input,select'),function(c){c.disabled=on});
+    });
+    if(!planCan('pre')&&(SR.wx.length||SR.word||SR.ts!==''||SR.te!==''||SR.tmin)){SR.wx=[];SR.word='';SR.ts=SR.te=SR.tmin='';$('sr-word').value='';$('sr-ts').value='';$('sr-te').value='';$('sr-tmin').value='';renderSearch()}
+    var hint=$('sr-hint');if(!PL.hint)PL.hint=hint.textContent;
+    hint.textContent=planCan('pre')?PL.hint:'条件を押すと、当てはまる日を出します。組み合わせもできます（例：金曜で、25日〜月末）。';
+    planMark($('pp-fixnote'),'std');
+    // 日報を送る画面と、下の真ん中の丸
+    var hand=!Calc.tabAccess(S.me).photo,noPhoto=!hand&&!planCan('std');
+    planMark($('rp-h'),noPhoto?'std':'');
+    $('rp-nophoto-h').textContent=noPhoto?'写真を使わずに入れる':'写真が使えない時';
+    planMark($('b-send-l'),rideMode()?'std':'');
+    planBar();planMy();planDel();gdRender();
+    if(S.view==='plan')planRender();
+    if(S.view==='plend')planEndRender();
+  }
+  // ホームの知らせ：無料の期間の終わる7日前から
+  function planBar(){
+    var bar=$('pl-bar'),p=S.plan,v=S.view,home=v==='today'||v==='month'||v==='event';
+    var left=p&&(p.kind==='trial'||p.kind==='tester')&&p.until?Math.round((Calc.parseD(p.until)-Calc.parseD(planToday()))/Calc.DAY):null;
+    if(!home||left===null||!(left>=0&&left<=7)){bar.hidden=true;return}
+    $('pl-bar-t').innerHTML='全部の機能を無料で使えるのは、'+(left===0?'<b style="margin:0">今日まで</b>です':'あと<b style="margin:0">'+left+'日</b>です');
+    var sec=$('v-'+v),seg=sec.querySelector('.hseg');
+    if(seg.nextSibling!==bar)sec.insertBefore(bar,seg.nextSibling);
+    bar.hidden=false;
+  }
+  function planStore(){return !!(window.TaxiStore&&TaxiStore.postMessage)}
+  function planPrice(plan,cycle){
+    var s=PL.prices[PL_ITEM[plan][cycle]];if(!s)return PL_YEN[plan][cycle];
+    var m=/^\s*[¥￥]\s*(\d[\d,]*)\s*$/.exec(s);return m?m[1]+'円':s; // 円で数字だけの形は「350円」にそろえる
+  }
+  function planEndText(u){return '解約済みです。'+planDay(u.next)+'まで使えます。その後、料金はかかりません。'}
+  // マイページの「プラン」
+  function planMy(){
+    var c=$('pl-card'),p=S.plan;
+    if(!p||p.kind==='author'){c.hidden=true;c.innerHTML='';return}
+    var head,lines=[],btns='',see='<button type="button" class="btn wide sub" data-planopen="1">プランを見る</button>';
+    if(p.sub){
+      var u=p.sub,name=PL_NAME[u.plan],fee='月'+planPrice(u.plan,'m');if(u.cycle==='y')fee='年'+planPrice(u.plan,'y');
+      head=name;
+      if(!u.renew)lines.push(planEndText(u));
+      else if(u.nextPlan&&(u.nextPlan!==u.plan||u.nextCycle!==u.cycle))lines.push(fee+'　次の更新の'+planDay(u.next)+'から、'+PL_NAME[u.nextPlan]+'（'+(u.nextCycle==='y'?'年':'月')+planPrice(u.nextPlan,u.nextCycle==='y'?'y':'m')+'）に変わります。');
+      else lines.push(fee+'　次の更新は'+planDay(u.next)+'です。');
+      if(p.until&&p.until>=planToday())lines.push(planDay(p.until)+'までは、全部の機能を無料で使えます。');
+      btns=u.plan==='std'?'<button type="button" class="btn wide" data-planopen="1">プレミアムに変える</button>':see;
+      if(planStore())btns+='<button type="button" class="btn wide sub" data-planmanage="1">解約・支払いの確認</button>';
+      else lines.push(u.renew?'解約は、iPhone の「設定」の「サブスクリプション」からできます。':'続けて使う時は、iPhone の「設定」の「サブスクリプション」から戻せます。');
+    }else if(p.kind==='tester'){head='お試しに協力してくれた方';lines.push(planDay(p.until)+'まで、全部の機能を無料で使えます。ありがとうございます。');btns=see}
+    else if(p.kind==='trial'){head='無料の1か月';lines.push(planDay(p.until)+'まで、全部の機能を使えます。終わっても、自動で料金はかかりません。');btns=see}
+    else if(p.kind==='before'){head='無料の1か月';lines.push('初めて日報を入れた日から1か月、全部の機能を使えます。');btns=see}
+    else{head='無料';lines.push('写真の読み取りや順位は、有料のプランで使えます。');btns='<button type="button" class="btn wide" data-planopen="1">プランを見る</button>'}
+    c.innerHTML='<h4 style="margin:0">プラン：'+esc(head)+'</h4>'+lines.map(function(x){return '<p class="t" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('')+btns;
+    c.hidden=false;
+  }
+  // アカウントを消す画面：購入が続いている人には、先に解約してもらう
+  function planDel(){
+    var on=!!(S.plan&&S.plan.sub&&S.plan.sub.renew);
+    $('del-sub').hidden=!on;$('del-sub-go').hidden=!planStore();$('del-sub-how').hidden=planStore();
+  }
+
+  // ----- プランを選ぶ画面 -----
+  function planOpen(){
+    if(!S.plan)return;
+    if(S.view!=='plan'){PL.back=S.view==='plend'?'today':S.view;PL.cycle=S.plan.sub&&S.plan.sub.cycle==='y'?'y':'m';PL.msg='';PL.err=false}
+    show('plan');
+    if(planStore()&&!Object.keys(PL.prices).length)planAsk('products',{},15000).then(function(r){
+      if(!r.ok||!Array.isArray(r.products))return;
+      r.products.forEach(function(x){if(x&&x.id&&x.price)PL.prices[x.id]=String(x.price)});planApply();
+    });
+  }
+  function planClose(){
+    var v=PL.back&&PL.back!=='plan'&&PL.back!=='plend'&&PL.back!=='msg'?PL.back:'today';
+    show(v);renderAll();
+  }
+  function planRender(){
+    var p=S.plan,el=$('v-plan');if(!p)return;
+    var y=PL.cycle==='y',u=p.sub,store=planStore(),login=DEMO||!!AUTH.session;
+    var card=function(plan,sub,items){
+      var mine=!!u&&u.plan===plan,same=mine&&u.cycle===PL.cycle,label=same?'':mine?(y?'年払いに変える':'月払いに変える'):PL_NAME[plan]+'にする';
+      var note=!u?'':mine?'次の更新の日から変わります。':plan==='pre'?'プレミアムは、変えるとすぐに使えます。スタンダードの残りの期間の分は、App Store から戻ります。':'次の更新の日から、スタンダードに変わります。'; // 申し込み済みの人が変える時
+      return '<div class="card plc'+(plan==='pre'?' on':'')+'"><div class="plh"><b>'+PL_NAME[plan]+(mine?'<span class="pl-now">今のプラン</span>':'')+'</b><span class="ply">'+esc(planPrice(plan,PL.cycle))+'<small>／'+(y?'年':'月')+'</small></span></div><span class="t">'+sub+'</span><ul>'+items.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+
+        (store&&login&&label?(note?'<p class="t" style="margin:8px 0 0">'+note+'</p>':'')+'<button type="button" class="btn wide'+(plan==='std'?' sub':'')+'" data-buy="'+plan+'"'+(PL.busy?' disabled':'')+'>'+label+'</button>':'')+'</div>';
+    };
+    var h='<div><button type="button" class="topback" data-planback="1">‹ 戻る</button></div>'+
+      '<div class="seg" role="group" aria-label="月払い・年払い" style="margin:0"><button type="button" data-cycle="m" aria-selected="'+!y+'">月払い</button><button type="button" data-cycle="y" aria-selected="'+y+'">年払い（2か月分お得）</button></div>';
+    if(u&&!u.renew)h+='<p class="t" style="margin:0">'+planEndText(u)+'</p>';
+    else if(!u&&(p.kind==='before'||p.kind==='trial'||p.kind==='tester'))h+='<p class="t" style="margin:0">今申し込むと、今日から料金がかかります。無料の期間が終わってからでも申し込めます。</p>';
+    else if(!u&&p.kind==='free')h+='<p class="t" style="margin:0">申し込むと、今日から料金がかかります。</p>';
+    h+=card('std','その日・その月の結果を見る',['日報の写真と明細の読み取り','順位・平均と比べる','天気の自動入力・給料の見込み','メモを書く','イベント・実車と空車の割合']);
+    h+=card('pre','過去の日を調べて、次に生かす',['スタンダードの全部','天気・メモ・時間帯の売上で探す','曜日別のグラフ','時間帯の分析・比較','走った道の記録と再生']);
+    if(!store)h+='<div class="card"><p style="margin:0">申し込みは、iPhone のアプリ（Taxi Lab）からできます。</p></div>';
+    else if(!login)h+='<div class="card"><p style="margin:0">申し込むには、先にログインしてください。</p><button type="button" class="btn wide" data-planlogin="1">ログインする</button></div>';
+    h+='<p class="msg'+(PL.err?' err':'')+'" id="pl-msg" role="status" style="margin:0"'+(PL.msg?'':' hidden')+'>'+esc(PL.msg)+'</p>';
+    if(!u)h+='<button type="button" class="btn wide sub" data-planback="1" style="margin:0">無料のまま使う</button>';
+    else if(store)h+='<button type="button" class="btn wide sub" data-planmanage="1" style="margin:0">解約・支払いの確認</button>';
+    var link=function(url,name){return url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+name+'</a>':'<span>'+name+'（準備中）</span>'};
+    h+='<p class="t" style="margin:0">解約するまで、'+(y?'毎年':'毎月')+'自動で更新されます。App Store からいつでも解約できます。値段は税込です。</p>'+
+      '<div class="pl-links">'+link(TERMS_URL,'利用規約')+link(PRIVACY_URL,'プライバシーポリシー')+(store&&login?'<button type="button" data-restore="1"'+(PL.busy?' disabled':'')+'>購入を復元</button>':'')+'</div>';
+    el.innerHTML=h;
+  }
+  function planSay(text,err){PL.msg=text;PL.err=!!err;if(S.view==='plan')planRender();else if(text)showToast(text,6000)}
+
+  // ----- 無料の期間が終わった日の画面（1回だけ） -----
+  function planShowEnd(){
+    var p=S.plan;if(!p)return;
+    if(p.kind==='tester')planSet('nippo_plan_tester','1');
+    if(p.kind!=='free'||!p.ended||PL.endShown)return;
+    if(DEMO?!/[?&]plan=ended(&|$)/.test(location.search):planGet('nippo_plan_ended')===p.ended)return;
+    if(S.view!=='today'&&S.view!=='month'&&S.view!=='event')return;
+    PL.endShown=true;planSet('nippo_plan_ended',p.ended);$('evpop').hidden=true;show('plend');
+  }
+  function planEndRender(){
+    var name=planGet('nippo_plan_tester')?'無料の期間':'無料の1か月';
+    $('v-plend').innerHTML='<h2 style="font-size:20px;margin:8px 0 0">'+name+'が終わりました</h2>'+
+      '<div class="card"><h4>このまま無料で使える物</h4><p class="t" style="margin:0">手で入れる日報・これまでの記録・配車ボタンは、このまま使えます。入れた記録は消えません。</p></div>'+
+      '<div class="card"><h4>有料で使える物</h4><p class="t" style="margin:0">スタンダード：写真の読み取り・順位・天気の自動入力・メモを書く・給料の見込み・イベント</p><p class="t" style="margin:6px 0 0">プレミアム：天気やメモで探す・グラフ・時間帯の分析・比較・走った道</p></div>'+
+      '<div><button type="button" class="btn wide" data-planopen="1" style="margin-top:0">プランを見る</button><button type="button" class="btn wide sub" data-planfree="1">無料のまま使う</button></div>';
+  }
+
+  // ----- 使えない機能を押した時の、下から出る案内 -----
+  function planOffer(key){
+    var f=PL_F[key];if(!f)return;
+    planSheet(key,f[1],f[2],key==='photo'||key==='tap');
+  }
+  function planSheet(key,title,text,hand,need){
+    var n=PL_F[key]?PL_F[key][0]:need;
+    $('plv-price').textContent=PL_YEN[n]?'月'+planPrice(n,'m')+'から使えます。':'';
+    if($('plv').hidden)PL.focus=document.activeElement;
+    PL.guide=key;$('plv-t').textContent=title;$('plv-s').textContent=text;$('plv-hand').hidden=!hand;
+    $('plv').hidden=false;document.body.style.overflow='hidden';$('plv-no').focus();
+  }
+  function planSheetClose(){
+    if($('plv').hidden)return;
+    $('plv').hidden=true;document.body.style.overflow='';
+    if(PL.focus&&PL.focus.focus)PL.focus.focus();PL.focus=null;
+  }
+  // 裏が「このプランでは使えない」と返した時：同じ案内を出して、プランを取り直す
+  function planRefused(need){
+    if(!PL_NAME[need])return;
+    if($('plv').hidden&&S.view!=='plan')planSheet('',planMsg(need),'今のプランは、「プランを見る」で確かめられます。',false,need);
+    planReload();
+  }
+  function planReload(){
+    api('load',{device:deviceKind()}).then(function(j){S.plan=planRead(j.plan);if(j.reports)S.reports=j.reports;renderAll();setTimeout(gpsPlanSend,0)},function(){});
+  }
+
+  // ----- アプリ（TaxiStore）への頼みと、裏の確かめ -----
+  var STORE={n:0,cb:{}};
+  function planAsk(op,extra,ms){
+    return new Promise(function(ok){
+      var id=String(++STORE.n),t=setTimeout(function(){delete STORE.cb[id];ok({err:'other'})},ms);
+      STORE.cb[id]=function(r){clearTimeout(t);ok(r||{})};
+      try{TaxiStore.postMessage(JSON.stringify(Object.assign({op:op,id:id},extra||{})))}catch(e){clearTimeout(t);delete STORE.cb[id];ok({err:'other'})}
+    });
+  }
+  window.__storeNative=function(id,r){var c=STORE.cb[id];if(!c)return;delete STORE.cb[id];c(r||{})};
+  // 取引の番号を裏に送る。裏が受け取った後にだけ、アプリに finish を頼む
+  function planSync(txs){
+    txs=(txs||[]).map(String).slice(0,10);
+    return api('planSync',{tx:txs}).then(function(j){
+      S.plan=planRead(j.plan);
+      var linked=Array.isArray(j.linked)?j.linked.map(String):[],done=txs.filter(function(x){return linked.indexOf(x)>=0}); // finish は裏が受け取れた番号だけ
+      var next=done.reduce(function(a,tx){return a.then(function(){return planAsk('finish',{tx:tx},20000)})},Promise.resolve());
+      return next.then(function(){
+        try{renderAll();gpsPlanSend()}catch(e){}
+        return {j:j,done:done};
+      });
+    });
+  }
+  function planBusy(on){
+    PL.busy=on;
+    if(on)busyOn($('busy'),'手続きをしています');else if(BUSY.el===$('busy'))busyOff();
+    if(S.view==='plan')planRender();
+  }
+  var PL_PAID='お支払いは済んでいます。電波の良い所で開き直すと、使えるようになります。';
+  function planBuy(plan){
+    if(PL.busy||!planStore()||!PL_ITEM[plan])return;
+    var token=DEMO?'demo':AUTH.session&&AUTH.session.user&&AUTH.session.user.id;
+    if(!token){planSay('申し込むには、先にログインしてください。',true);return}
+    PL.msg='';planBusy(true);
+    planAsk('buy',{product:PL_ITEM[plan][PL.cycle],token:token},600000).then(function(r){
+      if(!r.ok||!r.tx){
+        planBusy(false);
+        if(r.err==='cancel')return;
+        if(r.err==='pending'){planSay('承認を待っています。承認されると、使えるようになります。');return}
+        planSay(r.gm||'申し込めませんでした。もう一度お試しください。',true);return;
+      }
+      planSync([r.tx]).then(function(x){
+        var p=S.plan,u=p&&p.sub;
+        if(p&&(!u||!x.done.length)){planBusy(false);planSay(PL_PAID,true);return}
+        var say=u&&u.plan!==plan&&u.nextPlan===plan?'次の更新の日から、'+PL_NAME[plan]+'に変わります。':PL_NAME[plan]+'になりました';
+        var fin=function(){planBusy(false);planClose();showToast(say,6000)};
+        api('load',{device:deviceKind()}).then(function(j){applyLoaded(j,false);fin()},fin);
+      },function(e){planBusy(false);planSay(e.code==='sub_taken'?e.message:PL_PAID,true)});
+    });
+  }
+  function planRestore(){
+    if(PL.busy||!planStore())return;
+    PL.msg='';planBusy(true);
+    planAsk('restore',{},180000).then(function(r){
+      if(!r.ok){planBusy(false);if(r.err!=='cancel')planSay(r.gm||'復元できませんでした。もう一度お試しください。',true);return}
+      var txs=r.txs||[];
+      if(!txs.length){planBusy(false);planSay('復元できる申し込みは、ありませんでした。');return}
+      planSync(txs).then(function(){
+        planBusy(false);planSay(S.plan&&S.plan.sub?'申し込みを復元しました。':'今使える申し込みは、ありませんでした。');
+      },function(e){planBusy(false);planSay(e.code?e.message:'復元できませんでした。電波の良い所で、もう一度お試しください。',true)});
+    });
+  }
+  // Apple の「サブスクリプションの管理」を開き、戻ったら裏に聞き直す
+  function planManage(){
+    if(PL.busy||!planStore())return;
+    PL.busy=true;
+    planAsk('manage',{},600000).then(function(){
+      return planSync([]);
+    }).then(function(){PL.busy=false;planApply()},function(){PL.busy=false;planApply()});
+  }
+  // 開いた時の拾い直し：今有効な購入と、まだ finish していない購入を裏に送る（合言葉だけの人は送らない）
+  function planCurrent(){
+    if(!S.plan||!planStore()||!(DEMO||AUTH.session)||PL.busy||DEL.on)return;
+    planAsk('current',{},20000).then(function(r){
+      if(r.ok&&r.txs&&r.txs.length)return planSync(r.txs);
+    }).catch(function(){});
+  }
+  // アプリの外で起きた購入の変化（更新・承認）
+  window.__storeUpdate=function(txs){
+    if(!Array.isArray(txs)||!txs.length)return;
+    if(!S.me){PL.queue=PL.queue.concat(txs);return} // 開く途中は、開いた後にまとめて送る
+    if(!S.plan||!(DEMO||AUTH.session)||DEL.on)return;
+    var was=S.plan.level;
+    planSync(txs).then(function(){if(S.plan&&PL_N[S.plan.level]>PL_N[was])showToast(PL_NAME[S.plan.level]+'になりました',6000)},function(){});
+  };
+  function planStart(){
+    try{planCurrent();if(PL.queue.length){var q=PL.queue;PL.queue=[];window.__storeUpdate(q)}}catch(e){}
+  }
+  // 走った道の記録（プレミアムだけ）：アプリに送る rec と until。プランが無い人には何も足さない
+  function planRecFields(){
+    try{
+      var p=S.plan;
+      if(!p){ // 一度「記録しない・いつまで」を送った後にスイッチが切れた時だけ、元に戻す
+        if(planGet('nippo_plan_rec')!=='1')return {};
+        planSet('nippo_plan_rec','');return {rec:true,until:''};
+      }
+      var rec=p.level==='pre',until='',u=p.sub;
+      if(rec&&p.kind!=='author'){
+        if(u&&u.plan==='pre'){
+          if(!u.renew)until=u.next>(p.until||'')?u.next:p.until;
+          else if(u.nextPlan==='std')until=u.next>(p.until||'')?u.next:p.until;
+        }else until=p.until||'';
+      }
+      if(!rec||until)planSet('nippo_plan_rec','1');
+      return {rec:rec,until:until};
+    }catch(e){return {}}
+  }
+  function planWire(){
+    // 印の付いた所・プランの画面のボタンは、ここでまとめて受ける
+    document.addEventListener('click',function(e){
+      var t=e.target.closest?e.target.closest('[data-plan],[data-planopen],[data-planback],[data-planfree],[data-planmanage],[data-planlogin],[data-cycle],[data-buy],[data-restore],#pl-bar'):null;
+      if(!t||!S.plan)return;
+      if(t.hasAttribute('data-plan'))planOffer(t.getAttribute('data-plan'));
+      else if(t.id==='pl-bar'||t.hasAttribute('data-planopen'))planOpen();
+      else if(t.hasAttribute('data-planback'))planClose();
+      else if(t.hasAttribute('data-planfree')){show('today');renderAll()}
+      else if(t.hasAttribute('data-planmanage'))planManage();
+      else if(t.hasAttribute('data-restore'))planRestore();
+      else if(t.hasAttribute('data-buy'))planBuy(t.getAttribute('data-buy'));
+      else if(t.hasAttribute('data-cycle')){PL.cycle=t.getAttribute('data-cycle');PL.msg='';planRender()}
+      else if(t.hasAttribute('data-planlogin')){
+        showLogin('ログインして申し込みます','ログインすると、申し込めます。',false);
+        $('msg-box').appendChild(mkBtn('もどる',true,function(){$('msg-box').hidden=true;planOpen()}));
+      }
+    });
+    // マイページの2つの行：使えない時は、設定を開かずに案内を出す（先に受ける）
+    [['my-set-pay','std','pay'],['my-set-gps','pre','gps']].forEach(function(x){
+      $(x[0]).addEventListener('click',function(e){if(!planCan(x[1])){e.stopImmediatePropagation();planOffer(x[2])}},true);
+    });
+    $('v-records').addEventListener('keydown',function(e){var t=e.target;if((e.key==='Enter'||e.key===' ')&&t.classList&&t.classList.contains('plk-box')){e.preventDefault();planOffer(t.getAttribute('data-plan'))}});
+    $('plv-no').addEventListener('click',planSheetClose);
+    $('plv').addEventListener('click',function(e){if(e.target===this)planSheetClose()});
+    $('plv-go').addEventListener('click',function(){planSheetClose();planOpen()});
+    $('plv-hand').addEventListener('click',function(){
+      var k=PL.guide;PL.focus=null;planSheetClose();
+      if(k==='photo'){if(!(S.view==='report'&&RP.stage==='pick'))openReport();if(RP.stage==='pick')$('rp-hand').click()}
+      else openReport();
+    });
+    $('plv').addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();planSheetClose();return}
+      if(e.key!=='Tab')return;
+      var list=[].filter.call($('plv-box').querySelectorAll('button'),function(b){return !b.hidden}),i=list.indexOf(document.activeElement);
+      e.preventDefault();list[(i+(e.shiftKey?list.length-1:1)+list.length)%list.length].focus();
+    });
+    $('del-sub-go').addEventListener('click',planManage);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.me&&Date.now()-S.loadedAt>120000)planCurrent()});
+  }
+
   // ===== 引き継ぎ（ブラウザ → アプリ）：中身は電話の中で鍵をかけ、鍵のかかった物だけを裏に預ける =====
   var b64=function(u8){var s='',i;for(i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
   var unb64=function(t){var s=atob(t),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
@@ -7901,13 +8448,49 @@ var Calc=(function(){
         $('tr-go').disabled=false;setMsg(msg,'');
         var a=document.createElement('a');a.className='btn wide';a.style.cssText='display:block;text-align:center;text-decoration:none;margin:10px 0 0';a.textContent='アプリで開く';a.href='taxilabo://transfer#'+j.id+'.'+sl.key;
         var b=$('tr-body');b.innerHTML='';b.appendChild(a);
-        var t=document.createElement('p');t.className='t';t.style.margin='8px 0 0';t.textContent=(AUTH.inApp&&window.TaxiTrial)?'48時間のうちに、本番のアプリ（Taxi Labo）で開いてください。本番のアプリが入っていない時は、先に入れてください。':'48時間のうちに、アプリで開いてください。アプリが入っていない時は、先にアプリを入れてください。';b.appendChild(t);
+        var t=document.createElement('p');t.className='t';t.style.margin='8px 0 0';t.textContent=(AUTH.inApp&&window.TaxiTrial)?'48時間のうちに、本番のアプリ（Taxi Lab）で開いてください。本番のアプリが入っていない時は、先に入れてください。':'48時間のうちに、アプリで開いてください。アプリが入っていない時は、先にアプリを入れてください。';b.appendChild(t);
       });
     }).then(null,function(e){$('tr-go').disabled=false;setMsg(msg,e&&e.message||'移せませんでした。もう一度お試しください。',true)});
   }
-  // アプリから呼ばれる：taxilabo://transfer#<id>.<鍵>。日報が開いた後に受け取る
-  var TR={pending:null,busy:false};
-  window.__transferIn=function(id,key){TR.pending=[String(id||''),String(key||'')];if(S.me)trRun()};
+  // 受け取った物は、終わるまでこの電話に置く（48時間で捨てる）。ログインの途中で閉じても続きができる
+  var TR={pending:null,busy:false,mem:null},TR_KEY='taxi-nippo-tr';
+  function trSave(p){TR.mem=p;try{localStorage.setItem(TR_KEY,JSON.stringify(p))}catch(e){}}
+  function trLoad(){
+    var p=null;try{p=JSON.parse(localStorage.getItem(TR_KEY)||'null')}catch(e){}
+    p=p||TR.mem;
+    if(p&&!(Date.now()-p.at<48*3600000)){trClear();return null}
+    return p;
+  }
+  // id を付けた時は、同じ物の時だけ消す（後から届いた物は残す）
+  function trClear(id){
+    if(id){var p=trLoad();if(p&&p.id!==id)return}
+    TR.mem=null;try{localStorage.removeItem(TR_KEY)}catch(e){}
+  }
+  // アプリから呼ばれる：taxilabo://transfer#<id>.<鍵>。鍵の頭43文字が鍵、残りがあれば {k:合言葉,n:呼び名}。残りが無い形は、日報が開いた後に受け取る
+  window.__transferIn=function(id,key){
+    if(DEL.on)return;
+    id=String(id||'');key=String(key||'');
+    var p={id:id,key:key.slice(0,43),at:Date.now()};
+    if(key.length>43){
+      try{var x=JSON.parse(new TextDecoder().decode(unb64u(key.slice(43))));p.k=String(x.k||'');p.n=String(x.n||'')}catch(e){}
+      if(!p.k){MV.on=true;mvFail('記録を受け取れませんでした',['届いた内容が読めませんでした。','記録は今までのページに残っていて、消えていません。今までのページで、もう一度「記録をアプリに移す」を押してください。'],[['閉じる',function(){location.reload()}]]);return}
+    }
+    if(!p.k){MV.on=false;trSave(p);TR.pending=[p.id,p.key];if(S.me)trRun();return}
+    var old=trLoad();
+    if(old&&old.k===p.k){if(old.id===p.id&&MV.busy)return;p.linkedAt=old.linkedAt;p.lostAt=old.lostAt}
+    trSave(p);TR.pending=null;mvGo();
+  };
+  // 届いた中身を、この電話にある物と比べる。cur：無いので入れる物。conflict：中身が違う物（日ごとの物は、いまある方を残す）
+  function trMerge(items){
+    var daily=/\d{4}-\d{2}-\d{2}$/,conflict=[],cur={};
+    Object.keys(items).forEach(function(k){
+      if(k.indexOf('nippo_')!==0||typeof items[k]!=='string')return;
+      var have=null;try{have=localStorage.getItem(k)}catch(e){}
+      if(have===null){cur[k]=items[k]}
+      else if(have!==items[k]&&!daily.test(k))conflict.push(k);
+    });
+    return {cur:cur,conflict:conflict};
+  }
   // 移し終わった知らせ。読み込み直すと消えるので、画面に出したままにし、押した時に読み込み直す（2026-12-22 本人：知らせが見えなかった）
   function trDone(keys){
     var m=keys.filter(function(k){return /^nippo_meisai_\d{4}-\d{2}-\d{2}$/.test(k)}).length,o=keys.length-m;
@@ -7920,14 +8503,8 @@ var Calc=(function(){
     if(!TR.pending||TR.busy||!S.me)return;
     var id=TR.pending[0],key=TR.pending[1];TR.pending=null;TR.busy=true;
     fatal('記録を受け取っています','');
-    api('transferTake',{id:id}).then(function(j){return trOpen(j.blob,key)}).then(function(items){
-      var daily=/\d{4}-\d{2}-\d{2}$/,conflict=[],cur={};
-      Object.keys(items).forEach(function(k){
-        if(k.indexOf('nippo_')!==0||typeof items[k]!=='string')return;
-        var have=null;try{have=localStorage.getItem(k)}catch(e){}
-        if(have===null){cur[k]=items[k]}
-        else if(have!==items[k]&&!daily.test(k))conflict.push(k); // 日ごとの物は、いまある方を残す
-      });
+    api('transferTake',{id:id}).then(function(j){trClear(id);return trOpen(j.blob,key)}).then(function(items){
+      var mg=trMerge(items),conflict=mg.conflict,cur=mg.cur;
       var fin=function(useMoved){
         try{Object.keys(cur).forEach(function(k){localStorage.setItem(k,cur[k])});if(useMoved)conflict.forEach(function(k){localStorage.setItem(k,items[k])})}catch(e){TR.busy=false;fatal('受け取れませんでした','保存する場所がいっぱいのようです。');return}
         TR.busy=false;trDone(Object.keys(cur).concat(useMoved?conflict:[]));
@@ -7937,7 +8514,201 @@ var Calc=(function(){
       var b=$('msg-box');b.innerHTML='';b.hidden=false;
       b.appendChild(mkBtn('移す方を残す',false,function(){fin(true)}));
       b.appendChild(mkBtn('いまアプリにある方を残す',true,function(){fin(false)}));
-    }).then(null,function(e){TR.busy=false;fatal('受け取れませんでした',e&&e.code==='transfer_none'?e.message:'もう一度、ブラウザの「アプリへ移す」からやり直してください。')});
+    }).then(null,function(e){TR.busy=false;if(e&&e.code==='transfer_none')trClear(id);fatal('受け取れませんでした',e&&e.code==='transfer_none'?e.message:'もう一度、ブラウザの「アプリへ移す」からやり直してください。')});
+  }
+
+  // ===== アプリに移る画面（2026-12-23） =====
+  var MV_KEY='taxi-nippo-move',MV_LATER='taxi-nippo-move-later',MV_LINKED='taxi-nippo-linked';
+  function mvGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function mvSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+  function mvPage(html){$('v-move').innerHTML=html;show('move')}
+  function mvOn(id,fn){$(id).addEventListener('click',fn)}
+  // ① ホームの一番上のカード
+  function mvCard(){
+    $('mv-card').hidden=!(MV.ok&&(S.view==='today'||S.view==='month'||S.view==='event')&&!(Date.now()-Number(mvGet(MV_LATER)||0)<86400000));
+  }
+  function mvWire(){
+    mvOn('mv-open',mvSteps);
+    mvOn('mv-later',function(){mvSet(MV_LATER,String(Date.now()));mvCard()});
+  }
+  // この人に出すか（ブラウザだけ。見本・アプリの中では出さない）。出す人で、続きの印があれば②から
+  function mvCheck(){
+    if(DEMO||AUTH.inApp||MV_AND||!APP_URL||!K)return;
+    var go=function(){MV.ok=true;$('tr-card').hidden=false;if(mvGet(MV_KEY)&&!S.firstTime){$('evpop').hidden=true;mvSteps()}else mvCard()};
+    if(mvGet('taxi-nippo-app-user')==='1'){go();return}
+    if(!MOVE_FOR.length||!(window.crypto&&crypto.subtle))return;
+    crypto.subtle.digest('SHA-256',new TextEncoder().encode(K)).then(function(d){
+      var h=[].map.call(new Uint8Array(d),function(x){return (x<16?'0':'')+x.toString(16)}).join('').slice(0,16);
+      if(MOVE_FOR.indexOf(h)>=0)go();
+    },function(){});
+  }
+  // ② アプリに移る
+  function mvSteps(){
+    mvPage('<div class="mv-card"><h4>アプリに移る</h4><p>日報も明細も設定も、消えずにそのままアプリに入ります。<br>今までのページは、アプリでログインした日から14日間使えます。その後は開けなくなります。</p><p>アプリを入れたら、いつもの開き方でこのページに戻ってください。続きから始まります。</p></div>'+
+      '<div class="mv-card mv-n"><i>1</i><div><h4>TestFlight を入れる</h4><p>Taxi Lab を入れるのに必要な、Apple の無料アプリです。</p>'+
+      '<a class="mv-b" id="mv-tf" href="https://apps.apple.com/app/testflight/id899247664" target="_blank" rel="noopener">TestFlight を入れる</a></div></div>'+
+      '<div class="mv-card mv-n"><i>2</i><div><h4>Taxi Lab を入れる</h4><p>TestFlight が開いたら、「インストール」を押してください。</p><a class="mv-b" id="mv-app" target="_blank" rel="noopener">Taxi Lab を入れる</a></div></div>'+
+      '<div class="mv-card mv-n"><i>3</i><div><h4>記録を移す</h4><p id="mv-lead">2つとも入れた後に押してください。Taxi Lab が開きます。</p><button type="button" class="mv-b" id="mv-send">記録をアプリに移す</button><div id="mv-go"></div><p class="msg" id="mv-msg" aria-live="polite" style="margin:6px 0 0"></p></div></div>'+
+      '<button type="button" class="mv-b l" id="mv-home">‹ ホームに戻る</button>');
+    $('mv-app').href=APP_URL;
+    var mark=function(){mvSet(MV_KEY,'1')};
+    mvOn('mv-tf',mark);mvOn('mv-app',mark);
+    mvOn('mv-send',function(){mark();mvSend()});
+    mvOn('mv-home',function(){mvSet(MV_KEY,null);show('today');renderAll()});
+  }
+  // 記録に鍵をかけて預け、専用アドレスの合言葉と呼び名を鍵の後ろに付けて、アプリを開く（記録が1つも無くても進む）
+  function mvSend(){
+    var btn=$('mv-send'),msg=$('mv-msg');
+    if(!(window.crypto&&crypto.subtle)){setMsg(msg,'このブラウザでは、鍵をかけられません。',true);return}
+    btn.disabled=true;$('mv-go').innerHTML='';setMsg(msg,'送っています');
+    trSeal(trCollect()).then(function(sl){
+      return api('transferPut',{blob:sl.blob}).then(function(j){
+        var url='taxilabo://transfer#'+j.id+'.'+sl.key+b64u(new TextEncoder().encode(JSON.stringify({k:K,n:S.me.nick||S.me.name||''})));
+        setMsg(msg,'');btn.parentNode.removeChild(btn);$('mv-lead').textContent='移す準備ができました。「アプリで開く」を押してください。'; // ボタンは「アプリで開く」1つに入れ替える
+        var a=document.createElement('a');a.className='mv-b';a.textContent='アプリで開く';a.href=url;$('mv-go').appendChild(a);
+        var again=document.createElement('button');again.type='button';again.className='mv-b l';again.id='mv-again';again.textContent='はじめからやり直す';again.addEventListener('click',mvSteps);$('mv-go').appendChild(again);
+        location.href=url;
+      });
+    }).then(null,function(e){btn.disabled=false;setMsg(msg,e&&e.message||'移せませんでした。もう一度お試しください。',true)});
+  }
+
+  // ----- ここから下は、アプリの中 -----
+  // 起動した時、受け取りの途中なら続きから。残りが無い形は、日報が開いた後に受け取る
+  function mvResume(){
+    if(DEMO||!AUTH.inApp)return false;
+    var p=trLoad();if(!p)return false;
+    if(!p.k){TR.pending=[p.id,p.key];return false}
+    mvGo();return true;
+  }
+  function mvWait(t){mvPage('<div class="mv-card"><h4>'+esc(t)+'</h4><p>このまま待ってください。</p></div>')}
+  function mvGo(){
+    if(MV.busy)return;
+    MV.on=true;$('evpop').hidden=true;mvWait('開いています');
+    authLib().then(function(){return AUTH.sb.auth.getSession()}).then(function(r){
+      var ses=r&&r.data&&r.data.session;AUTH.session=ses||null;
+      if(ses)mvLink();else mvArrived();
+    },function(){mvArrived()});
+  }
+  // Apple のログイン（ログインできたら ok を呼ぶ）
+  function mvApple(ok){
+    var btn=$('mv-apple'),msg=$('mv-msg');
+    var fail=function(t){setMsg(msg,t,true)};
+    btn.addEventListener('click',function(){
+      setMsg(msg,'');
+      authLib().then(function(){
+        authNative('apple',function(r){
+          if(!r||r.error||!r.data||!r.data.session){fail('ログインできませんでした。もう一度お試しください。');return}
+          AUTH.session=r.data.session;ok();
+        },fail);
+      },function(){fail('つながりませんでした。電波の良い所で、もう一度お試しください。')});
+    });
+  }
+  // ③ 記録が届いた（ログインの前）
+  function mvArrived(note){
+    var p=trLoad();if(!p){location.reload();return}
+    mvPage('<div class="mv-card"><h4>'+esc(p.n?p.n+'さんの記録が届きました':'記録が届きました')+'</h4><p>Apple でログインすると、続きから使えます。ログインにお金はかかりません。<br>iPhone の顔認証か、画面を開く時の数字で入れます。</p><p><b>'+esc(p.n?p.n+'さんでない時は、下の「自分の記録ではない」を押してください。':'自分で移す操作をしていない時は、下の「自分の記録ではない」を押してください。')+'</b></p><button type="button" class="mv-b k" id="mv-apple">Apple で続ける</button><button type="button" class="mv-b s" id="mv-notme">自分の記録ではない</button><p class="msg" id="mv-msg" aria-live="polite" style="margin:6px 0 0"></p></div>'+
+      '<div class="mv-card"><p>今までのページは、アプリでログインした日から14日間使えます。その後は開けなくなります。これからは、このアプリを使ってください。</p></div>');
+    if(note)setMsg($('mv-msg'),note,true);
+    // 自分の記録ではない：この電話の控えだけを消して⑤へ（裏の預かりと、今までのページの記録には触らない）
+    mvOn('mv-notme',function(){trClear(p.id);MV.on=false;MV.busy=false;mvAsk()});
+    mvApple(mvLink);
+  }
+  // うまくいかなかった時の画面。btns：[[文字,することの関数],…]（1つ目が主なボタン）
+  function mvFail(title,lines,btns){
+    MV.busy=false;
+    mvPage('<div class="mv-card"><h4>'+esc(title)+'</h4>'+lines.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+
+      btns.map(function(x,i){return '<button type="button" class="mv-b'+(i?' s':'')+'" id="mv-f'+i+'">'+esc(x[0])+'</button>'}).join('')+'</div>');
+    btns.forEach(function(x,i){mvOn('mv-f'+i,x[1])});
+  }
+  var MV_KEEP='記録は今までのページに残っていて、消えていません。';
+  function mvQuit(id){return function(){trClear(id);location.reload()}}
+  function mvError(e,p){
+    if(e.code==='link_taken_login'){mvFail('このアプリは、別の日報で始まっています',['届いた記録は、このアプリには入れていません。'+MV_KEEP,'今までのページは、そのまま使えます。このアプリに移したい時は、作っている人に伝えてください。'],[['日報を開く',mvQuit(p.id)]]);return}
+    if(e.code==='link_taken_key'){mvFail('結びつけられませんでした',[e.message,MV_KEEP,'前にこのアプリで使ったログインがある方は、そのログインで入り直してください。'],[['ログインし直す',function(){authSignOut();mvArrived()}],['やめる',mvQuit(p.id)]]);return}
+    if(e.code==='transfer_none'){mvFail('記録を受け取れませんでした',[e.message,'ログインはできていて、日報は見られます。'+MV_KEEP,'明細などを移すには、今までのページで、もう一度「記録をアプリに移す」を押してください。'],[['日報を開く',mvQuit(p.id)]]);return}
+    if(e.code==='auth'){
+      // ログインが切れたのか、届いた合言葉が使えないのかを確かめる
+      api('whoami').then(function(){
+        mvFail('記録を受け取れませんでした',['今までのページの専用アドレスが、使えなくなっているようです。',MV_KEEP,'今までのページを開き直して、もう一度「記録をアプリに移す」を押してください。'],[['閉じる',mvQuit(p.id)]]);
+      },function(e2){
+        MV.busy=false;
+        if(e2.code==='auth'){authSignOut();mvArrived('ログインの期限が切れたようです。もう一度ログインしてください。')}else mvError(e2,p);
+      });
+      return;
+    }
+    mvFail('記録を受け取れませんでした',[e.message||'うまくいきませんでした。',MV_KEEP,'電波の良い所で、「もう一度やってみる」を押してください。'],[['もう一度やってみる',mvLink]]);
+  }
+  // ログインと専用アドレスを結びつけて、そのまま受け取る
+  function mvLink(){
+    if(MV.busy)return;
+    var p=trLoad();if(!p||!p.k){location.reload();return}
+    MV.on=true;MV.busy=true;mvWait('記録を受け取っています');
+    var items,days;
+    api('link',{k:p.k}).then(function(j){
+      // 結びつけた日：今結びつけた時は今。返事が届かなかった前の回があれば、その時。どちらでもなければ分からない
+      // 受け取りに失敗して、今までのページで押し直した時のために、結びつけた日はログインごとに別にも覚える
+      var u=(AUTH.session&&AUTH.session.user&&AUTH.session.user.id)||'',w=null;try{w=JSON.parse(mvGet(MV_LINKED)||'null')}catch(e){}
+      if(!p.linkedAt)p.linkedAt=j.already?p.lostAt||(w&&w.u===u?w.t:0):Date.now();
+      if(p.linkedAt)mvSet(MV_LINKED,JSON.stringify({u:u,t:p.linkedAt}));
+      trSave(p);
+      return api('load',{device:deviceKind()}); // 日報の日数。預かりを受け取る前に読む（受け取ると裏から消えるため）
+    }).then(function(j){
+      days=(j.reports||[]).length;
+      return api('transferTake',{id:p.id});
+    }).then(function(j){
+      return trOpen(j.blob,p.key).then(null,function(){throw Object.assign(new Error('届いた中身を開けませんでした。'),{code:'transfer_none'})});
+    }).then(function(o){
+      items=o;
+      var mg=trMerge(items);
+      var fin=function(useMoved){
+        try{Object.keys(mg.cur).forEach(function(k){localStorage.setItem(k,mg.cur[k])});if(useMoved)mg.conflict.forEach(function(k){localStorage.setItem(k,items[k])})}
+        catch(e){mvFail('受け取れませんでした',['保存する場所がいっぱいのようです。',MV_KEEP,'iPhone の空きを増やしてから、今までのページで、もう一度「記録をアプリに移す」を押してください。'],[['日報を開く',mvQuit(p.id)]]);return}
+        MV.busy=false;trClear(p.id);
+        mvDone(days,Object.keys(items).filter(function(k){return /^nippo_meisai_\d{4}-\d{2}-\d{2}$/.test(k)}).length,p.linkedAt);
+      };
+      if(!mg.conflict.length){fin(false);return}
+      mvFail('同じ名前の記録があります',['アプリにすでにある記録が '+mg.conflict.length+' 件、移す記録と重なっています。どちらを残しますか。日ごとの記録は、いまアプリにある方を残します。'],[['移す方を残す',function(){fin(true)}],['いまアプリにある方を残す',function(){fin(false)}]]);
+    }).then(null,function(e){
+      if(!e.code&&!p.linkedAt){p.lostAt=p.lostAt||Date.now();trSave(p)}
+      mvError(e,p);
+    });
+  }
+  // ④ 移し終わり。今までのページが開けるのは、結びつけた日の14日後まで
+  function mvDone(days,meisai,linkedAt){
+    var until='';
+    if(linkedAt){var d=Calc.parseD(Calc.jstNow(linkedAt+14*86400000).iso);until='今までのページは <b>'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日</b> まで開けます。'}
+    else until='今までのページは、アプリでログインした日から14日間使えます。その後は開けなくなります。';
+    mvPage('<div class="mv-card"><h4>記録を移しました</h4><p>今までのページにあった記録は、全部アプリに入りました。</p><div class="mv-r"><span>日報</span><b>'+days+'日分</b></div>'+
+      (meisai?'<div class="mv-r"><span>全乗車明細</span><b>'+meisai+'日分</b></div><p class="mv-note">今までのページに残っていた日数です</p>':'')+'<button type="button" class="mv-b" id="mv-done">日報を開く</button></div>'+
+      '<div class="mv-card"><p>日報は、これからこのアプリで送ってください。<br>'+until+'その後も、記録はアプリで見られます。</p></div>');
+    mvOn('mv-done',function(){location.reload()});
+  }
+  // ⑤ 届いた記録もログインも専用アドレスも無しで開いた時
+  function mvAsk(){
+    mvPage('<div class="mv-card"><h4>今まで、日報のページを使っていましたか</h4><p>使っていた人は、今までの記録をこのアプリに移せます。</p></div>'+
+      '<button type="button" class="mv-ch p" id="mv-used"><span><b>使っていた</b><small>今までの記録を移します</small></span><span>›</span></button>'+
+      '<button type="button" class="mv-ch" id="mv-new"><span><b>はじめて使う</b><small>新しく始めます</small></span><span>›</span></button>'+
+      '<button type="button" class="mv-b l" id="mv-before">このアプリで前にログインした方はこちら</button>');
+    mvOn('mv-used',function(){mvHow(mvAsk)});
+    mvOn('mv-new',mvFirst);
+    mvOn('mv-before',function(){showLogin('ログインして使います','Apple か Google でログインしてください。',false);$('msg-box').appendChild(mkBtn('戻る',true,function(){$('msg-box').hidden=true;mvAsk()}))}); // Google の人も戻れるように、今のログイン画面
+  }
+  // ⑤「はじめて使う」：Apple でログインして、今の「新しく始める」へ
+  function mvFirst(){
+    mvPage('<div class="mv-card"><h4>新しく始めます</h4><p>ログインすると使えます。iPhoneの顔認証かパスコードで入れます。</p><button type="button" class="mv-b k" id="mv-apple">Apple で続ける</button><p class="msg" id="mv-msg" aria-live="polite" style="margin:6px 0 0"></p></div>'+
+      '<button type="button" class="mv-b l" id="mv-back">‹ 戻る</button>');
+    mvOn('mv-back',mvAsk);
+    mvApple(function(){fatal('開いています');authAfterSignIn()});
+  }
+  // ⑥ 今までのページから移す手順
+  function mvHow(back){
+    var step=function(n,h){return '<div class="mv-n mv-step"><i>'+n+'</i><div>'+h+'</div></div>'};
+    mvPage('<div class="mv-card"><h4>今までのページから記録を移します</h4><p>このアプリをいったん閉じて、次の順に進めてください。</p>'+
+      step(1,'いつもの日報のページを開く<small>ホーム画面のアイコンか、LINEで届いた専用アドレスから</small>')+
+      step(2,'一番上の<b>「アプリに移る」</b>を押す<small>出ていない時は、右上の歯車を押して「アプリへ移す」</small>')+
+      step(3,'3の<b>「記録をアプリに移す」</b>を押す<small>アプリはもう入っているので、1と2は飛ばしてください</small>')+
+      '</div><button type="button" class="mv-b l" id="mv-back">‹ 戻る</button>');
+    mvOn('mv-back',back);
   }
 
   boot();
