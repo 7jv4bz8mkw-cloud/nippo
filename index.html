@@ -232,16 +232,15 @@ body.ui-a #rk-metrics button[aria-pressed="true"],body.ui-a #cp-metrics button[a
 .rk .n{font-weight:800;text-align:center}
 .rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk.me{background:var(--accent-soft);border-radius:8px}
-/* 順位の日別：😲・👍 は数字の右に並べ、1人を1段に収める（2026-12-28 本人が案Aを選んだ）。長い名前は2段まで。ロングの場所は下の段に全部出す */
+/* 順位の日別：👍 は数字の右に置き、1人を1段に収める（2026-12-28 本人が案Aを選んだ）。長い名前は2段まで。ロングの場所は下の段に全部出す */
 #rk-list.rxl .rk{grid-template-columns:1.7em minmax(0,1fr) auto auto;gap:0 6px;padding:5px 2px;min-height:36px}
 #rk-list.rxl .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
 #rk-list.rxl .pl{grid-column:2/-1;font-size:12px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
-.rk .rx{display:flex;justify-content:flex-end;gap:4px;min-width:96px}
+.rk .rx{display:flex;justify-content:flex-end;min-width:46px}
 .rk .rx button,.rk .rx span{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:36px;box-sizing:border-box;font:inherit;font-size:14px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rk .rx button{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--fg);padding:0 5px;cursor:pointer;touch-action:manipulation;position:relative}
-.rk .rx button::after{content:"";position:absolute;inset:-5px -2px} /* 見た目より広く、指に反応させる */
+.rk .rx button::after{content:"";position:absolute;inset:-6px -3px} /* 見た目より広く、指に反応させる */
 .rk .rx button[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);font-weight:700;padding:0 4px}
-@media (max-width:345px){#rk-list.rxl .rk{grid-template-columns:1.4em minmax(0,1fr) auto auto;column-gap:4px;font-size:14px}#rk-list.rxl .nm{font-size:13px}#rk-list.rxl .rx{gap:2px;min-width:78px}#rk-list.rxl .rx button,#rk-list.rxl .rx span{min-width:38px;font-size:13px;padding:0 2px}}
 .rx-card{position:relative;background:var(--panel);border:2px solid var(--accent);border-radius:14px;margin:12px 0;padding:4px 70px 4px 0}
 .rx-card .go{display:block;width:100%;border:0;background:none;color:var(--fg);font:inherit;text-align:left;padding:10px 0 10px 16px;cursor:pointer}
 .rx-card .go b{display:block;font-size:17px;line-height:1.5}
@@ -1313,7 +1312,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
   <div class="banner" id="banner" role="status" hidden></div>
   <div class="banner" id="auth-note" hidden><span>いまは専用アドレスで使っています。Google のログインに切り替えられます。</span> <button type="button" class="btn sub" id="auth-note-btn" style="margin:6px 0 0">ログインに切り替える</button></div>
 
-  <!-- 順位の 😲・👍 が届いた知らせ（2026-12-28 本人）。ホームの一番上。見ていない分がある時だけ -->
+  <!-- 順位の 👍 が届いた知らせ（2026-12-28 本人）。ホームの一番上。見ていない分がある時だけ -->
   <div class="rx-card" id="rx-card" role="status" hidden></div>
 
   <!-- アプリに移る：ホームの一番上のカード（出す相手にだけ） -->
@@ -4557,7 +4556,7 @@ var Calc=(function(){
       $('rk-crowd-v').textContent=cTop;
       $('rk-crowd-s').textContent='みんなの声（'+pl+'・'+shiftLabel(d.shift)+'の'+cn+'人）：多い '+(d.crowd['多い']||0)+'人・普通 '+(d.crowd['普通']||0)+'人・少ない '+(d.crowd['少ない']||0)+'人';
     }
-    var rxOn=daily&&d.rows.some(function(r){return !!r.re});list.classList.toggle('rxl',rxOn); // 裏が数を返した時だけ、右に 😲・👍 の幅を取る
+    var rxOn=daily&&d.rows.some(function(r){return !!r.re});list.classList.toggle('rxl',rxOn); // 裏が数を返した時だけ、右に 👍 の幅を取る
     var refRow=refIn?'<div class="rk ref" id="rk-me-row"><span class="n">—</span><span class="nm">'+esc(S.me.nick||'')+'（あなた・参考）</span><b>'+fmtV(ref.value,d.metric)+'</b>'+(rxOn?'<div class="rx"></div>':'')+'</div>':'',refDone=false;
     d.rows.forEach(function(r){
       if(refRow&&!refDone&&r.value<ref.value){html+=refRow;refDone=true}
@@ -4566,11 +4565,11 @@ var Calc=(function(){
       html+='<div class="rk'+(r.me?' me':'')+'"'+(r.me?' id="rk-me-row"':'')+' data-r="'+r.rank+'"><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?(rxOn?'<span style="display:inline-block">（あなた）</span>':'（あなた）'):'')+(rxOn?'':place)+'</span><b>'+val+'</b>'+(rxOn?rxHtml(r)+place.replace('<small>','<small class="pl">'):'')+'</div>';
     });
     if(refRow&&!refDone)html+=refRow;
-    if(daily&&d.rows.some(function(r){return r.id&&r.my}))html='<p class="t" style="margin:4px 0 6px">😲・👍 は、誰が押したかは出ません。もう一度押すと取り消せます。</p>'+html;
+    if(daily&&d.rows.some(function(r){return r.id&&r.my}))html='<p class="t" style="margin:4px 0 6px">👍 は、誰が押したかは出ません。もう一度押すと取り消せます。</p>'+html;
     list.innerHTML=html;rxPaint();
   }
-  // ===== 順位の 😲・👍（2026-12-28 本人）。日別だけ・1人に1回ずつ・もう一度押すと取り消し・自分には押せない・誰が押したかは出さない =====
-  var RX=[['wow','😲','驚き'],['good','👍','グッド']];
+  // ===== 順位の 👍（2026-12-28 本人。同じ日に 😲 をやめて 👍 だけにした。裏は 😲＝wow も受け取れるまま、画面には出さない）。日別だけ・1人に1回ずつ・もう一度押すと取り消し・自分には押せない・誰が押したかは出さない =====
+  var RX=[['good','👍','グッド']];
   // 裏が数を返した時だけ出す（re が無い時は何も出さない）。自分の行は、届いた数だけ
   function rxHtml(r){
     var h='';if(!r.re)return '<div class="rx"></div>'; // 幅だけ取って、金額の位置をそろえる
@@ -4605,7 +4604,7 @@ var Calc=(function(){
   }
   // 届いた知らせ：日ごとに1つ。押すとその日の順位（自分の都道府県・勤務の売上）を開く。「閉じる」で全部見たことにする
   function rxDayHtml(x){
-    var a=[],w=function(t){return '<span>'+esc(t)+'</span>'};if(x.good)a.push('👍 '+x.good);if(x.wow)a.push('😲 '+x.wow); // 途中で折れると読みにくいので、まとまりごとに折る
+    var a=[],w=function(t){return '<span>'+esc(t)+'</span>'};a.push('👍 '+x.good); // 途中で折れると読みにくいので、まとまりごとに折る
     return w((x.date===Calc.addDays(todayIso(),-1)?'昨日':x.date===todayIso()?'今日':mdLabel(x.date))+'の'+(x.rank?x.rank+'位':'日報')+'に ')+a.map(function(t,i){return w(t+(i<a.length-1?'・':' '))}).join('')+w('が届きました');
   }
   function rxCard(){
@@ -7201,7 +7200,7 @@ var Calc=(function(){
   function applyLoaded(j,first){
     setTimeout(function(){try{if(S.me&&S.me.configured)tbSync()}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
     S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
-    S.plan=planRead(j.plan);S.reacts=j.reacts||null;rxCard();
+    S.plan=planRead(j.plan);S.reacts=j.reacts||null;if(S.reacts)S.reacts.days=S.reacts.days.filter(function(x){return x.good>0});rxCard();
     setTimeout(gpsPlanSend,0);
     var td=j.today||{};
     S.today={dep:td.dep||'',ret:td.ret||'',sales:td.sales===''||td.sales==null?'':String(td.sales),goal:td.goal===''||td.goal==null?'':String(td.goal),date:td.date||''};
@@ -7751,9 +7750,9 @@ var Calc=(function(){
       });
       return out;
     }
-    // 見本の 😲・👍（作り物の数）。押した分だけ覚える。&react=1 を付けると、ホームに届いた知らせも出す
+    // 見本の 👍（作り物の数）。押した分だけ覚える。&react=1 を付けると、ホームに届いた知らせも出す
     var rxMine={},rxNews=/[?&]react=1(&|$)/.test(location.search);
-    function demoRx(date,who){var n=0,s=date+who;for(var i=0;i<s.length;i++)n=(n*31+s.charCodeAt(i))%9973;var m=rxMine[date+'|'+who]||{};return {re:{wow:n%4+(m.wow?1:0),good:n%7+(m.good?1:0)},my:{wow:!!m.wow,good:!!m.good}}}
+    function demoRx(date,who){var n=0,s=date+who;for(var i=0;i<s.length;i++)n=(n*31+s.charCodeAt(i))%9973;var m=rxMine[date+'|'+who]||{};return {re:{good:n%7+(m.good?1:0)},my:{good:!!m.good}}}
     function entries(){
       var all=oreps.slice();
       if(me.rankJoin)reports.forEach(function(r){var e=Calc.rankEntry(r);if(!e)return;all.push({who:'me',nick:me.nick||me.name,pref:me.pref,area:me.area||'',shift:me.shift,kind:me.kind,manual:false,kt:me.contract==='嘱託',date:r.date,sales:e.sales,rides:e.rides,minutes:e.minutes,longFare:e.longFare,longFrom:e.longFrom,longTo:e.longTo,me:true})});
@@ -7779,7 +7778,7 @@ var Calc=(function(){
     function demoNews(){
       var ds=reports.filter(function(r){return !r.manual&&r.date<Calc.jstNow(Date.now()).iso}).map(function(r){return r.date}).sort(),dt=ds[ds.length-1];if(!dt)return [];
       var rr=Calc.dailyRank(entries(),{shift:Calc.myGroup(me),date:dt,metric:'sales',pref:me.pref,avgEntries:avgEntries()}).rows.filter(function(x){return x.me})[0],q=demoRx(dt,'me').re;
-      return [{date:dt,wow:q.wow||1,good:q.good||4,rank:rr?rr.rank:null}];
+      return [{date:dt,good:q.good||4,rank:rr?rr.rank:null}];
     }
     function delay(v,ms){return new Promise(function(r){setTimeout(function(){r(v)},ms||120)})}
     function copy(o){return JSON.parse(JSON.stringify(o))}
