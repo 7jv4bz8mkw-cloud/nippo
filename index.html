@@ -4319,7 +4319,7 @@ var Calc=(function(){
   function tbDays(){
     // 期間：全期間を選んでいれば全部。ほかは 今月度・3か月（直近3か月度）・期間を指定（はじめの月度〜おわりの月度。2026-12-18 本人）
     var c=Calc.dayCutOf(S.me),groups=Calc.groupTerms(S.reports,S.me.closeDay,todayIso()),out=[],miss=0,sel,label,from,to=todayIso(),n;
-    if(TB.all){sel=groups;label='全部の記録';from=groups[groups.length-1].term.start}
+    if(TB.all){sel=groups;label='全期間';from=groups[groups.length-1].term.start}
     else if(TB.per==='c'&&TB.cust){
       var f=TB.cust.from,tt=TB.cust.to;sel=groups.filter(function(g){return g.term.id>=f&&g.term.id<=tt});
       label=cTermName(f)+'〜'+cTermName(tt);from=Calc.termById(f,S.me.closeDay).start;var te=Calc.termById(tt,S.me.closeDay).end;if(te<to)to=te;
@@ -4365,7 +4365,7 @@ var Calc=(function(){
     return r;
   }
   function tbBlock(title,r,bands,COL,cg){
-    var h='<div class="card"><div class="row" style="align-items:baseline"><h4 style="margin:0">'+esc(title)+'</h4><span class="t">'+r.n+'日</span></div>';
+    var h='<div class="card"><div class="row" style="align-items:baseline"><h4 style="margin:0">'+esc(title)+'</h4><span class="t" style="flex:none;white-space:nowrap">'+r.n+'日</span></div>';
     if(!r.n)return h+'<p class="t" style="margin:6px 0 0">この期間に、明細のある日がありません。</p></div>';
     h+='<div class="t" style="margin-top:2px">1日平均 <b style="color:var(--fg);font-size:15px">'+yenC(r.tot/r.n)+'</b></div><div class="tb-stk">';
     r.b.forEach(function(b,i){if(r.tot>0)h+='<i style="width:'+(b.s/r.tot*100)+'%;background:'+COL[i]+'"></i>'});
@@ -4394,7 +4394,7 @@ var Calc=(function(){
       ch=C[0]&&C[0].all?'各時間帯の下の「上位10%」「平均」は、'+who+'（'+C[0].n+'人。自分も入ります）の、1日あたりの売上です。上位10%は、1日の売上が多い順に上から1割の人です。':'比べる相手（'+who+'）が、まだ'+(C[0]?C[0].n:0)+'人です。'+TB.cmp.min+'人以上になると、平均と上位10%が出ます。'}
     else ch='みんなとの比べる数字を読み込んでいます…';
     h+='<p class="t" style="margin:0">'+esc(ch)+'</p>';
-    h+=tbBlock(D.label+'の全部',tbCalc(D.days,bands),bands,COL,C[0]);
+    h+=tbBlock(D.label+'・すべての曜日',tbCalc(D.days,bands),bands,COL,C[0]);
     cfg.groups.forEach(function(g,gi){if(!g.kinds.length)return;
       var ks=TB_KINDS.filter(function(k){return g.kinds.indexOf(k[0])>=0}).map(function(k){return k[1]}).join('・');
       h+=tbBlock((g.name||'名前なし')+(g.name===ks?'':'（'+ks+'）'),tbCalc(D.days.filter(function(d){return g.kinds.indexOf(tbKind(d.date))>=0}),bands),bands,COL,C[gi+1]);
