@@ -1271,6 +1271,10 @@ button.pl-lock{display:block;width:100%;text-align:left;font:inherit;color:var(-
   .tb-g3 .s{font-size:11px;letter-spacing:-.03em;white-space:nowrap}
 }
 @media (max-width:339px){.cptable th,.cptable td{font-size:11.5px}}
+/* 日ごとの詳細の「時間帯別の売上」（2026-12-28）：箱が二重で幅が狭いので、金額は割らず、「1時間あたり」と金額は2段にする。時間帯の名前が2段になる幅では、3つの金額の高さをそろえる */
+.tbd .tb-g3 .v{white-space:nowrap;letter-spacing:-.02em}.tbd .tb-g3 .nw{display:block;white-space:nowrap}
+@media (max-width:399px){.tbd .tb-g3{gap:4px}.tbd .tb-g3 .v{font-size:15px;letter-spacing:-.03em}.tbd .tb-g3 .s{letter-spacing:-.03em}.tbd .tb-g3 .k{white-space:normal;word-break:keep-all;min-height:2.9em;line-height:1.45}}
+@media (max-width:360px){.tbd .tb-g3 .v{font-size:14px;letter-spacing:-.04em}}
 /* ===== アプリに移る画面（2026-12-23） ===== */
 .mv-card{background:var(--panel);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(20,40,80,.10);min-width:0}
 .mv-card h4{font-size:18px;margin:0 0 6px;font-weight:700;line-height:1.45;word-break:auto-phrase}
@@ -2094,6 +2098,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
           <div class="warn" id="pp-warn" hidden></div>
           <div id="pp-ro"></div>
           <div class="wxbox" id="pp-wx" hidden></div>
+          <div id="pp-band" hidden></div>
           <div id="pp-ride" hidden></div>
           <button type="button" class="btn sub" id="pp-gps" hidden style="margin:10px 0 0;width:100%">走ったルートを見る</button>
           <div class="ro" id="pp-mrow" hidden><span>全乗車明細<small id="pp-mrow-s"></small></span><span class="rowr"><b id="pp-mrow-n"></b><button type="button" class="mini" id="pp-mopen">見る</button></span></div>
@@ -2174,6 +2179,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
           <input type="text" id="rp-long" inputmode="numeric" autocomplete="off" placeholder="金額（円）">
           <div class="grid2" style="margin-top:8px"><input type="text" id="rp-from" autocomplete="off" maxlength="30" placeholder="乗車地 例 北区" aria-label="乗車地"><input type="text" id="rp-to" autocomplete="off" maxlength="30" placeholder="降車地 例 向日市" aria-label="降車地"></div>
           <div class="wxbox" id="rp-wx" hidden></div>
+          <div id="rp-band" hidden></div>
           <div id="rp-ride" hidden></div>
           <span class="f-like" style="display:block;margin:14px 0 6px">この日の街の人の多さ</span>
           <div class="crowd" id="rp-crowd" role="group" aria-label="この日の街の人の多さ"><button type="button" class="btn sub" data-v="多い" aria-pressed="false">多い</button><button type="button" class="btn sub" data-v="普通" aria-pressed="false">普通</button><button type="button" class="btn sub" data-v="少ない" aria-pressed="false">少ない</button></div>
@@ -3721,6 +3727,37 @@ var Calc=(function(){
     el.innerHTML=html;el.hidden=false;
     var bt=el.querySelector('.rk-morebtn');
     if(bt)bt.addEventListener('click',function(){el.querySelector('.rk-more').hidden=false;bt.hidden=true});
+  }
+  // その日の時間帯別の売上（2026-12-28 本人が案Aを選んだ）。計算は「時間帯の分析・比較」と同じ（tbDay・tbCalc）。
+  // はじめの区切りは「時間帯の分析・比較」で決めた時刻。ここで動かしても、そちらの区切りは変えない（保存しない）。両端はその日の出庫・帰庫
+  function dayBandCuts(lo,hi){
+    var c=tbLoad().cuts||[1500,1710],r30=function(v){return Math.round(v/30)*30},fit=function(v){return [v,v-1440,v+1440].filter(function(x){return x>=lo+30&&x<=hi-30})[0]};
+    var a=fit(c[0]),b=fit(c[1]);
+    if((a==null&&b==null)||(a!=null&&b!=null&&a>=b)){var t=Math.max(30,Math.round((hi-lo)/3/30)*30);a=lo+t;b=lo+2*t} // 区切りがその日の乗務の外なら、3等分
+    if(a==null)a=r30((lo+b)/2);if(b==null)b=r30((a+hi)/2); // 片方だけ外なら、残りの時間のまん中に置く（端に寄せると、数分だけの枠になる）
+    a=Math.min(Math.max(a,lo+30),hi-60);b=Math.min(Math.max(b,a+30),hi-30);return [a,b];
+  }
+  function dayBandBox(id,date){
+    var el=$(id);if(!el)return;el.hidden=true;el.innerHTML='';
+    var d=date?tbDay(date):null;if(!d)return;
+    var lo=Math.floor(d.st/30)*30,hi=Math.max(Math.ceil(d.en/30)*30,lo+90),w=hi-lo,k=dayBandCuts(lo,hi),COL=['#2f7d6d','#3b5fa8','#8a4fa0'];
+    var nx=function(v){return (v>=1440?'翌':'')+tbHM(v)};
+    el.innerHTML='<div class="card rk-card tbd"><h2 class="rk-h">時間帯別の売上</h2><div class="tb-lab"></div><div class="tb-sl"><div class="tb-track"><i class="b0"></i><i class="b1"></i><i class="b2"></i></div>'+
+      '<input type="range" step="30" min="'+lo+'" max="'+hi+'" value="'+k[0]+'" aria-label="1つ目の区切りの時刻"><input type="range" step="30" min="'+lo+'" max="'+hi+'" value="'+k[1]+'" aria-label="2つ目の区切りの時刻"></div>'+
+      '<div class="tb-ends"><span>'+nx(lo)+'</span><span>'+nx(hi)+'</span></div><div class="tb-g3" style="margin-top:10px"></div>'+
+      '<p class="t rk-p">丸いつまみを左右に動かすと、30分ずつ区切りが変わります。売上は、その時間に乗せたお客さんの運賃（税抜）です。</p></div>';
+    var A=el.querySelectorAll('input')[0],B=el.querySelectorAll('input')[1],f=el.querySelectorAll('.tb-track i');
+    function draw(){
+      var bands=[['スタート〜'+tbHM(k[0]),-1e9,k[0]],[tbHM(k[0])+'〜'+tbHM(k[1]),k[0],k[1]],[tbHM(k[1])+'〜ラスト',k[1],1e9]],r=tbCalc([d],bands);
+      A.value=k[0];B.value=k[1];A.setAttribute('aria-valuetext',tbHM(k[0]));B.setAttribute('aria-valuetext',tbHM(k[1]));
+      f[0].style.width=((k[0]-lo)/w*100)+'%';f[1].style.width=((k[1]-k[0])/w*100)+'%';f[2].style.width=((hi-k[1])/w*100)+'%';
+      el.querySelector('.tb-lab').innerHTML=bands.map(function(b,i){return '<span class="tb-c'+i+'">'+esc(b[0])+'</span>'}).join('');
+      el.querySelector('.tb-g3').innerHTML=r.b.map(function(b,i){
+        return '<div style="border-color:'+COL[i]+'"><span class="k">'+esc(bands[i][0]).replace('〜','〜<wbr>')+'</span><span class="v num">'+yenC(b.s)+'</span><span class="s">'+(r.tot>0?Math.round(b.s/r.tot*100):0)+'%・'+b.n+'回</span><span class="s">'+(b.m>=30?'1時間あたり<span class="nw">'+yenC(b.s/(b.m/60))+'</span>':'')+'</span></div>'}).join(''); // 乗務が30分より短い枠は、1時間あたりが実際より大きく出るので出さない
+    }
+    A.addEventListener('input',function(){k[0]=Math.min(Math.max(+A.value,lo+30),k[1]-30);draw()});
+    B.addEventListener('input',function(){k[1]=Math.max(Math.min(+B.value,hi-30),k[0]+30);draw()});
+    draw();el.hidden=false;
   }
   // メモの1行目（記録の一覧に出す。2026-12-05 本人）
   function memoLine(m){m=String(m||'').trim();return m?m.split('\n')[0]:''}
@@ -6671,7 +6708,7 @@ var Calc=(function(){
     $('pp-okwrap').hidden=apps;$('pp-ok').checked=false;$('pp-retakewrap').hidden=apps;$('pp-retakeask').hidden=true;
     $('pp-second').hidden=apps;$('pp-add2pick').hidden=true;
     $('pp-crowdcard').hidden=apps;if(!apps)setCrowd('pp',RP.crowd_pp);
-    wxBox('pp-wx',apps?r.weather:null,r.date);rideBox('pp-ride',apps?r:null,apps?r.date:null);gpsCheck(apps?r.date:null); // 天気は、送った後のその日の画面だけ
+    wxBox('pp-wx',apps?r.weather:null,r.date);dayBandBox('pp-band',apps?r.date:null);rideBox('pp-ride',apps?r:null,apps?r.date:null);gpsCheck(apps?r.date:null); // 天気は、送った後のその日の画面だけ
     if(apps){RP.memo0=r.memo||'';setMemo('pp',RP.memo0,false)}else{$('pp-memo-view').hidden=true;$('pp-memo-box').hidden=false} // 送る時は書く欄を開く（中身は写真を選び直す時に消す）
     $('pp-add2note').hidden=!RP.img2;$('pp-add2').textContent=RP.img2?'2枚目を撮り直す':'2枚目（営業の続き）を足す';
     $('pp-fixnote').hidden=!apps||!!r.manual;$('pp-resend').hidden=!apps; // 数字が違う時は、この画面から写真を送り直せる（2026-12-01 本人）
@@ -6819,7 +6856,7 @@ var Calc=(function(){
     writeApps('rp',r);fillPayInputs(r,mode);
     var anyApp=APPK.some(function(a){return r[a[2]]>0||r[a[3]]>0}); // 手で入れるアプリ別は、「入れる」を押すか、もう入っている時だけ開く
     $('rp-appgrid').hidden=!anyApp;$('rp-appopen').hidden=anyApp;
-    setCrowd('rp',r.crowd||'');setMemo('rp',r.memo||'',true);wxBox('rp-wx',mode==='edit'?r.weather:null,r.date);rideBox('rp-ride',mode==='edit'?r:null,mode==='edit'?r.date:null);
+    setCrowd('rp',r.crowd||'');setMemo('rp',r.memo||'',true);wxBox('rp-wx',mode==='edit'?r.weather:null,r.date);dayBandBox('rp-band',mode==='edit'?r.date:null);rideBox('rp-ride',mode==='edit'?r:null,mode==='edit'?r.date:null);
     $('rp-night').hidden=!r.night;$('rp-night-h').textContent=Calc.dayCutOf(S.me);
     var w=(warns||[]).slice();if(note)w.push('読み取りの時のメモ：'+note);
     var wb=$('rp-warn');wb.hidden=!w.length;wb.innerHTML=w.map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
