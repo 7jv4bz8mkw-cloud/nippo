@@ -232,11 +232,16 @@ body.ui-a #rk-metrics button[aria-pressed="true"],body.ui-a #cp-metrics button[a
 .rk .n{font-weight:800;text-align:center}
 .rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk.me{background:var(--accent-soft);border-radius:8px}
-.rk .rx{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
-.rk .rx button,.rk .rx span{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:64px;min-height:40px;box-sizing:border-box;font:inherit;font-size:17px;line-height:1;font-variant-numeric:tabular-nums}
-.rk .rx button{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--fg);padding:0 12px;cursor:pointer;touch-action:manipulation}
-.rk .rx button[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);font-weight:700;padding:0 11px}
-.rk .rx span{min-width:0;min-height:28px;padding:0 6px}
+/* 順位の日別：😲・👍 は数字の右に並べ、1人を1段に収める（2026-12-28 本人が案Aを選んだ）。長い名前は2段まで。ロングの場所は下の段に全部出す */
+#rk-list.rxl .rk{grid-template-columns:1.7em minmax(0,1fr) auto auto;gap:0 6px;padding:5px 2px;min-height:36px}
+#rk-list.rxl .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+#rk-list.rxl .pl{grid-column:2/-1;font-size:12px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.rk .rx{display:flex;justify-content:flex-end;gap:4px;min-width:96px}
+.rk .rx button,.rk .rx span{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:36px;box-sizing:border-box;font:inherit;font-size:14px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk .rx button{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--fg);padding:0 5px;cursor:pointer;touch-action:manipulation;position:relative}
+.rk .rx button::after{content:"";position:absolute;inset:-5px -2px} /* 見た目より広く、指に反応させる */
+.rk .rx button[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);font-weight:700;padding:0 4px}
+@media (max-width:345px){#rk-list.rxl .rk{grid-template-columns:1.4em minmax(0,1fr) auto auto;column-gap:4px;font-size:14px}#rk-list.rxl .nm{font-size:13px}#rk-list.rxl .rx{gap:2px;min-width:78px}#rk-list.rxl .rx button,#rk-list.rxl .rx span{min-width:38px;font-size:13px;padding:0 2px}}
 .rx-card{position:relative;background:var(--panel);border:2px solid var(--accent);border-radius:14px;margin:12px 0;padding:4px 70px 4px 0}
 .rx-card .go{display:block;width:100%;border:0;background:none;color:var(--fg);font:inherit;text-align:left;padding:10px 0 10px 16px;cursor:pointer}
 .rx-card .go b{display:block;font-size:17px;line-height:1.5}
@@ -4552,12 +4557,13 @@ var Calc=(function(){
       $('rk-crowd-v').textContent=cTop;
       $('rk-crowd-s').textContent='みんなの声（'+pl+'・'+shiftLabel(d.shift)+'の'+cn+'人）：多い '+(d.crowd['多い']||0)+'人・普通 '+(d.crowd['普通']||0)+'人・少ない '+(d.crowd['少ない']||0)+'人';
     }
-    var refRow=refIn?'<div class="rk ref" id="rk-me-row"><span class="n">—</span><span class="nm">'+esc(S.me.nick||'')+'（あなた・参考）</span><b>'+fmtV(ref.value,d.metric)+'</b></div>':'',refDone=false;
+    var rxOn=daily&&d.rows.some(function(r){return !!r.re});list.classList.toggle('rxl',rxOn); // 裏が数を返した時だけ、右に 😲・👍 の幅を取る
+    var refRow=refIn?'<div class="rk ref" id="rk-me-row"><span class="n">—</span><span class="nm">'+esc(S.me.nick||'')+'（あなた・参考）</span><b>'+fmtV(ref.value,d.metric)+'</b>'+(rxOn?'<div class="rx"></div>':'')+'</div>':'',refDone=false;
     d.rows.forEach(function(r){
       if(refRow&&!refDone&&r.value<ref.value){html+=refRow;refDone=true}
       var place=d.metric==='long'&&(r.from||r.to)?'<small>'+esc(r.from)+' → '+esc(r.to)+'</small>':'';
       var val=d.metric==='rides'?r.value.toLocaleString('ja-JP')+'回':yen(r.value);
-      html+='<div class="rk'+(r.me?' me':'')+'"'+(r.me?' id="rk-me-row"':'')+' data-r="'+r.rank+'"><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?'（あなた）':'')+place+'</span><b>'+val+'</b>'+(daily?rxHtml(r):'')+'</div>';
+      html+='<div class="rk'+(r.me?' me':'')+'"'+(r.me?' id="rk-me-row"':'')+' data-r="'+r.rank+'"><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?(rxOn?'<span style="display:inline-block">（あなた）</span>':'（あなた）'):'')+(rxOn?'':place)+'</span><b>'+val+'</b>'+(rxOn?rxHtml(r)+place.replace('<small>','<small class="pl">'):'')+'</div>';
     });
     if(refRow&&!refDone)html+=refRow;
     if(daily&&d.rows.some(function(r){return r.id&&r.my}))html='<p class="t" style="margin:4px 0 6px">😲・👍 は、誰が押したかは出ません。もう一度押すと取り消せます。</p>'+html;
@@ -4567,10 +4573,10 @@ var Calc=(function(){
   var RX=[['wow','😲','驚き'],['good','👍','グッド']];
   // 裏が数を返した時だけ出す（re が無い時は何も出さない）。自分の行は、届いた数だけ
   function rxHtml(r){
-    if(!r.re)return '';var h='';
+    var h='';if(!r.re)return '<div class="rx"></div>'; // 幅だけ取って、金額の位置をそろえる
     if(r.me)RX.forEach(function(x){if(r.re[x[0]]>0)h+='<span aria-label="'+x[2]+'が'+r.re[x[0]]+'件届いています">'+x[1]+' '+r.re[x[0]]+'</span>'});
     else if(r.id&&r.my)RX.forEach(function(x){h+='<button type="button" data-rx="'+x[0]+'" data-id="'+esc(r.id)+'"></button>'});
-    return h?'<div class="rx">'+h+'</div>':'';
+    return '<div class="rx">'+h+'</div>';
   }
   function rxRow(id){var d=S.rank.data;return d&&d.mode==='daily'?d.rows.filter(function(r){return r.id===id})[0]:null}
   // ボタンの数・枠・読み上げの文だけを書き換える（並びは描き直さない）
