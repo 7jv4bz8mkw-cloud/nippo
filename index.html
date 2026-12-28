@@ -427,7 +427,7 @@ table.mtable{font-size:11px}
 .cg-ba{fill:var(--muted);opacity:.55}
 .legend{display:flex;gap:16px;font-size:12.5px;color:var(--fg);margin:8px 0 4px;align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-#cp-label{font-size:12.5px;line-height:1.3}
+#cp-label{line-height:1.3}
 .say{font-size:14.5px;font-weight:700;margin:0 0 4px;line-height:1.5}
 .up{color:var(--good)}.down{color:var(--bad)}
 #cp-chart svg,#dz-chart svg{display:block;width:100%;height:auto}
@@ -1239,9 +1239,11 @@ button.pl-lock{display:block;width:100%;text-align:left;font:inherit;color:var(-
   .mtable th:first-child,.mtable td:first-child{padding-left:0}
   .mnav button{font-size:14px;padding:9px 8px}
   .mnav .rc-range{white-space:nowrap}
-  #rc-label,#rk-mdate{font-size:14px;white-space:nowrap;letter-spacing:-.03em}
+  #rc-label,#rk-mdate,#cp-label{font-size:14px;white-space:nowrap;letter-spacing:-.03em}
   #rc-mlist .rrow:not(.avg) .d{font-size:16px;white-space:nowrap}
   #rc-mrows td:first-child{letter-spacing:-.11em}
+  #cp-tablecard td:first-child{font-size:.92em;letter-spacing:-.06em}
+  #dz-label{font-size:12px;letter-spacing:-.05em;white-space:nowrap}
   .prow .pp,.prow .kn{padding-left:6px;padding-right:4px}
   :root[data-skin="unique"] #hd-date::after{content:none}
   .tb-g3{gap:4px}
@@ -5019,7 +5021,7 @@ var Calc=(function(){
     renderDist(); // 売上の分布は日別・月間の両方（月間は2026-11-25 本人）
     var term=cmpTerm();
     if(daily){
-      $('cp-label').textContent=term.label+'（'+mdLabel(term.start)+'〜'+mdLabel(term.end)+'）';
+      $('cp-label').replaceChildren(document.createTextNode(term.y+'年'+term.label),Object.assign(document.createElement('small'),{className:'rc-range',textContent:mdLabel(term.start)+'〜'+mdLabel(term.end)})); // 記録の「日ごと」と同じ2行。年から書く（2026-12-28 本人）
       var cur=curTerm(),first=S.reports.length?Calc.termOf(S.reports[0].date,S.me.closeDay).start:cur.start;
       $('cp-prev').disabled=!(term.start>first);
       $('cp-next').disabled=term.id>=cur.id;
@@ -5037,9 +5039,9 @@ var Calc=(function(){
     }else{
       var terms=d.items.map(function(it){return Calc.termById(it.id,S.me.closeDay)});
       meV=Calc.meMonths(S.reports,m,terms);
-      d.items.forEach(function(it,i){var mo=Number(it.id.slice(5));xl.push({bottom:mo+'月',top:(i===0||mo===1)?it.id.slice(0,4)+'年':''});labels.push(it.label);avgV.push(it.avg?it.avg.value:null)});
+      d.items.forEach(function(it,i){var mo=Number(it.id.slice(5));xl.push({bottom:mo+'月',top:(i===0||mo===1)?it.id.slice(0,4)+'年':''});labels.push(it.id.slice(0,4)+'年'+it.label);avgV.push(it.avg?it.avg.value:null)});
       var li=d.items.length-1;
-      if(meV[li]!=null&&avgV[li]!=null){df=Calc.diffOf(meV[li],avgV[li],m);intro='今の月度（'+d.items[li].label+'）は、'}
+      if(meV[li]!=null&&avgV[li]!=null){df=Calc.diffOf(meV[li],avgV[li],m);intro='今の月度（'+labels[li]+'）は、'}
       else intro='今の月度は、あなたの日報と平均がそろっていないので、まだ比べられません。';
       $('cp-th0').textContent='月度';
     }
@@ -5185,7 +5187,7 @@ var Calc=(function(){
       $('dz-next').disabled=!(d.date<d.today);
     }else{
       var ct=Calc.termOf(d.to,RANK_CLOSE_DAY); // 月度名は、ランキングの月間と同じ15日締め
-      $('dz-label').textContent=ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(d.to)+'） '+part.length+'人';
+      $('dz-label').textContent=ct.y+'年'+ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(d.to)+'） '+part.length+'人';
     }
     say.className='say';
     if(!part.length)say.textContent=daily?'この日は、ランキングに参加している人の日報がまだありません。':'今の月度は、ランキングに参加している人の日報がまだありません。';
