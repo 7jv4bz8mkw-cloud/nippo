@@ -1206,6 +1206,7 @@ button.pl-lock{display:block;width:100%;text-align:left;font:inherit;color:var(-
   .tb-g3 .k{white-space:normal;word-break:keep-all;min-height:2.9em;line-height:1.45}
   .gcard .gs .nw{display:inline-block}
   .dtable th,.mtable th{white-space:normal;word-break:keep-all;vertical-align:bottom}
+  #rc-mrows td:first-child{letter-spacing:-.05em}
   .legend{flex-wrap:wrap;gap:4px 14px}
   .legend span{white-space:nowrap}
   .nbox .nv small{font-size:11px;margin-left:2px}
@@ -1238,6 +1239,9 @@ button.pl-lock{display:block;width:100%;text-align:left;font:inherit;color:var(-
   .mtable th:first-child,.mtable td:first-child{padding-left:0}
   .mnav button{font-size:14px;padding:9px 8px}
   .mnav .rc-range{white-space:nowrap}
+  #rc-label,#rk-mdate{font-size:14px;white-space:nowrap;letter-spacing:-.03em}
+  #rc-mlist .rrow:not(.avg) .d{font-size:16px;white-space:nowrap}
+  #rc-mrows td:first-child{letter-spacing:-.11em}
   .prow .pp,.prow .kn{padding-left:6px;padding-right:4px}
   :root[data-skin="unique"] #hd-date::after{content:none}
   .tb-g3{gap:4px}
@@ -3728,7 +3732,7 @@ var Calc=(function(){
     var g=groups[vi],t=g.term,todayI=todayIso();
     $('rc-prev').disabled=vi>=groups.length-1;
     $('rc-next').disabled=vi<=0;
-    $('rc-label').replaceChildren(document.createTextNode(t.label),Object.assign(document.createElement('small'),{className:'rc-range',textContent:mdLabel(t.start)+'〜'+mdLabel(t.end)})); // 月度名と期間を2行に（2026-11-20 本人）
+    $('rc-label').replaceChildren(document.createTextNode(t.y+'年'+t.label),Object.assign(document.createElement('small'),{className:'rc-range',textContent:mdLabel(t.start)+'〜'+mdLabel(t.end)})); // 月度名と期間を2行に（2026-11-20 本人）。月度名は年から書く（2026-12-28 本人）
     var byDate={},maxHour=0;
     g.days.forEach(function(d){byDate[d.date]=d;if(d.minutes)maxHour=Math.max(maxHour,d.sales/(d.minutes/60))});
     var small=S.rcSmall.d;
@@ -3774,7 +3778,7 @@ var Calc=(function(){
       var man=gr.manual||null,ms=Calc.termSumOf(gr),tr=document.createElement('tr'),hasImp=!man&&gr.days.some(function(x){return x.imported});
       if(man)pmAny=true;
       var openIt=man?function(){pmOpen(gr.term.id,'records')}:function(){openTerm(gr.term.id)};
-      var lab=String(gr.term.y).slice(2)+'年'+gr.term.label;
+      var lab=gr.term.y+'年'+gr.term.label; // 年は4けたで書く（2026-12-28 本人）
       // 小さい字の表
       tr.className='tap';tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label',lab+(man?' の手入力の数字を開く':' の日ごとを開く'));
       tr.addEventListener('click',openIt);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openIt()}});
@@ -4471,7 +4475,7 @@ var Calc=(function(){
       if(!d.rows.length)html='<p class="t" style="margin:8px 0 0">'+(d.metric==='long'?'この日は、ロングを入れた人がいません。':'この日は、この数字を入れた人がいません。')+'</p>';
     }else{
       // 終わった月度も「‹ 前の月度」で見られる（2026-12-16 本人）。終わった月度は「〜まで」を出さない
-      var ct=d.term?Calc.termById(d.term,RANK_CLOSE_DAY):Calc.termOf(d.to,RANK_CLOSE_DAY),done=!!(d.cur&&ct.id<d.cur);$('rk-mdate').textContent=ct.label;head.textContent=pl+'・'+shiftLabel(d.shift)+' '+d.count+'人が参加・'+ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(ct.end)+'）'+(done?'':'・'+mdLabel(d.to)+'まで');
+      var ct=d.term?Calc.termById(d.term,RANK_CLOSE_DAY):Calc.termOf(d.to,RANK_CLOSE_DAY),done=!!(d.cur&&ct.id<d.cur);$('rk-mdate').textContent=ct.y+'年'+ct.label;head.textContent=pl+'・'+shiftLabel(d.shift)+' '+d.count+'人が参加・'+ct.label+'（'+mdLabel(d.from)+'〜'+mdLabel(ct.end)+'）'+(done?'':'・'+mdLabel(d.to)+'まで');
       $('rk-mprev').disabled=!(d.firstTerm&&ct.id>d.firstTerm);
       $('rk-mnext').disabled=!done;
       if(!d.rows.length)html='<p class="t" style="margin:8px 0 0">まだ、この月度の数字を入れた人がいません。</p>';
