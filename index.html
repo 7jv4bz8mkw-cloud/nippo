@@ -1205,6 +1205,28 @@ button.pl-lock{display:block;width:100%;text-align:left;font:inherit;color:var(-
 .pl-links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
 .pl-links a{color:var(--fg)}
 .pl-links button{font:inherit;color:var(--fg);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+/* 順位の名前の通報・ブロック（2026-12-29 本人）。押せる名前は点線の下線。行の高さを変えずに、指で押せる高さ36pxを取る。名前の「…」の切れ方は中の .nm のまま */
+.rk .nmb{display:flex;flex-direction:column;justify-content:center;justify-self:start;min-width:44px;max-width:100%;min-height:36px;margin:-5px 0;padding:0;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer;touch-action:manipulation}
+.rk .nmb .u{text-decoration:underline dotted var(--muted);text-underline-offset:5px}
+#rk-list.rxl .nmb .u{text-underline-offset:3px}
+.rk .nm.blk{color:var(--muted)}
+.rk.blkd .rx{min-height:36px}
+@media (max-width:359px){ /* いちばん狭い幅でも「ブロックした人」が途中で切れないように、字を小さくする。行の高さは変えない */
+#rk-list .rk .nm.blk,#hs-list .rk .nm.blk{font-size:12px;letter-spacing:-.03em;line-height:26px}
+#rk-list.rxl .rk .nm.blk{line-height:1.2}
+}
+.pk-box{padding:20px 16px calc(26px + env(safe-area-inset-bottom,0px))}
+.pk-box h2{font-size:18px;margin:0 0 4px;overflow-wrap:anywhere}
+.pk-box p{font-size:14.5px;color:var(--muted);line-height:1.65;margin:0 0 14px}
+.pk-box p.err{color:var(--bad);font-weight:700;margin:0}
+.pk-box .btn{display:block;width:100%;margin:10px 0 0;white-space:normal}
+:root:root .pk-box .btn.pk-plain{border-color:transparent;background:transparent;color:var(--muted);box-shadow:none}
+.bl-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.bl-row:last-child{border-bottom:0}
+.bl-row b{min-width:0;overflow-wrap:anywhere}
+.bl-row .btn{margin:0;padding:9px 14px;font-size:14px;min-height:44px}
+#my-set-skin:has(+ .linkrow[hidden] + #my-blk:not([hidden])){border-bottom:1px solid var(--line)} /* 車庫の行が隠れていて、ブロックした人の行が出る時 */
+:root:root #su-name[aria-invalid="true"]{border-color:var(--bad)}
 .plv{position:fixed;inset:0;z-index:24;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
 .plv-box{width:100%;max-width:430px;max-height:90%;overflow:auto;background:var(--panel);color:var(--fg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .plv-box h2{font-size:16px;line-height:1.5;margin:0 0 6px;text-wrap:balance}
@@ -1860,6 +1882,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
         <button type="button" class="linkrow" id="my-set-apps"><span>アプリ別の売上<small>Uber・GO・DiDi を分けて入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-skin"><span>見た目を変える<small>色の着せ替え</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-set-gps" hidden><span>車庫と走った道の記録<small>車庫の登録・自動で記録を始める場所</small></span><span>›</span></button>
+        <button type="button" class="linkrow" id="my-blk" hidden><span>ブロックした人<small id="my-blk-s"></small></span><span>›</span></button>
       </div>
       <div class="card" style="padding-top:4px;padding-bottom:4px">
         <button type="button" class="linkrow" id="my-import"><span>ほかのアプリの記録を取り込む<small>前に使っていたアプリの売上を入れる</small></span><span>›</span></button>
@@ -1878,6 +1901,11 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
         <button type="button" class="btn wide sub" id="fb-open" style="margin:0">感想・困ったことを送る</button>
       </div>
       <div class="card" id="my-del-card" hidden style="padding-top:4px;padding-bottom:4px"><button type="button" class="linkrow" id="my-del"><span>アカウントを消す<small>記録を全部消して、使うのをやめる</small></span><span>›</span></button></div>
+    </div>
+    <!-- ブロックした人の一覧（2026-12-29 本人） -->
+    <div id="my-blocks" class="stack" hidden>
+      <div><button type="button" class="topback" id="bl-back">‹ マイページ</button></div>
+      <div class="card"><h4>ブロックした人</h4><p class="t" id="bl-lead" style="margin:0 0 6px"></p><div id="bl-list"></div><p class="msg" id="bl-msg" role="status" aria-live="polite" style="min-height:0"></p></div>
     </div>
     <div id="my-detail" class="stack" hidden>
       <div><button type="button" class="topback" id="my-dback">‹ マイページ</button></div>
@@ -1949,7 +1977,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
       <div class="card"><ul class="imck">
         <li>AI が読んで、日付と売上などに当てはめます。入れる前に確かめられます。</li>
         <li>入れた数字は自分の記録と分析に出ます。順位・平均との比べには入りません。</li>
-        <li>選んだ写真・ファイルは読むためだけに使い、残しません。</li>
+        <li>選んだ写真・ファイルは、AIの会社 Anthropic（アメリカ）へ送って読み取ります。アプリには残しません。Anthropic では30日以内に消えます（不正な利用の確認や法律のために、長く残ることもあります）。</li>
       </ul></div>
       <div class="card" id="im-have" hidden><h4>取り込んだ記録</h4>
         <p class="t" id="im-have-t" style="margin:0"></p>
@@ -2060,14 +2088,18 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
       <div class="card" id="rp-consent" hidden>
         <h2 style="font-size:18px">写真の読み取りについて</h2>
         <p class="t" style="margin:0 0 8px">はじめに1回だけ、確かめてください。</p>
-        <p class="lead1">写真は残りません。残るのは、読み取った数字だけです。</p>
+        <p class="lead1">日報の写真を、AIの会社 Anthropic（アメリカ）へ送って、数字を読み取ります。</p>
         <ul style="margin:8px 0 0;padding-left:1.2em;line-height:1.7">
-          <li>日報の写真は、数字を読み取るためだけに使います。</li>
+          <li>写真は、数字を読み取るためだけに送ります。AIの学習には使われません。</li>
+          <li>日報に書いてあるあなたの名前や、乗車地・降車地なども、一緒に送られます。</li>
+          <li>送った写真は、Anthropic で30日以内に消えます（不正な利用の確認や法律のために、長く残ることもあります）。</li>
           <li>写真は、この電話にも、アプリのサーバーにも残りません（アルバムから選んだ写真は、アルバムにそのまま残ります）。</li>
           <li>売上・営業回数・乗務時間・ロングは、ランキングと平均のためにサーバーに残します。</li>
           <li>1回ごとの乗車の明細は、この電話の中だけに残します。</li>
           <li>お客さまの顔・名前など、日報のほかの物が写らないようにしてください。</li>
+          <li>同意しない時は、数字を手で入れられます。</li>
         </ul>
+        <p id="rp-pp" style="margin:10px 0 0" hidden><a id="rp-pplink" target="_blank" rel="noopener" style="color:var(--fg)">プライバシーポリシーを見る</a></p>
         <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="rp-cancel1">やめる</button><button type="button" class="btn" id="rp-agree">同意して、写真を送る</button></div></div>
       </div>
     </div>
@@ -2242,6 +2274,12 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
   <button type="button" class="btn wide" id="plv-go">プランを見る</button>
   <button type="button" class="btn wide sub" id="plv-hand" hidden>手で入れる</button>
   <button type="button" class="btn wide sub" id="plv-no">とじる</button>
+</div></div>
+<div class="plv" id="pk" hidden><div class="plv-box pk-box" id="pk-box" role="dialog" aria-modal="true" aria-labelledby="pk-t" aria-describedby="pk-s">
+  <h2 id="pk-t"></h2><p id="pk-s"></p><p class="err" id="pk-err" role="alert" hidden></p>
+  <button type="button" class="btn" id="pk-a"></button>
+  <button type="button" class="btn sub" id="pk-b"></button>
+  <button type="button" class="btn sub" id="pk-no"></button>
 </div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -3235,6 +3273,7 @@ var Calc=(function(){
     [].forEach.call(document.querySelectorAll('.aseg button'),function(b){b.setAttribute('aria-selected',String(b.dataset.an===view))});
     if(view==='my'&&prev!=='my')S.myDetail=false;
     if(view==='today')setTimeout(evPopup,0); // その日初めて今日の画面を開いた時のイベントのポップアップ
+    S.myBlocks=false;$('my-blocks').hidden=true;
     $('my-main').hidden=S.myDetail;$('my-detail').hidden=!S.myDetail;
     updateChrome();
     mvCard();rxCard();
@@ -4599,10 +4638,12 @@ var Calc=(function(){
       if(refRow&&!refDone&&r.value<ref.value){html+=refRow;refDone=true}
       var place=d.metric==='long'&&(r.from||r.to)?'<small>'+esc(r.from)+' → '+esc(r.to)+'</small>':'';
       var val=d.metric==='rides'?r.value.toLocaleString('ja-JP')+'回':yen(r.value);
-      html+='<div class="rk'+(r.me?' me':'')+'"'+(r.me?' id="rk-me-row"':'')+' data-r="'+r.rank+'"><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?(rxOn?'<span style="display:inline-block">（あなた）</span>':'（あなた）'):'')+(rxOn?'':place)+'</span><b>'+val+'</b>'+(rxOn?rxHtml(r)+place.replace('<small>','<small class="pl">'):'')+'</div>';
+      html+='<div class="rk'+(r.me?' me':'')+(r.blocked&&!r.me?' blkd':'')+'"'+(r.me?' id="rk-me-row"':'')+' data-r="'+r.rank+'"><span class="n">'+r.rank+'</span>'+pkCell(r,esc(r.nick)+(r.me?(rxOn?'<span style="display:inline-block">（あなた）</span>':'（あなた）'):''),rxOn?'':place)+'<b>'+val+'</b>'+(rxOn?rxHtml(r)+place.replace('<small>','<small class="pl">'):'')+'</div>';
     });
     if(refRow&&!refDone)html+=refRow;
-    if(daily&&d.rows.some(function(r){return r.id&&r.my}))html='<p class="t" style="margin:4px 0 6px">👍 は、誰が押したかは出ません。もう一度押すと取り消せます。</p>'+html;
+    var canPeer=pkAny(d.rows);
+    if(daily&&d.rows.some(function(r){return r.id&&r.my}))html='<p class="t" style="margin:4px 0 6px">👍 は、誰が押したかは出ません。もう一度押すと取り消せます。'+(canPeer?'<br>'+PK_HINT:'')+'</p>'+html;
+    else if(canPeer)html='<p class="t" style="margin:4px 0 6px">'+PK_HINT+'</p>'+html;
     list.innerHTML=html;rxPaint();
   }
   // ===== 順位の 👍（2026-12-28 本人。同じ日に 😲 をやめて 👍 だけにした。裏は 😲＝wow も受け取れるまま、画面には出さない）。日別だけ・1人に1回ずつ・もう一度押すと取り消し・自分には押せない・誰が押したかは出さない =====
@@ -4665,10 +4706,106 @@ var Calc=(function(){
       goTab('rank');
     });
   }
-  function loadRank(){
+  // ===== 順位の名前の通報・ブロック（2026-12-29 本人。仕様：通報とブロックと同意の仕様.md） =====
+  // 裏が id を返した、自分でない行の名前だけ押せる。id の無い返事の時は、今までと同じ HTML になる
+  var PK_HINT='名前を押すと、通報とブロックができます。',PK={peer:null,step:'',busy:false,focus:null},BL={list:[],seq:0};
+  function pkCell(r,name,tail){
+    if(r.blocked&&!r.me)return '<span class="nm blk">'+name+tail+'</span>';
+    if(!r.id||r.me)return '<span class="nm">'+name+tail+'</span>';
+    var way=r.from||r.to?'（'+r.from+' → '+r.to+'）':'';
+    return '<button type="button" class="nmb" data-peer="'+esc(r.id)+'" aria-label="'+esc(r.nick+'さん'+way+'。押すと通報とブロックができます')+'"><span class="nm"><span class="u">'+name+'</span>'+tail+'</span></button>';
+  }
+  function pkAny(rows){return rows.some(function(r){return !!r.id&&!r.me&&!r.blocked})}
+  function pkOpen(id){
+    var hist=S.rank.mode==='all',d=hist?HS.data:S.rank.data;if(!d)return;
+    var r=d.rows.filter(function(x){return x.id===id&&!x.me&&!x.blocked})[0];if(!r)return;
+    // 相手の番号は、日別＝日付・月間＝月度・歴代＝all の中だけで通じる
+    PK.peer={id:id,nick:r.nick,scope:hist?'all':d.mode==='daily'?d.date:(d.term||Calc.termOf(d.to,RANK_CLOSE_DAY).id)};
+    PK.focus=id;$('pk').hidden=false;document.body.style.overflow='hidden';pkStep('menu');
+  }
+  function pkStep(step){
+    var n=PK.peer.nick,menu=step==='menu',a=$('pk-a'),b=$('pk-b'),no=$('pk-no');PK.step=step;
+    $('pk-t').textContent=menu?n:'「'+n+'」を'+(step==='report'?'通報':'ブロック')+'しますか';
+    $('pk-s').innerHTML=menu?'通報やブロックをしても、相手には伝わりません。':step==='report'?'いやな言葉や、だれかの本名が入っている時に、知らせてください。アプリを作っている人が確かめて、よくない名前は使えないようにします。<br>あなたが通報したことは、相手に伝わりません。':'あなたの画面で、この人の名前が「ブロックした人」に変わります。順位と数字は、そのまま残ります。<br>ブロックしたことは、相手に伝わりません。マイページから、いつでも元に戻せます。';
+    a.textContent=menu?'名前を通報する':step==='report'?'通報する':'ブロックする';a.className=menu?'btn sub':'btn del-red';
+    b.textContent='この人をブロックする';b.hidden=!menu;
+    no.textContent=menu?'とじる':'やめる';no.className=menu?'btn sub pk-plain':'btn sub';
+    $('pk-err').hidden=true;pkLock(false);no.focus({preventScroll:true});
+  }
+  function pkLock(on){PK.busy=on;['pk-a','pk-b','pk-no'].forEach(function(x){$(x).disabled=on})}
+  function pkClose(){
+    if($('pk').hidden||PK.busy)return;
+    $('pk').hidden=true;document.body.style.overflow='';
+    var el=[].filter.call(document.querySelectorAll('[data-peer]'),function(b){return b.dataset.peer===PK.focus&&b.offsetParent})[0];
+    if(el)el.focus({preventScroll:true});PK.focus=null;
+  }
+  function pkSend(){
+    if(PK.busy)return;
+    var p=PK.peer,report=PK.step==='report';$('pk-err').hidden=true;pkLock(true);
+    api(report?'reportNick':'block',{scope:p.scope,id:p.id}).then(function(j){
+      pkLock(false);pkClose();
+      if(report){showToast('通報しました。ありがとうございます。');return}
+      S.blocks=j.blocks||0;showToast('ブロックしました');pkBlocked(p.id);
+    },function(e){pkLock(false);$('pk-err').textContent=e.message;$('pk-err').hidden=false;$('pk-a').focus({preventScroll:true})});
+  }
+  // 覚えている順位と分布は、古い名前が残らないように捨てる
+  function pkForget(){S.rank.data=null;HS.data=null;DZ.data=null;DM.data=null}
+  // ブロックした直後：今の表の名前を先に変えてから、順位を読み直す
+  function pkBlocked(id){
+    var hist=S.rank.mode==='all',d=hist?HS.data:S.rank.data;
+    pkForget();
+    if(d){
+      d.rows.forEach(function(r){if(r.id===id){r.nick='ブロックした人';r.blocked=true;delete r.re;delete r.my}});
+      if(hist)HS.data=d;else S.rank.data=d;
+    }
+    if(S.view==='rank'){renderRank();loadRank(true)}
+  }
+  // マイページの「ブロックした人」の行（1人以上の時だけ）と一覧
+  function blRow(){var n=S.blocks||0;$('my-blk').hidden=!n;$('my-blk-s').textContent=n+'人・元に戻す'}
+  function blRender(){
+    var l=BL.list;
+    $('bl-lead').textContent=l.length?'順位で、名前を「ブロックした人」と出しています。':'ブロックした人は、いません。';
+    $('bl-list').innerHTML=l.map(function(x){return '<div class="bl-row"><b>'+esc(x.nick)+'</b><button type="button" class="btn sub" data-unblock="'+esc(x.id)+'" aria-label="'+esc(x.nick)+'さんのブロックをやめる">ブロックをやめる</button></div>'}).join('');
+  }
+  function blOpen(){
+    var n=++BL.seq;S.myBlocks=true;$('my-main').hidden=true;$('my-blocks').hidden=false;
+    $('bl-lead').textContent='';$('bl-list').replaceChildren();setMsg($('bl-msg'),'読み込んでいます');window.scrollTo(0,0);
+    api('blockList').then(function(j){
+      if(n!==BL.seq)return;BL.list=j.list||[];S.blocks=BL.list.length;setMsg($('bl-msg'),'');blRender();
+    },function(e){if(n===BL.seq)setMsg($('bl-msg'),e.message,true)});
+  }
+  function blUnblock(b){
+    var id=b.dataset.unblock;b.disabled=true;setMsg($('bl-msg'),'');
+    api('unblock',{id:id}).then(function(j){
+      S.blocks=j.blocks||0;BL.list=BL.list.filter(function(x){return x.id!==id});pkForget();blRender();blRow();
+    },function(e){b.disabled=false;setMsg($('bl-msg'),e.message,true)});
+  }
+  function pkWire(){
+    var tap=function(e){var b=e.target.closest('[data-peer]');if(b)pkOpen(b.dataset.peer)};
+    $('rk-list').addEventListener('click',tap);$('hs-list').addEventListener('click',tap);
+    $('pk-a').addEventListener('click',function(){if(PK.step==='menu')pkStep('report');else pkSend()});
+    $('pk-b').addEventListener('click',function(){pkStep('block')});
+    $('pk-no').addEventListener('click',pkClose);
+    $('pk').addEventListener('click',function(e){if(e.target===this)pkClose()});
+    document.addEventListener('keydown',function(e){
+      if($('pk').hidden)return;
+      if(e.key==='Escape'){e.preventDefault();pkClose();return}
+      if(e.key!=='Tab')return;
+      var list=[].filter.call($('pk-box').querySelectorAll('button'),function(b){return !b.hidden&&!b.disabled}),i=list.indexOf(document.activeElement);
+      e.preventDefault();if(list.length)list[(i+(e.shiftKey?list.length-1:1)+list.length)%list.length].focus();
+    });
+    $('my-blk').addEventListener('click',blOpen);
+    $('bl-back').addEventListener('click',function(){BL.seq++;S.myBlocks=false;$('my-blocks').hidden=true;$('my-main').hidden=false;blRow();window.scrollTo(0,0)});
+    $('bl-list').addEventListener('click',function(e){var b=e.target.closest('[data-unblock]');if(b)blUnblock(b)});
+    $('su-name').addEventListener('input',function(){
+      if(this.getAttribute('aria-invalid')!=='true')return;
+      this.removeAttribute('aria-invalid');clearFieldErr();
+    });
+  }
+  function loadRank(quiet){ // quiet：今の表示を出したまま取り直す（ブロックした直後）
     if(!planCan('std'))return;
-    var rk=S.rank;if(rk.mode==='all'){loadHist();return}
-    rk.loading=true;rk.err='';renderRank();
+    var rk=S.rank;if(rk.mode==='all'){loadHist(quiet===true);return}
+    rk.loading=quiet!==true;rk.err='';if(quiet!==true)renderRank();
     var want={mode:rk.mode,pref:rk.pref,shift:rk.shift,metric:rk.metric,date:rk.date||'',term:rk.term||'',area:!!(rk.area&&S.me.area&&rk.pref===S.me.pref)};
     api('ranking',Object.assign({react:true},want)).then(function(j){
       if(rk.mode!==want.mode||rk.pref!==want.pref||rk.shift!==want.shift||rk.metric!==want.metric||(rk.date||'')!==want.date||(rk.term||'')!==want.term||!!(rk.area&&S.me.area&&rk.pref===S.me.pref)!==want.area)return;
@@ -5218,10 +5355,10 @@ var Calc=(function(){
   // 数字の出どころはランキングと同じ（api 'ranking'）。時間平均単価の順位と売上の順位を同じ日に2回取り、呼び名で合わせて、乗務時間＝売上÷時間平均単価×60 で戻す（裏は変えない）
   var DZ={date:null,data:null,loading:false,err:'',sel:-1,key:'',at:0,seq:0};
   function dzPoints(hr,sl,mine){
-    var sm={};sl.rows.forEach(function(r){sm[r.nick+'|'+(r.me?1:0)]=r.value});
+    var sm={};sl.rows.forEach(function(r){sm[(r.id||r.nick)+'|'+(r.me?1:0)]=r.value});
     var pts=[];
     hr.rows.forEach(function(r){
-      var sv=sm[r.nick+'|'+(r.me?1:0)];
+      var sv=sm[(r.id||r.nick)+'|'+(r.me?1:0)];
       if(sv==null||!(r.value>0))return;
       pts.push({nick:r.nick,me:!!r.me,sales:sv,min:sv/r.value*60,out:false});
     });
@@ -5626,6 +5763,7 @@ var Calc=(function(){
   var fullDate=function(iso){var d=Calc.parseD(iso);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（'+WD[d.getUTCDay()]+'）'};
   function renderMy(){
     if(!S.me||!S.me.configured)return;
+    blRow();
     gdRender();
     delChrome();
     var me=S.me,acc=Calc.tabAccess(me);
@@ -5694,7 +5832,7 @@ var Calc=(function(){
     $(a).addEventListener('change',function(){if($(a).checked)$(b).checked=false;else $(a).checked=true});
     $(b).addEventListener('change',function(){if($(b).checked)$(a).checked=false;else $(b).checked=true});
   }
-  function clearFieldErr(){[].forEach.call(document.querySelectorAll('.fielderr'),function(e){e.remove()})}
+  function clearFieldErr(){$('su-name').removeAttribute('aria-invalid');[].forEach.call(document.querySelectorAll('.fielderr'),function(e){e.remove()})}
   function fieldErr(id,text){
     busyOff();
     clearFieldErr();
@@ -5900,7 +6038,14 @@ var Calc=(function(){
         applySeg();renderAll();show(first?'today':'my');
         showToast(first?'はじめの設定ができました':'設定を保存しました');
         if(first&&gpsOn()){try{TaxiGps.postMessage(JSON.stringify({op:'setupDone'}))}catch(e){}} // アプリの中だけ：「走った道を自動で記録」の1枚を、1回出す
-      },function(e){$('su-go').disabled=false;err(e.message)});
+      },function(e){
+        $('su-go').disabled=false;
+        if(e.code!=='nick_ng')return err(e.message);
+        // 使えない名前：名前の欄のすぐ下に出す。はじめの設定では、名前の欄がある1枚目に戻す
+        setMsg($('su-msg'),'');
+        if(S.firstTime){S.setMode.page=1;applySetupView();renderHead()}
+        err(e.message,'su-name');$('su-name').setAttribute('aria-invalid','true');
+      });
     });
   }
   function applySeg(){var a=S.me?Calc.tabAccess(S.me):{rank:false,compare:false};$('rs-rank').hidden=!a.rank} // 順位に入れない人は「平均と比べる」だけ
@@ -6729,11 +6874,12 @@ var Calc=(function(){
   }
   function openApps(r,back){RP.held=false;RP.date=r.date;RP.backTo=back;RP.thumb='';showPhoto('apps',r,[]);show('report')}
   // 写真の読み取りに同意したか（この電話の中に、同意した日時を残す）
-  function consented(){try{return /^v1 /.test(localStorage.getItem('nippo_consent_photo')||'')}catch(e){return false}}
+  function consented(){try{return /^v2 /.test(localStorage.getItem('nippo_consent_photo')||'')}catch(e){return false}}
   // 写真の扱いの確かめの画面（初めて写真を撮る・選ぶ時に1回だけ出る。「写真の扱いについて」からはいつでも読める）
   function showPickMain(){RP.consentOn=false;$('rp-main').hidden=false;$('rp-consent').hidden=true}
   function showConsent(pending){
     RP.pending=pending||null;RP.consentOn=true;$('rp-main').hidden=true;$('rp-consent').hidden=false;
+    $('rp-pp').hidden=!PRIVACY_URL;if(PRIVACY_URL)$('rp-pplink').href=PRIVACY_URL; // ページを公開するまでは出さない
     $('rp-agree').textContent=pending?'同意して、写真を送る':'とじる';$('rp-cancel1').hidden=!pending;
     updateChrome();window.scrollTo(0,0);
   }
@@ -7008,7 +7154,7 @@ var Calc=(function(){
     $('rp-privacy').addEventListener('click',function(){showConsent(null)});
     $('rp-agree').addEventListener('click',function(){
       var pend=RP.pending;RP.pending=null;
-      if(pend){try{localStorage.setItem('nippo_consent_photo','v1 '+new Date().toISOString())}catch(e){}}
+      if(pend){try{localStorage.setItem('nippo_consent_photo','v2 '+new Date().toISOString())}catch(e){}}
       showPickMain();updateChrome();
       if(pend)$(pend==='cam'?'in-cam':'in-file').click();
     });
@@ -7237,6 +7383,7 @@ var Calc=(function(){
   function applyLoaded(j,first){
     setTimeout(function(){try{if(S.me&&S.me.configured)tbSync()}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
     S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
+    S.blocks=j.blocks||0;blRow(); // ブロックした人の数（0人の時は、裏が項目を付けない）
     S.plan=planRead(j.plan);S.reacts=j.reacts||null;if(S.reacts)S.reacts.days=S.reacts.days.filter(function(x){return x.good>0});rxCard();
     setTimeout(gpsPlanSend,0);
     var td=j.today||{};
@@ -7307,7 +7454,7 @@ var Calc=(function(){
         showToast('送りました。ありがとうございます',4000);
       },function(e){$('fb-send').disabled=false;setMsg($('fb-msg'),e.message,true)});
     });
-    authWire();delWire();planWire();mvWire();rxWire();
+    authWire();delWire();planWire();mvWire();rxWire();pkWire();
     if(mvResume()){} // 受け取りの途中（ログインの前後で閉じた時など）は、続きから
     else if(!DEMO&&authPossible()&&(authStored()||!K||(AUTH.inApp&&!authLater())))authBoot();else firstLoad(); // ログインしていない人は今までと同じ（合言葉で開く）
     setInterval(function(){if(!DEL.on&&S.me&&S.me.configured&&S.view!=='report'&&S.view!=='setup')renderAll()},60000);
@@ -7707,12 +7854,13 @@ var Calc=(function(){
     var html='';
     if(!d.rows.length)html='<p class="t" style="margin:8px 0 0">まだ、並べられる日報がありません。</p>';
     d.rows.forEach(function(r){
-      html+='<div class="rk hrow'+(r.me?' me':'')+'" data-r="'+r.rank+'"><span class="n">'+r.rank+'</span><span class="nm">'+esc(r.nick)+(r.me?'（あなた）':'')+'</span><b>'+esc(yen(r.value))+'<small class="hd">'+esc(lab(r.at))+'</small></b></div>';
+      html+='<div class="rk hrow'+(r.me?' me':'')+(r.blocked&&!r.me?' blkd':'')+'" data-r="'+r.rank+'"><span class="n">'+r.rank+'</span>'+pkCell(r,esc(r.nick)+(r.me?'（あなた）':''),'')+'<b>'+esc(yen(r.value))+'<small class="hd">'+esc(lab(r.at))+'</small></b></div>';
     });
+    if(pkAny(d.rows))html='<p class="t" style="margin:4px 0 6px">'+PK_HINT+'</p>'+html;
     list.innerHTML=html;
   }
-  function loadHist(){
-    var rk=S.rank;HS.loading=true;HS.err='';renderRank();
+  function loadHist(quiet){ // quiet：今の表示を出したまま取り直す（ブロックした直後）
+    var rk=S.rank;HS.loading=!quiet;HS.err='';if(!quiet)renderRank();
     var want={kind:HS.kind,pref:rk.pref,shift:rk.shift,area:!!(rk.area&&S.me.area&&rk.pref===S.me.pref)};
     api('rankAll',want).then(function(j){
       if(rk.mode!=='all'||HS.kind!==want.kind||rk.pref!==want.pref||rk.shift!==want.shift)return;
@@ -7817,6 +7965,8 @@ var Calc=(function(){
       var rr=Calc.dailyRank(entries(),{shift:Calc.myGroup(me),date:dt,metric:'sales',pref:me.pref,avgEntries:avgEntries()}).rows.filter(function(x){return x.me})[0],q=demoRx(dt,'me').re;
       return [{date:dt,good:q.good||4,rank:rr?rr.rank:null}];
     }
+    var blocked=[]; // 見本でブロックした人（作り物の番号）
+    function peer(o,scope,who){o.id=scope+'|'+who;if(blocked.indexOf(who)>=0){o.nick='ブロックした人';o.blocked=true;delete o.re;delete o.my}return o}
     function delay(v,ms){return new Promise(function(r){setTimeout(function(){r(v)},ms||120)})}
     function copy(o){return JSON.parse(JSON.stringify(o))}
     // 見本のプラン（&plan=before|trial|trial7|ended|free|std|pre|cancel|tester。付けない時は plan を返さない＝今の本番と同じ）
@@ -7829,10 +7979,17 @@ var Calc=(function(){
     }
     function call(a,d){
       if(a==='planSync')return delay({ok:true,plan:demoPlan(),linked:(d.tx||[]).slice()});
-      if(a==='load')return delay(Object.assign({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null,hwy:{checked:iso0+' 06:00',off:false,hanshin:{n:1,links:['/drivers/douro/files/20261207_wangansen.pdf']},nexco:{has:true}}},demoPlan()?{plan:demoPlan()}:{},d.react&&rxNews?{reacts:{at:'x',days:demoNews()}}:{}));
+      if(a==='load')return delay(Object.assign({ok:true,me:copy(me),reports:copy(reports),terms:copy(terms),today:today?copy(today):null,hwy:{checked:iso0+' 06:00',off:false,hanshin:{n:1,links:['/drivers/douro/files/20261207_wangansen.pdf']},nexco:{has:true}}},demoPlan()?{plan:demoPlan()}:{},d.react&&rxNews?{reacts:{at:'x',days:demoNews()}}:{},blocked.length?{blocks:blocked.length}:{}));
       // 他社の取り込みの見本：AI の代わりに、決まった作り物の返りを返す（日付は今日から数える。1日は Taxi Lab の日報がある日、1日は売上が読めない日、1日は回数が読めない日）
       if(a==='importRead'){var ib=[[-124,48200,21,860,212],[-122,52900,24,845,228],[-120,null,19,820,196],[-117,46300,20,850,204],[-115,50100,null,870,219],[-113,44800,18,830,190],[-109,55400,25,855,231]],id=ib.map(function(x){return {date:Calc.addDays(iso0,x[0]),sales:x[1],rides:x[2],minutes:x[3],km:x[4]}});if(reports.length)id.push({date:reports[0].date,sales:47100,rides:20,minutes:825,km:200});return delay({ok:true,days:id,explain:['『売上（税込）』の列を、税抜売上として読みました（÷1.1）','『実車回数』を営業回数として読みました','『拘束時間』を乗務時間、『走行』を走行距離として読みました'],model:'demo'},1200)}
-      if(a==='saveSettings'){Object.assign(me,d.settings);return delay({ok:true})}
+      if(a==='saveSettings'){
+        if(d.settings.nick==='だめな名前'&&d.settings.nick!==me.nick)return Promise.reject(Object.assign(new Error('このニックネームは使えません。別の名前にしてください。'),{code:'nick_ng'}));
+        Object.assign(me,d.settings);return delay({ok:true});
+      }
+      if(a==='reportNick')return delay({ok:true});
+      if(a==='block'){var bw=d.id.slice(d.id.indexOf('|')+1);if(blocked.indexOf(bw)<0)blocked.unshift(bw);return delay({ok:true,blocks:blocked.length})}
+      if(a==='unblock'){var uw=d.id.slice(d.id.indexOf('|')+1);blocked=blocked.filter(function(w){return w!==uw});return delay({ok:true,blocks:blocked.length})}
+      if(a==='blockList')return delay({ok:true,list:blocked.map(function(w){var o=others[+w.slice(1)];return {id:'bl|'+w,nick:o?o[1]:'名前なし'}})});
       if(a==='saveSlots')return delay({ok:true,saved:[]});
       if(a==='bandCompare'){var bc=function(f){return (d.bands||[]).map(function(b){return b.length?Math.round(b.length*1250*f/100)*100:null})};var gg=[];for(var q=0;q<=(d.groups||0);q++)gg.push({n:24,all:bc(1-q*0.03),top:bc(1.55-q*0.03),allDay:52000,topDay:81000});return delay({ok:true,area:me.area||'',pref:me.pref||'大阪府',shift:me.shift||'夜勤',min:3,groups:gg})} // 見本の比べる数字（作り物）
       if(a==='feedback'){if(!String(d.text||'').trim())return Promise.reject(new Error('書く欄に入れてから送ってください。'));return delay({ok:true})} // 見本では、どこにも送らない
@@ -7894,13 +8051,13 @@ var Calc=(function(){
           var pf=d.pref||'全国',rg=Calc.dateRange(all,d.shift,to,pf),date=/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')&&d.date<=to?d.date:(rg.latest||to);
           var rr=Calc.dailyRank(all,{shift:d.shift,date:date,metric:d.metric,pref:pf,avgEntries:avA});
           if(wantRef){var mv=null;all.forEach(function(x){if(x.me&&x.date===date){var v=Calc.rankValue(x,d.metric);if(v!=null&&(mv==null||v>mv))mv=v}});rr.ref=demoRef(rr.rows,mv)}
-          return delay({ok:true,ranking:{ref:rr.ref,mode:'daily',crowd:demoCrowd(d.shift,pf,date,date,ar)[date]||null,pref:pf,area:ar,shift:d.shift,metric:d.metric,date:date,first:rg.first,today:to,final:Calc.rankState(date,Calc.jstStamp(Date.now())).final,closeAt:Calc.rankState(date,Calc.jstStamp(Date.now())).closeAt,count:rr.count,avg:rr.avg,rows:rr.rows.map(function(x){var o={rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me};if(d.metric==='long'){o.from=x.from;o.to=x.to}if(d.react){var q=demoRx(date,x.who);o.re=q.re;if(!x.me){o.id=date+'|'+x.who;o.my=q.my}}return o})}});
+          return delay({ok:true,ranking:{ref:rr.ref,mode:'daily',crowd:demoCrowd(d.shift,pf,date,date,ar)[date]||null,pref:pf,area:ar,shift:d.shift,metric:d.metric,date:date,first:rg.first,today:to,final:Calc.rankState(date,Calc.jstStamp(Date.now())).final,closeAt:Calc.rankState(date,Calc.jstStamp(Date.now())).closeAt,count:rr.count,avg:rr.avg,rows:rr.rows.map(function(x){var o={rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me};if(d.metric==='long'){o.from=x.from;o.to=x.to}if(d.react){var q=demoRx(date,x.who);o.re=q.re;if(!x.me)o.my=q.my}return x.me?o:peer(o,date,x.who)})}});
         }
         var now=Calc.termOf(to,RANK_CLOSE_DAY),pf2=d.pref||'全国',past=/^\d{4}-\d{2}$/.test(d.term||'')&&d.term<now.id,cur=past?Calc.termById(d.term,RANK_CLOSE_DAY):now;
         var fd=null;all.forEach(function(x){if(!fd||x.date<fd)fd=x.date});
         var mr=Calc.monthRank(all,{shift:d.shift,pref:pf2,start:cur.start,end:cur.end,metric:d.metric,avgEntries:avA});
         if(wantRef){var mm=Calc.monthRank(all.filter(function(x){return x.me}),{shift:'個人',pref:'全国',start:cur.start,end:cur.end,metric:d.metric}).rows[0];mr.ref=demoRef(mr.rows,mm?mm.value:null)}
-        return delay({ok:true,ranking:{ref:mr.ref,mode:'month',pref:pf2,area:ar,shift:d.shift,metric:d.metric,count:mr.count,avg:mr.avg,from:cur.start,to:past?cur.end:to,term:cur.id,cur:now.id,firstTerm:fd?Calc.termOf(fd,RANK_CLOSE_DAY).id:null,rows:mr.rows.map(function(x){return {rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me}})}});
+        return delay({ok:true,ranking:{ref:mr.ref,mode:'month',pref:pf2,area:ar,shift:d.shift,metric:d.metric,count:mr.count,avg:mr.avg,from:cur.start,to:past?cur.end:to,term:cur.id,cur:now.id,firstTerm:fd?Calc.termOf(fd,RANK_CLOSE_DAY).id:null,rows:mr.rows.map(function(x){var o={rank:x.rank,nick:nicks[x.who],value:x.value,me:x.me};return x.me?o:peer(o,cur.id,x.who)})}});
       }
       if(a==='react'){
         var mk=rxMine[d.id]||(rxMine[d.id]={});mk[d.kind]=d.on;var ip=d.id.split('|'),rq=demoRx(ip[0],ip.slice(1).join('|'));
@@ -7921,7 +8078,7 @@ var Calc=(function(){
         });
         if(d.kind==='month')Object.keys(sumA).forEach(function(k){var x=sumA[k];if(!bestA[x.who]||x.v>bestA[x.who].v)bestA[x.who]=x});
         var listA=Object.keys(bestA).map(function(k){return bestA[k]}).sort(function(x,y){return y.v-x.v||(x.at<y.at?-1:1)}),rowsA=[];
-        listA.forEach(function(x,i){rowsA.push({rank:i>0&&listA[i-1].v===x.v?rowsA[i-1].rank:i+1,nick:nickA[x.who],value:Math.round(x.v),at:x.at,me:x.me})});
+        listA.forEach(function(x,i){var o={rank:i>0&&listA[i-1].v===x.v?rowsA[i-1].rank:i+1,nick:nickA[x.who],value:Math.round(x.v),at:x.at,me:x.me};rowsA.push(x.me?o:peer(o,'all',x.who))});
         var meA=rowsA.filter(function(r){return r.me})[0]||null;
         return delay({ok:true,ranking:{kind:d.kind,pref:pfa,area:arA,shift:d.shift,count:Object.keys(cntA).length,me:meA?{rank:meA.rank,value:meA.value,at:meA.at}:null,rows:rowsA.slice(0,10)}});
       }
@@ -8408,7 +8565,7 @@ var Calc=(function(){
     planReload();
   }
   function planReload(){
-    api('load',{device:deviceKind()}).then(function(j){S.plan=planRead(j.plan);if(j.reports)S.reports=j.reports;renderAll();setTimeout(gpsPlanSend,0)},function(){});
+    api('load',{device:deviceKind()}).then(function(j){S.blocks=j.blocks||0;S.plan=planRead(j.plan);if(j.reports)S.reports=j.reports;renderAll();setTimeout(gpsPlanSend,0)},function(){});
   }
 
   // ----- アプリ（TaxiStore）への頼みと、裏の確かめ -----
