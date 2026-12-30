@@ -1242,6 +1242,11 @@ button.pl-lock{display:block;width:100%;text-align:left;font:inherit;color:var(-
 #mo-card .rbar{grid-template-columns:10.2em minmax(0,1fr) auto}
 #mo-card .rbar b{min-width:2.7em}
 .kv .v.remrow{flex-wrap:wrap;row-gap:4px}
+/* 「カレンダー」は残りの日数の横に、曜日は次の出勤の日付の横に、どの幅のiPhoneでも収める（2026-12-30 本人） */
+#mo-plan .nw{white-space:nowrap}
+@media (max-width:414px){.kv .v.remrow{gap:4px}.kv .v.remrow .mini{font-size:12px;padding:4px 6px;letter-spacing:-.02em}#mo-plan{font-size:12.5px;letter-spacing:-.04em}}
+@media (max-width:379px){.kv .v.remrow .mini{padding:4px}#mo-plan{font-size:12px}}
+@media (max-width:340px){.kv .v.remrow{gap:3px}.kv .v.remrow .mini{font-size:11px;padding:5px 3px;letter-spacing:-.05em}#mo-plan{font-size:13px;letter-spacing:0}#mo-plan .nw{display:inline-block}}
 #td-goal.phs::placeholder{font-size:14px}
 .toast{width:max-content;box-sizing:border-box}
 .tb-g3 .k{letter-spacing:-.03em}
@@ -3514,7 +3519,7 @@ var Calc=(function(){
     }
     renderCut(s); // 足切り（設定でチェックした人だけ。2026-12-18 本人）
     $('mo-rem-k').textContent=s.cal?'残りの出勤日':'残りの出勤予定';
-    $('mo-plan').textContent=s.cal?(s.nextPlan?'次の出勤 '+mdLabel(s.nextPlan)+'（'+WDN[Calc.dow(s.nextPlan)]+'）':'この先の出勤日がありません'):'カレンダーで出勤日を選んでください';
+    $('mo-plan').innerHTML=s.cal?(s.nextPlan?'次の出勤 <span class="nw">'+esc(mdLabel(s.nextPlan)+'（'+WDN[Calc.dow(s.nextPlan)]+'）')+'</span>':'この先の出勤日がありません'):'カレンダーで出勤日を選んでください'; // 日付と曜日は離さない
     if(S.moPlanOpen)renderPlanCal();
     $('mo-worked').textContent=s.worked+'日';
     $('mo-remplan').textContent=s.remainPlan+'日';
