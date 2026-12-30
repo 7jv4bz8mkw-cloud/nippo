@@ -1204,6 +1204,11 @@ button.pl-lock{display:block;width:100%;text-align:left;font:inherit;color:var(-
 .pl-now{font-size:11px;font-weight:700;border:1px solid var(--fg);border-radius:5px;padding:0 6px;margin-left:6px;white-space:nowrap;vertical-align:2px}
 .pl-links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
 .pl-links a{color:var(--fg)}
+/* 規約のページ（アプリの中だけ。日報の画面の上に重ねる） */
+.docv{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.docv-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.docv-h .btn{width:auto;margin:0;padding:8px 18px;min-height:44px}
+.docv iframe{flex:1;width:100%;border:0;min-height:0}
 .pl-links button{font:inherit;color:var(--fg);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 /* 順位の名前の通報・ブロック（2026-12-29 本人）。押せる名前は点線の下線。行の高さを変えずに、指で押せる高さ36pxを取る。名前の「…」の切れ方は中の .nm のまま */
 .rk .nmb{display:flex;flex-direction:column;justify-content:center;justify-self:start;min-width:44px;max-width:100%;min-height:36px;margin:-5px 0;padding:0;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer;touch-action:manipulation}
@@ -2099,7 +2104,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
           <li>お客さまの顔・名前など、日報のほかの物が写らないようにしてください。</li>
           <li>同意しない時は、数字を手で入れられます。</li>
         </ul>
-        <p id="rp-pp" style="margin:10px 0 0" hidden><a id="rp-pplink" target="_blank" rel="noopener" style="color:var(--fg)">プライバシーポリシーを見る</a></p>
+        <p id="rp-pp" style="margin:10px 0 0" hidden><a id="rp-pplink" data-doc="プライバシーポリシー" target="_blank" rel="noopener noreferrer" style="color:var(--fg)">プライバシーポリシーを見る</a></p>
         <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="rp-cancel1">やめる</button><button type="button" class="btn" id="rp-agree">同意して、写真を送る</button></div></div>
       </div>
     </div>
@@ -8357,7 +8362,15 @@ var Calc=(function(){
   // ===== 月額の課金（2026-12-22 本人。仕様：課金の仕様.md） =====
   // load の返事に plan が無い時（裏のスイッチが切れている間）は、全部使えて、課金の物は何も出さない。
   // ここで何か失敗しても、日報を送る・見るは止めない（分からない時は使える側にする）
-  var TERMS_URL='',PRIVACY_URL=''; // 利用規約・プライバシーポリシーのページ（公開したら入れる。空の間は「準備中」）
+  var TERMS_URL='https://legal.taxilab.app/terms',PRIVACY_URL='https://legal.taxilab.app/privacy'; // 利用規約・プライバシーポリシーのページ（2026-12-29 公開。直す時は 規約の下書き/公開ページを作る.py）
+  // 規約のページを開く。アプリの中で普通に開くと、日報の画面が規約に置き換わって戻れないので、上に重ねて「とじる」で戻す。ブラウザでは新しいタブで開く
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[data-doc]');if(!a||!(window.TaxiAuth&&TaxiAuth.postMessage))return;
+    e.preventDefault();if(document.querySelector('.docv'))return;
+    var v=document.createElement('div');v.className='docv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',a.dataset.doc);
+    v.innerHTML='<div class="docv-h"><b>'+esc(a.dataset.doc)+'</b><button type="button" class="btn sub">とじる</button></div><iframe title="'+esc(a.dataset.doc)+'" referrerpolicy="no-referrer" src="'+esc(a.href)+'"></iframe>';
+    v.querySelector('button').onclick=function(){v.remove();a.focus()};document.body.appendChild(v);v.querySelector('button').focus();
+  });
   var PL_N={free:0,std:1,pre:2},PL_NAME={free:'無料',std:'スタンダード',pre:'プレミアム'};
   var PL_ACT={read:'std',ranking:'std',react:'std',rankAll:'std',compare:'std',podium:'std',saveMemo:'std',bandCompare:'pre'}; // 裏と同じ表
   var PL_ITEM={std:{m:'com.nishimura.taxilabo.standard.monthly',y:'com.nishimura.taxilabo.standard.yearly'},pre:{m:'com.nishimura.taxilabo.premium.monthly',y:'com.nishimura.taxilabo.premium.yearly'}};
@@ -8517,7 +8530,7 @@ var Calc=(function(){
     h+='<p class="msg'+(PL.err?' err':'')+'" id="pl-msg" role="status" style="margin:0"'+(PL.msg?'':' hidden')+'>'+esc(PL.msg)+'</p>';
     if(!u)h+='<button type="button" class="btn wide sub" data-planback="1" style="margin:0">無料のまま使う</button>';
     else if(store)h+='<button type="button" class="btn wide sub" data-planmanage="1" style="margin:0">解約・支払いの確認</button>';
-    var link=function(url,name){return url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+name+'</a>':'<span>'+name+'（準備中）</span>'};
+    var link=function(url,name){return url?'<a href="'+esc(url)+'" data-doc="'+name+'" target="_blank" rel="noopener noreferrer">'+name+'</a>':'<span>'+name+'（準備中）</span>'};
     h+='<p class="t" style="margin:0">解約するまで、'+(y?'毎年':'毎月')+'自動で更新されます。App Store からいつでも解約できます。値段は税込です。</p>'+
       '<div class="pl-links">'+link(TERMS_URL,'利用規約')+link(PRIVACY_URL,'プライバシーポリシー')+(store&&login?'<button type="button" data-restore="1"'+(PL.busy?' disabled':'')+'>購入を復元</button>':'')+'</div>';
     el.innerHTML=h;
