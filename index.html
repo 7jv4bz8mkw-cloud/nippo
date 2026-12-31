@@ -3173,6 +3173,7 @@ var Calc=(function(){
   // アプリに移る画面（仕様：アプリに移る画面の仕様.md）。出す相手は、専用アドレスの合言葉を SHA-256 にした16進の頭16文字。今までの &app=1 の人にも出す。APP_URL（TestFlight の公開リンク）が空の間は誰にも出さない
   // Android では出さない（MV_AND）：Android 版には Apple のログインと、記録を受け取る入口が無いため、今までのログイン画面のまま（2026-12-27）
   var MOVE_FOR=['51040c5ce63e4924'];
+  var MOVE_IPHONE=true; // iPhone のブラウザで専用アドレスを使っている人みんなに出す（2026-12-31 本人「もう公開してみて」）。止める時は false
   var APP_URL='https://testflight.apple.com/join/nURGHbUd';
   var MV_AND=deviceKind()==='Android';
   var MV={on:false/* アプリで記録を受け取っている間。ほかの画面に切り替えさせない */,busy:false,ok:false/* この人に出す */};
@@ -8868,7 +8869,7 @@ var Calc=(function(){
   function mvCheck(){
     if(DEMO||AUTH.inApp||MV_AND||!APP_URL||!K)return;
     var go=function(){MV.ok=true;$('tr-card').hidden=false;if(mvGet(MV_KEY)&&!S.firstTime){$('evpop').hidden=true;mvSteps()}else mvCard()};
-    if(mvGet('taxi-nippo-app-user')==='1'){go();return}
+    if(mvGet('taxi-nippo-app-user')==='1'||(MOVE_IPHONE&&deviceKind()==='iPhone')){go();return}
     if(!MOVE_FOR.length||!(window.crypto&&crypto.subtle))return;
     crypto.subtle.digest('SHA-256',new TextEncoder().encode(K)).then(function(d){
       var h=[].map.call(new Uint8Array(d),function(x){return (x<16?'0':'')+x.toString(16)}).join('').slice(0,16);
