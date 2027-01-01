@@ -552,6 +552,17 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .card.sheet{border:2px solid var(--accent)}
 .sep{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:6px 0 8px}
 .sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+/* 機種変更で記録を移す */
+.migkv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.migkv:first-child{border-top:0}
+.migbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:14px 0 8px}
+.migbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.migst{list-style:none;margin:0;padding:0;counter-reset:m}
+.migst li{display:flex;gap:10px;padding:7px 0;counter-increment:m}
+.migst li::before{content:counter(m);flex:none;width:24px;height:24px;border-radius:12px;background:var(--accent);color:var(--on-accent);text-align:center;line-height:24px;font-size:13px;font-weight:700}
+.migqr{display:block;width:232px;height:232px;margin:0 auto;background:#fff;border-radius:10px}
+.migcode{margin:0;font-size:19px;font-weight:700;letter-spacing:.04em;text-align:center;user-select:all;-webkit-user-select:all}
+.migok{width:56px;height:56px;border-radius:28px;background:var(--good-soft);color:var(--good);font-size:30px;line-height:56px;margin:0 auto 10px;font-weight:700}
 .linkrow{font-size:16px;padding:14px 2px}
 .linkrow small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .ro{padding:9px 0}.ro span{font-size:14px}.ro b{font-size:16px}
@@ -1900,6 +1911,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
       <div class="card" style="padding-top:4px;padding-bottom:4px">
         <button type="button" class="linkrow" id="my-import"><span>ほかのアプリの記録を取り込む<small>前に使っていたアプリの売上を入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-pastm"><span>過去の月の数字を入れる<small>使い始める前の月の合計を入れる</small></span><span>›</span></button>
+        <button type="button" class="linkrow" id="my-mig" hidden><span>機種変更で記録を移す<small>新しいスマホに、明細や走った道を移す</small></span><span>›</span></button>
       </div>
       <div class="card" id="au-card" hidden><h4>ログイン</h4><p class="t" id="au-t" style="margin:0 0 10px"></p><button type="button" class="btn wide sub" id="au-btn" style="margin:0"></button><p class="msg" id="au-msg" aria-live="polite"></p></div>
       <div class="card" id="tr-card" hidden><h4>アプリへ移す</h4><p class="t" style="margin:0 0 10px">いまこのブラウザに入っている記録（明細・配車ボタンの記録など）を、アプリへ移します。中身は電話の中で鍵をかけてから預けます。預かるのは48時間で、アプリが受け取ると消えます。</p><div id="tr-body"><button type="button" class="btn wide sub" id="tr-go" style="margin:0">アプリへ移す</button></div><p class="msg" id="tr-msg" aria-live="polite"></p></div>
@@ -1958,6 +1970,8 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
   <!-- 月額の課金（2026-12-22 本人）。プランを選ぶ画面と、無料の期間が終わった日の画面。中身は画面を開く時に作る -->
   <section id="v-plan" class="stack" hidden></section>
   <section id="v-plend" class="stack" hidden></section>
+  <!-- 機種変更で記録を移す（2027-01-01 本人）。アプリの中だけ。中身は画面を開く時に作る -->
+  <section id="v-mig" class="stack" hidden></section>
 
   <!-- 過去の月の数字を入れる（2026-12-13 本人）。この電話の中にだけ保存。記録の「月ごと」にだけ出る -->
   <section id="v-pm" class="stack" hidden>
@@ -3265,7 +3279,7 @@ var Calc=(function(){
   // ===== 画面の切り替え =====
   // 下の5つのボタン：ホーム（今日・今月）・記録（日ごと・月ごと・探す）・日報を送る・順位・比較分析（時間帯・平均と比べる）。マイページは右上の歯車（2026-12-10 本人）
   // 2026-12-10 本人：マイページは右上の歯車へ。右下は「比較分析」（時間帯・平均と比べる）
-  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm','im','del','plan','plend','move'];
+  var VIEWS=['msg','setup','today','month','event','records','rank','tband','my','report','meisai','fb','pm','im','del','plan','plend','move','mig'];
   var MAIN=['today','month','event','records','rank','compare','tband','my'];
   var SECOF={compare:'rank'};
   // 下の5つのボタンを出すか。写真を確かめる間・数字を入れる間・設定を直す間などは出さない（やめる・保存を押し忘れないように）
@@ -3273,7 +3287,7 @@ var Calc=(function(){
     if(!S.me||!S.me.configured||S.view==='msg')return false;
     if(S.view==='setup')return !S.firstTime&&S.setMode.panel==='skin';
     if(S.view==='report')return RP.stage==='pick'&&!RP.consentOn;
-    if(S.view==='meisai'||S.view==='fb'||S.view==='pm'||S.view==='del'||S.view==='plan'||S.view==='plend'||S.view==='move')return false;
+    if(S.view==='meisai'||S.view==='fb'||S.view==='pm'||S.view==='del'||S.view==='plan'||S.view==='plend'||S.view==='move'||S.view==='mig')return false;
     if(S.view==='im')return IM.stage==='pick'||IM.stage==='done'||IM.stage==='day'; // 読んでいる間・確かめる間は、下のボタンを出さない
     return true;
   }
@@ -3311,7 +3325,7 @@ var Calc=(function(){
     mvCard();rxCard();
     window.scrollTo(0,0);
     renderHead();
-    if(view==='my'){renderMy();loadPodium()}
+    if(view==='my'){renderMy();loadPodium();migRow()}
     planApply();
     // 読み取った日報を送らずに画面を離れた時は、まだ保存されていないと知らせる（2026-11-29 本人：「置き換えますか？」で止まって保存されていなかった）
     if(prev==='report'&&view!=='report'&&view!=='meisai'&&RP.held&&RP.mode==='photo'&&RP.ticket)setTimeout(function(){showToast('読み取った日報は、まだ保存されていません。下の「日報を送る」を押すと、続きから送信できます。',8000)},0); // 画面の下に出す（上のお知らせは、ホームで下に動くと見えないため）
@@ -3330,7 +3344,7 @@ var Calc=(function(){
       if(v==='records')title=''; // 記録の画面では左上の小さい「記録」を出さない（2026-12-13 本人）
       // 順位・比較分析では左上の小さい見出し（「順位 12月度」「比較分析」）を出さない（2026-12-13 本人）
       else if(v==='rank'||v==='compare'||v==='tband')title='';
-      else if(v==='my'||v==='fb')title='マイページ';
+      else if(v==='my'||v==='fb'||v==='mig')title='マイページ';
       else if(v==='pm')title='過去の月の数字';
       else if(v==='plan')title='プランを選ぶ';
       else if(v==='plend')title='';
@@ -4271,6 +4285,7 @@ var Calc=(function(){
   }
   function imWire(){
     $('my-import').addEventListener('click',imOpen);
+    $('my-mig').addEventListener('click',migChoose);
     $('im-back').addEventListener('click',function(){if(IM.stage==='day'){imDayClose();imDayBack()}else if(IM.stage==='check'){IM.rows=[];imPickRender();imSetStage('pick')}else if(IM.stage==='consent'){IM.pending=null;imSetStage('pick')}else{IM.run++;show('my')}});
     // はじめて選ぶ時だけ、先に同意の画面を出す（2027-01-01 本人）。同意した日時は、この電話の中に残す
     var imChoose=function(id){$(id).value='';$(id).click()};
@@ -8200,7 +8215,7 @@ var Calc=(function(){
   function firstLoad(){
     api('load',{device:deviceKind(),react:true}).then(function(j){
       if(!DEMO&&K){try{localStorage.setItem('taxi-nippo-k',K)}catch(e){}}
-      applyLoaded(j,true);authChrome();trRun();mvCheck();
+      applyLoaded(j,true);authChrome();trRun();mvCheck();migRow();migPend();if(migOn()&&migDropList().length)migDrop();
     },function(e){
       if(MV.on)return;
       if(e.code==='key_stopped'){showLogin('ログインして使います',e.message||'アプリか、Google でサインインして使ってください。',false);return}
@@ -8886,6 +8901,344 @@ var Calc=(function(){
       b.appendChild(mkBtn('移す方を残す',false,function(){fin(true)}));
       b.appendChild(mkBtn('いまアプリにある方を残す',true,function(){fin(false)}));
     }).then(null,function(e){TR.busy=false;if(e&&e.code==='transfer_none')trClear(id);fatal('受け取れませんでした',e&&e.code==='transfer_none'?e.message:'もう一度、ブラウザの「アプリへ移す」からやり直してください。')});
+  }
+
+  // ===== 機種変更で記録を移す（2027-01-01 本人） =====
+  // 前のスマホ：記録に鍵をかけて預け、QRコード（16文字）を出す。新しいスマホ：QRコードを読み、受け取って入れ、終わったら預けた物を消す。
+  // 鍵は16文字から電話の中で作る。裏には鍵のかかった物だけが行き、16文字は送らないので、運営は中を読めない。
+  // 走った道のファイルはアプリの中にあるので、アプリ（lib/move_side.dart）に頼む。TaxiMove が無い古い版・ブラウザでは、何も出さない
+  var MIG={n:0,cb:{},run:0,user:null,stage:'',timer:null,code:null,to:'ios',info:null};
+  var MIG_OUT='taxi-nippo-move-out',MIG_ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',MIG_SALT='taxilab-move-1',MIG_PART=1500000;
+  function migOn(){if(AUTH.session)MIG.user=AUTH.session.user;return !!(window.TaxiMove&&TaxiMove.postMessage)&&!DEMO&&!!MIG.user}
+  function migRow(){$('my-mig').hidden=!migOn()}
+  function migApp(op,data,ms){
+    return new Promise(function(ok,ng){
+      var id=String(++MIG.n),to=ms===0?null:setTimeout(function(){delete MIG.cb[id];ng(new Error('アプリから返事がありませんでした。アプリを開き直して、もう一度お試しください。'))},ms||60000);
+      MIG.cb[id]=function(r){clearTimeout(to);if(r&&r.err)ng(Object.assign(new Error('うまくいきませんでした。もう一度お試しください。'),{app:r.err}));else ok(r||{})};
+      TaxiMove.postMessage(JSON.stringify(Object.assign({op:op,id:id},data||{})));
+    });
+  }
+  window.__taxiMove=function(id,r){var c=MIG.cb[id];if(!c)return;delete MIG.cb[id];c(r)};
+  function migOutGet(){try{return JSON.parse(localStorage.getItem(MIG_OUT)||'null')}catch(e){return null}}
+  function migOutSet(o){try{if(o)localStorage.setItem(MIG_OUT,JSON.stringify(o));else localStorage.removeItem(MIG_OUT)}catch(e){}}
+  // --- 鍵と入れ物 ---
+  function migCode(){var u=crypto.getRandomValues(new Uint8Array(16)),s='';for(var i=0;i<16;i++)s+=MIG_ABC.charAt(u[i]&31);return s}
+  function migKey(code){
+    var te=new TextEncoder();
+    return crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits'])
+      .then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(MIG_SALT),iterations:300000},k,384)})
+      .then(function(b){var u=new Uint8Array(b);return crypto.subtle.importKey('raw',u.slice(0,32),'AES-GCM',false,['encrypt','decrypt']).then(function(k){return {key:k,id:b64u(u.slice(32))}})});
+  }
+  // 同じログインかどうかを、QRコードを読んだ時に見分ける印（ログインの番号そのものは入れない）
+  function migWho(){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(MIG_SALT+':'+MIG.user.id)).then(function(b){return b64u(new Uint8Array(b)).slice(0,8)})}
+  // 入れ物の形：[見出しの長さ4バイト][見出しの JSON][中身をつなげた物]。全体に鍵をかける
+  function migSeal(key,head,bodies){
+    var h=new TextEncoder().encode(JSON.stringify(head)),n=4+h.length,i;
+    for(i=0;i<bodies.length;i++)n+=bodies[i].length;
+    var u=new Uint8Array(n),p=4+h.length;new DataView(u.buffer).setUint32(0,h.length);u.set(h,4);
+    for(i=0;i<bodies.length;i++){u.set(bodies[i],p);p+=bodies[i].length}
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,u).then(function(ct){var c=new Uint8Array(ct),all=new Uint8Array(12+c.length);all.set(iv,0);all.set(c,12);return b64(all)});
+  }
+  function migOpen(key,blob){
+    var all=unb64(blob);
+    return crypto.subtle.decrypt({name:'AES-GCM',iv:all.subarray(0,12)},key,all.subarray(12)).then(function(pt){
+      var u=new Uint8Array(pt),n=new DataView(pt).getUint32(0);
+      return {head:JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),body:u.subarray(4+n)};
+    });
+  }
+  // 電波が途切れた時は、少し待って3回までやり直す（裏が断った時は、やり直さない）
+  function migApi(action,data,run){
+    var t=0,go=function(){
+      if(run!==undefined&&run!==MIG.run)return Promise.reject({stop:true});
+      return api(action,data).then(null,function(e){
+        if(t>0&&e.code==='transfer_dup')return {ok:true}; // 前の回で預け終わっていて、返事だけが届かなかった
+        if(e.code||++t>3)throw e;
+        return new Promise(function(ok){setTimeout(ok,t*2000)}).then(go);
+      });
+    };
+    return go();
+  }
+  // --- 移す記録（スマホの中の nippo_*）。今の勤務・プラン・天気など、そのスマホだけの物や取り直せる物は移さない ---
+  function migSkip(k){return !(k.indexOf('nippo_')===0||k==='taxi-nippo-skin')||/^nippo_(ride_cur$|plan_|events$|evpop$|import_v1$)|_demo$/.test(k)}
+  function migItems(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!migSkip(k))o[k]=localStorage.getItem(k)}return o}
+  function migMeisai(ks){return ks.filter(function(k){return /^nippo_meisai_\d{4}-\d{2}-\d{2}$/.test(k)}).length}
+  // 前に移した時に入れた日ごとの物の印。その後このスマホで変えていなければ、もう一度移した時に新しい方に替えられる
+  var MIG_IN='taxi-nippo-move-in';
+  function migSum(t){var h=2166136261;for(var i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return t.length+'.'+(h>>>0).toString(36)}
+  function migIn(){try{return JSON.parse(localStorage.getItem(MIG_IN)||'{}')||{}}catch(e){return {}}}
+  function migInAdd(put){var o=migIn();Object.keys(put).forEach(function(k){if(/\d{4}-\d{2}-\d{2}$/.test(k))o[k]=migSum(put[k])});try{localStorage.setItem(MIG_IN,JSON.stringify(o))}catch(e){}}
+  // 入れる物：日ごとの記録は、このスマホに無い日だけ。日付の一覧は両方を合わせる。設定は前のスマホの方を使う
+  function migMerge(items){
+    var put={},kept=0,was=migIn();
+    Object.keys(items).forEach(function(k){
+      if(migSkip(k)||typeof items[k]!=='string')return;
+      var have=localStorage.getItem(k);
+      if(have===items[k])return;
+      if(have===null){put[k]=items[k];return}
+      if(/\d{4}-\d{2}-\d{2}$/.test(k)){if(was[k]===migSum(have)){put[k]=items[k];return}if(/^nippo_meisai_/.test(k))kept++;return}
+      if(/^nippo_(tb_sent|imported_days|pastm)$/.test(k)){
+        try{var a=JSON.parse(items[k]),b=JSON.parse(have);if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){put[k]=JSON.stringify(Object.assign({},a,b));return}}catch(e){}
+      }
+      put[k]=items[k];
+    });
+    return {put:put,kept:kept};
+  }
+  // 出庫中（手書き日報の人の「出庫」を押してから「帰庫」まで）
+  function migRiding(){try{var c=localStorage.getItem('nippo_ride_cur'),o=c?JSON.parse(localStorage.getItem('nippo_ride_'+c)||'null'):null;return !!(o&&o.dep&&!o.ret)}catch(e){return false}}
+  // --- 画面 ---
+  function migPage(stage,html){
+    clearInterval(MIG.timer);MIG.timer=null;MIG.stage=stage;
+    $('v-mig').innerHTML=html;show('mig');
+    [].forEach.call($('v-mig').querySelectorAll('[data-mig]'),function(b){b.addEventListener('click',function(){MIG_ACT[b.getAttribute('data-mig')](b)})});
+  }
+  function migEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function migBtn(act,t,sub){return '<button type="button" class="btn wide'+(sub?' sub':'')+'" data-mig="'+act+'" style="margin:0">'+t+'</button>'}
+  function migBack(act,t){return '<div><button type="button" class="topback" data-mig="'+act+'">‹ '+t+'</button></div>'}
+  function migHead(t,s){return '<div><h2 class="del-h">'+t+'</h2>'+(s?'<p class="t" style="margin:4px 0 0">'+s+'</p>':'')+'</div>'}
+  function migKv(l){return l.map(function(x){return '<div class="migkv"><span>'+x[0]+'</span><b class="num">'+x[1]+'</b></div>'}).join('')}
+  function migSteps(l){return '<ol class="migst">'+l.map(function(x){return '<li><span>'+x+'</span></li>'}).join('')+'</ol>'}
+  var MIG_MSG='<p class="msg" id="mig-msg" role="status" aria-live="polite" style="min-height:0"></p>';
+  function migList(items,info){
+    var l=[],m=migMeisai(Object.keys(items));
+    if(m)l.push(['全乗車明細',m+'日分']);
+    if(info.days)l.push(['走った道',info.days+'日分']);
+    l.push([info.garage?'車庫の場所・設定など':'設定など','全部']);
+    return l;
+  }
+  function migBusyPage(stage,title,cancel){
+    migPage(stage,migHead(title)+'<div class="card"><b id="mig-pt">用意しています</b><div class="migbar"><i id="mig-pb"></i></div><p class="t" style="margin:0">終わるまで、この画面を開いたままにしてください。</p></div>'+(cancel?migBtn('stop','やめる',true):''));
+  }
+  function migProg(t,r){var a=$('mig-pt');if(!a)return;a.textContent=t;$('mig-pb').style.width=Math.round(r*100)+'%'}
+  function migProv(){var u=MIG.user,m=u.app_metadata||{},l=(m.providers||[]).slice();(u.identities||[]).forEach(function(x){l.push(x.provider)});if(m.provider)l.push(m.provider);return {google:l.indexOf('google')>=0,apple:l.indexOf('apple')>=0}}
+  function migLabel(iso){var d=new Date(iso),z=function(x){return ('0'+x).slice(-2)};return (d.getMonth()+1)+'月'+d.getDate()+'日 '+d.getHours()+':'+z(d.getMinutes())}
+  function migChoose(){
+    migPage('choose',migBack('my','マイページ')+migHead('機種変更で記録を移す','前のスマホと新しいスマホを、両方手元に用意してください。')+
+      '<div class="card" style="padding-top:4px;padding-bottom:4px"><button type="button" class="linkrow" data-mig="send"><span>このスマホから移す<small>今まで使っていたスマホで押す</small></span><span>›</span></button>'+
+      '<button type="button" class="linkrow" data-mig="recv"><span>このスマホで受け取る<small>新しいスマホで押す</small></span><span>›</span></button></div>'+MIG_MSG);
+  }
+  // 前のスマホ：移す物を見せる。まだ使えるQRコードがあれば、それを出す
+  function migSendPage(){
+    var o=migOutGet();
+    if(o&&o.id&&o.exp>Date.now()){migQr();return}
+    migApp('list').then(function(info){
+      MIG.info=info;
+      if(migRiding()){setMsg($('mig-msg'),'出庫中です。帰庫を押してから、もう一度押してください。',true);return}
+      if(info.recording){setMsg($('mig-msg'),'走った道を記録しています。帰庫して記録が止まってから、もう一度押してください。',true);return}
+      migSendRender();
+    },function(e){setMsg($('mig-msg'),e.message,true)});
+  }
+  function migSendRender(){
+    var info=MIG.info,p=migProv(),google=p.google||MIG.added,need=p.apple&&!google&&MIG.to==='android',mb=0;
+    info.files.forEach(function(f){mb+=f.size/36*1.34});mb=Math.ceil((mb+JSON.stringify(migItems()).length*1.34)/1048576);
+    var seg=function(v,t){return '<button type="button" class="btn'+(MIG.to===v?'':' sub')+'" data-mig="to" data-to="'+v+'" aria-pressed="'+(MIG.to===v)+'">'+t+'</button>'};
+    migPage('send',migBack('choose','戻る')+migHead('このスマホから移す')+
+      '<div class="card"><h4>移す記録</h4>'+migKv(migList(migItems(),info))+'<p class="t" style="margin:8px 0 0">日報の売上と順位は、新しいスマホでログインすると出ます。</p></div>'+
+      (p.apple?'<div class="card"><h4>新しいスマホはどちらですか</h4><div class="crowd" style="margin-top:8px">'+seg('ios','iPhone')+seg('android','Android')+'</div>'+
+        (need?'<p class="t" style="margin:12px 0 10px">今はAppleでログインしています。AndroidではAppleのログインを使えないので、先にGoogleのログインを足します。今の記録はそのままです。</p>'+migBtn('google','Googleのログインを足す'):MIG.to==='android'?'<p class="t" style="margin:12px 0 0">Googleのログインを足してあります。Androidでは、そのGoogleでログインしてください。</p>':'')+'</div>':'')+
+      (need?'<p class="t" style="margin:0">足し終わると、「移す準備をする」が出ます。</p>':migBtn('go','移す準備をする')+'<p class="t" style="margin:0">送るのは約'+mb+'MBです。'+(mb>=10?'Wi-Fiにつないで進めてください。':'')+'このスマホの記録は消えません。鍵をかけて預けるので、運営者も中を読めません。預かるのは48時間で、新しいスマホが受け取ると消えます。</p>')+MIG_MSG);
+  }
+  // 今のログインのまま、Google でも入れるようにする（人は変わらない）
+  function migGoogle(b){
+    var msg=$('mig-msg'),id=String(++AUTH.n),end=function(t){b.disabled=false;setMsg(msg,t||'',!!t)};
+    b.disabled=true;
+    AUTH.cb[id]=function(r){
+      if(!r||!r.idToken){end(r&&r.err==='cancel'?'':(r&&r.gm||'Google のログインができませんでした。もう一度お試しください。'));return}
+      authToken().then(function(t){
+        return fetch(SB_URL+'/auth/v1/token?grant_type=id_token',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_ANON,Authorization:'Bearer '+t},body:JSON.stringify({provider:'google',id_token:r.idToken,link_identity:true})});
+      }).then(function(x){return x.json().then(function(j){return {ok:x.ok,j:j}})}).then(function(x){
+        if(!x.ok||!x.j.access_token){
+          var c=String(x.j&&(x.j.error_code||x.j.code)||'');
+          end(c==='identity_already_exists'?'そのGoogleは、もう別のTaxi Labのアカウントで使われています。別のGoogleを選んでください。新しいスマホで先にそのGoogleで始めていた時は、新しいスマホのマイページの「アカウントを消す」で消してから、もう一度足してください。':'Googleのログインを足せませんでした。もう一度お試しください。');return;
+        }
+        if(!x.j.user||x.j.user.id!==MIG.user.id){end('Googleのログインを足せませんでした。もう一度お試しください。');return} // 別の人として入ってしまう返事は使わない
+        return AUTH.sb.auth.setSession({access_token:x.j.access_token,refresh_token:x.j.refresh_token}).then(function(s){
+          if(s&&s.data&&s.data.session){AUTH.session=s.data.session;MIG.user=AUTH.session.user}
+          MIG.added=true;migSendRender();
+        });
+      }).then(null,function(){end('つながりませんでした。電波の良い所で、もう一度お試しください。')});
+    };
+    try{TaxiAuth.postMessage(JSON.stringify({op:'google',id:id}))}catch(e){delete AUTH.cb[id];end('ログインを始められませんでした。もう一度お試しください。')}
+  }
+  // 預けた物を消す。電波が無くて消せなかった分は覚えておき、次に開いた時にまた消す。返事は消せたかどうか
+  var MIG_DROP='taxi-nippo-move-drop';
+  function migDropList(){try{return JSON.parse(localStorage.getItem(MIG_DROP)||'[]')||[]}catch(e){return []}}
+  function migDrop(ids){
+    var all=migDropList().concat(ids||[]).slice(-500);
+    if(!all.length)return Promise.resolve(true);
+    try{localStorage.setItem(MIG_DROP,JSON.stringify(all))}catch(e){}
+    return api('transferDrop',{ids:all}).then(function(){
+      var left=migDropList().filter(function(x){return all.indexOf(x)<0});
+      try{if(left.length)localStorage.setItem(MIG_DROP,JSON.stringify(left));else localStorage.removeItem(MIG_DROP)}catch(e){}
+      return true;
+    },function(){return false});
+  }
+  function migDropOut(){var o=migOutGet();migOutSet(null);return migDrop(o&&o.ids)}
+  function migAwake(){try{return navigator.wakeLock.request('screen').then(null,function(){return null})}catch(e){return Promise.resolve(null)}}
+  function migSend(){
+    var run=++MIG.run,out={code:migCode(),exp:Date.now()+48*3600000,ids:[],to:MIG.to},K2,lock=null,parts=[],buf=[],size=0;
+    var live=function(){if(run!==MIG.run)throw {stop:true}};
+    migBusyPage('up','移す準備をしています',true);
+    migAwake().then(function(l){lock=l});
+    var flush=function(){
+      if(!buf.length)return Promise.resolve();
+      var id=b64u(crypto.getRandomValues(new Uint8Array(16))),fs=buf.map(function(x){return {n:x.n,mt:x.mt,len:x.b.length}}),bs=buf.map(function(x){return x.b});
+      buf=[];size=0;
+      return migSeal(K2.key,{f:fs},bs).then(function(blob){
+        live();out.ids.push(id);migOutSet(out); // 途中で止まっても、次に開いた時に消せるよう、送る前に覚える
+        return migApi('transferPut',{id:id,blob:blob},run);
+      }).then(function(){parts.push({id:id,f:fs})});
+    };
+    migDropOut().then(function(){return Promise.all([migKey(out.code),migWho(),migApp('list')])}).then(function(r){
+      live();K2=r[0];out.who=r[1];var info=r[2],q=Promise.resolve();
+      if(info.recording)throw new Error('走った道の記録が始まりました。帰庫して記録が止まってから、もう一度お試しください。');
+      info.files.forEach(function(f,i){
+        q=q.then(function(){live();migProg('走った道　'+Math.round(i/info.files.length*100)+'%',i/info.files.length);return migApp('get',{n:f.n},120000)}).then(function(d){
+          live();var b=unb64(d.d);buf.push({n:f.n,mt:f.mt,b:b});size+=b.length;
+          if(size>=MIG_PART)return flush();
+        });
+      });
+      return q.then(flush).then(function(){
+        live();migProg('全乗車明細と設定',1);
+        return migSeal(K2.key,{v:1,items:migItems(),garage:info.garage||null,days:info.days||0,parts:parts},[]);
+      }).then(function(blob){live();out.ids.push(K2.id);migOutSet(out);return migApi('transferPut',{id:K2.id,blob:blob},run)});
+    }).then(function(){
+      live();out.id=K2.id;migOutSet(out);migQr();
+    }).then(null,function(e){
+      // やめた時は、送っている途中だった分も消す
+      var o=migOutGet();if(o&&o.code===out.code)migOutSet(null);
+      migDrop(out.ids);
+      if(run!==MIG.run||e&&e.stop)return;
+      MIG.run++;migFail('移す準備ができませんでした',(e&&e.message)||'もう一度お試しください。','このスマホの記録は、そのまま残っています。','send','もう一度やる','choose');
+    }).then(function(){if(lock)try{lock.release()}catch(e){}});
+  }
+  function migQr(){
+    var o=migOutGet(),run=MIG.run,p=migProv(),name=o.to==='android'||!p.apple?'Google':'Apple';
+    migApp('qr',{text:(window.TaxiTrial?'taxilabo-trial':'taxilabo')+'://move#'+o.code+'.'+o.who}).then(function(r){
+      if(run!==MIG.run)return;
+      var n=r.rows.length,d='';
+      r.rows.forEach(function(s,y){for(var x=0;x<n;x++)if(s.charAt(x)==='1')d+='M'+x+' '+y+'h1v1h-1z'});
+      migPage('qr',migBack('choose','戻る')+migHead('新しいスマホで読み取ってください')+
+        '<div class="card"><svg class="migqr" viewBox="-4 -4 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges" role="img" aria-label="記録を移すQRコード"><path d="'+d+'" fill="#000"/></svg><p style="text-align:center;margin:10px 0 0;font-weight:700">'+migLabel(o.exp)+' まで使えます</p></div>'+
+        '<div class="card">'+migSteps(['新しいスマホにTaxi Labを入れて、<b>'+name+'</b>でログインする'+(name==='Apple'||!p.apple?'（このスマホと同じログイン）':''),'マイページの「機種変更で記録を移す」から「このスマホで受け取る」を押す','上のQRコードを読み取る'])+'</div>'+
+        '<div class="card"><h4>カメラで読めない時</h4><p class="t" style="margin:0 0 6px">新しいスマホに、この文字を入れてください。</p><p class="num migcode">'+o.code.replace(/(.{4})(?=.)/g,'$1-')+'</p></div>'+
+        '<p class="t" style="margin:0">QRコードと文字は、ほかの人に見せないでください。</p>'+migBtn('drop','移すのをやめる',true)+MIG_MSG);
+      // 新しいスマホが受け取り終わったら、画面を変える
+      MIG.timer=setInterval(function(){
+        if(MIG.stage!=='qr'||S.view!=='mig'){clearInterval(MIG.timer);return}
+        if(document.hidden)return;
+        api('transferTake',{id:o.id,peek:true}).then(function(j){if(j.has===false&&MIG.stage==='qr'&&S.view==='mig')migGone(o)},function(){});
+      },8000);
+    },function(e){migFail('QRコードを出せませんでした',e.message,'','send','もう一度出す','choose')});
+  }
+  function migGone(o){
+    migOutSet(null);
+    if(o.exp<=Date.now()){migFail('QRコードの期限が切れました','もう一度、移す準備をしてください。','このスマホの記録は、そのまま残っています。','send','もう一度やる','choose');return}
+    migPage('gone',migTick('新しいスマホが受け取りました')+'<div class="card"><p style="margin:0">預けていた記録は消えました。このスマホの記録は、そのまま残っています。</p></div>'+migBtn('my','マイページに戻る',true));
+  }
+  function migTick(t){return '<div style="text-align:center;padding:16px 0 4px"><div class="migok" aria-hidden="true">✓</div><h2 class="del-h" tabindex="-1">'+t+'</h2></div>'}
+  function migFail(t,why,note,act,btn,back,steps){
+    migPage('fail',migBack(back,'戻る')+migHead(t)+'<div class="card"><b>'+migEsc(why)+'</b>'+(steps?migSteps(steps):'')+(note?'<p class="t" style="margin:6px 0 0">'+note+'</p>':'')+'</div>'+migBtn(act,btn)+(act==='scan'?migBtn('type','文字を入れて受け取る',true):'')+MIG_MSG);
+  }
+  // 新しいスマホ：受け取る
+  function migRecvPage(){
+    migPage('recv',migBack('choose','戻る')+migHead('このスマホで受け取る','前のスマホに出ているQRコードを読み取ります。')+migBtn('scan','カメラで読み取る')+migBtn('type','文字を入れて受け取る',true)+MIG_MSG+
+      '<div class="card"><h4>QRコードの出し方</h4><p class="t" style="margin:0">前のスマホで、マイページの「機種変更で記録を移す」から「このスマホから移す」を押すと出ます。</p></div>');
+  }
+  function migTypePage(){
+    migPage('type',migBack('recv','戻る')+migHead('文字を入れて受け取る')+'<div class="card"><label for="mig-in" style="font-weight:700">前のスマホに出ている16文字</label><input type="text" id="mig-in" class="num" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" style="margin-top:8px;font-size:18px;letter-spacing:.06em" placeholder="XXXX-XXXX-XXXX-XXXX"><p class="t" style="margin:8px 0 0">「-」は入れなくてもかまいません。</p></div>'+migBtn('typego','受け取る')+MIG_MSG);
+    $('mig-in').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();migTypeGo()}});$('mig-in').focus();
+  }
+  function migTypeGo(){
+    var s=String($('mig-in').value||'');try{s=s.normalize('NFKC')}catch(e){}
+    s=s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(s.length!==16||/[01IO]/.test(s)){setMsg($('mig-msg'),s.length!==16?'16文字を入れてください（今は'+s.length+'文字です）。':'使わない文字（0・1・I・O）が入っています。もう一度、前のスマホの画面と見比べてください。',true);return}
+    migRecv(s,'');
+  }
+  function migScan(){
+    setMsg($('mig-msg'),'');
+    migApp('scan',null,0).then(function(r){
+      var m=/^taxilabo(?:-trial)?:\/\/move#([2-9A-HJ-NP-Z]{16})(?:\.([A-Za-z0-9_-]{1,16}))?$/.exec(String(r.text||''));
+      if(!m){setMsg($('mig-msg'),'記録を移すQRコードではありませんでした。前のスマホに出ているQRコードを読み取ってください。',true);return}
+      migRecv(m[1],m[2]||'');
+    },function(e){
+      if(e.app==='cancel')return;
+      setMsg($('mig-msg'),e.app==='denied'?'カメラを使えませんでした。スマホの設定でTaxi Labのカメラを許可するか、「文字を入れて受け取る」を押してください。':'カメラで読み取れませんでした。「文字を入れて受け取る」を押してください。',true);
+    });
+  }
+  var MIG_AGAIN=['前のスマホで、もう一度「このスマホから移す」を押して、QRコードを出す','このスマホで、そのQRコードを読み取る'];
+  function migRecv(code,who){
+    var run=++MIG.run,K2,man,before=0,lock=null,mine=migOutGet();
+    if(mine&&mine.code===code){migFail('このスマホのQRコードです','新しいスマホで読み取ってください。','','send','QRコードを出す','choose');return}
+    MIG.code=code;MIG.who=who;
+    migBusyPage('down','記録を受け取っています',false);
+    migAwake().then(function(l){lock=l});
+    Promise.all([migKey(code),migWho(),migApp('list')]).then(function(r){
+      K2=r[0];before=r[2].days||0;MIG.info=r[2];
+      if(who&&who!==r[1])throw {kind:'login'};
+      return migApi('transferTake',{id:K2.id,keep:true},run);
+    }).then(function(j){return migOpen(K2.key,j.blob)}).then(function(o){
+      man=o.head;if(!man||man.v!==1||!man.items)throw new Error('新しい版のTaxi Labが要ります。App Store か Google Play で新しくしてから、もう一度お試しください。');
+      var all=[];man.parts.forEach(function(p){all=all.concat(p.f.map(function(f){return {n:f.n,mt:f.mt}}))});
+      return migApp('want',{files:all}).then(function(w){
+        MIG.over=w.over||0;
+        var want={},total=w.names.length,done=0,q=Promise.resolve();w.names.forEach(function(n){want[n]=1});
+        man.parts.forEach(function(p){
+          if(!p.f.some(function(f){return want[f.n]}))return;
+          q=q.then(function(){return migApi('transferTake',{id:p.id,keep:true},run)}).then(function(j){return migOpen(K2.key,j.blob)}).then(function(x){
+            var at=0,q2=Promise.resolve();
+            x.head.f.forEach(function(f){
+              var b=x.body.subarray(at,at+f.len);at+=f.len;if(!want[f.n])return;
+              q2=q2.then(function(){migProg('走った道　'+Math.round(done/total*100)+'%',done/total);return migApp('put',{n:f.n,mt:f.mt,d:b64(b)},120000)}).then(function(){done++});
+            });
+            return q2;
+          });
+        });
+        return q;
+      });
+    }).then(function(){
+      migProg('全乗車明細と設定',1);
+      var mg=migMerge(man.items),ks=Object.keys(mg.put),old={};
+      try{ks.forEach(function(k){old[k]=localStorage.getItem(k);localStorage.setItem(k,mg.put[k])})}
+      catch(e){ks.forEach(function(k){if(!(k in old))return;try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}catch(x){}});throw new Error('スマホの空きが足りないようです。空きを増やしてから、もう一度お試しください。')}
+      MIG.kept=mg.kept;migInAdd(mg.put);
+      var g=man.garage&&MIG.info.os==='ios'?migApp('garage',man.garage).then(null,function(){return {}}):Promise.resolve({});
+      return g.then(function(r){MIG.garage=r.ok===true;return migApp('list')}).then(function(info){
+        // ここまで来たら全部入っている。預けた物を消す（消せなくても、48時間で消える）
+        migDrop(man.parts.map(function(p){return p.id}).concat(K2.id));
+        migDone(migMeisai(ks),(info.days||0)-before,ks.length,info);
+      });
+    }).then(null,function(e){
+      if(e&&e.stop)return;
+      var keep='記録は前のスマホに残っていて、消えていません。';
+      if(e&&e.kind==='login')migFail('受け取れませんでした','前のスマホと違うログインです。',keep,'relogin','ログインし直す','recv',['前のスマホのQRコードの画面で、どのログインを使うかを見る','「ログインし直す」を押して、そのログインに入る','もう一度QRコードを読み取る']);
+      else if(e&&e.code==='transfer_none')migFail('受け取れませんでした',who?'QRコードの期限が切れたか、もう受け取り終わっています。':'文字が違うか、期限が切れたか、前のスマホと違うログインです。',keep,'scan','新しいQRコードを読み取る','recv',MIG_AGAIN);
+      else migFail('途中で止まりました',e&&e.message&&!/^[\x00-\x7f]*$/.test(e.message)?e.message:'もう一度お試しください。',keep+'続きから受け取れます。','again','続きから受け取る','recv');
+    }).then(function(){if(lock)try{lock.release()}catch(e){}});
+  }
+  function migDone(m,t,n,info){
+    var l=[];if(m)l.push(['全乗車明細',m+'日分']);if(t>0)l.push(['走った道',t+'日分']);if(n>m||MIG.garage)l.push([MIG.garage?'車庫の場所・設定など':'設定など','全部']);
+    migPage('done',migTick(l.length?'記録を移しました':'新しく移す記録はありませんでした')+
+      (l.length||MIG.kept||MIG.over?'<div class="card">'+migKv(l)+(MIG.kept?'<p class="t" style="margin:8px 0 0">このスマホにもう明細があった'+MIG.kept+'日分は、このスマホの方を残しました。</p>':'')+(MIG.over?'<p class="t" style="margin:8px 0 0">走った道のうち'+MIG.over+'日分は、同じ時間にこのスマホでも記録していたので、このスマホの方を残しました。前のスマホの分は、前のスマホで見られます。</p>':'')+'</div>':'<div class="card"><p style="margin:0">記録は、もう全部このスマホに入っています。</p></div>')+
+      (!info.loc&&planCan('pre')?'<div class="card" id="mig-loc"><b>次の勤務の前に</b><p class="t" style="margin:4px 0 10px">走った道を記録するには、このスマホで位置情報を許可してください。</p>'+migBtn('loc','位置情報を許可する')+'</div>':'')+
+      migBtn('open','日報を開く',!info.loc&&planCan('pre'))+'<p class="t" style="margin:0">前のスマホの記録は、消えずに残っています。</p>'+MIG_MSG);
+  }
+  var MIG_ACT={
+    my:function(){show('my')},choose:migChoose,send:migSendPage,recv:migRecvPage,scan:migScan,type:migTypePage,typego:migTypeGo,google:migGoogle,go:migSend,
+    to:function(b){MIG.to=b.getAttribute('data-to');migSendRender()},
+    stop:function(){MIG.run++;migDropOut();migChoose()},
+    drop:function(){var p=migDropOut();migChoose();p.then(function(ok){if(MIG.stage==='choose')setMsg($('mig-msg'),ok?'移すのをやめました。預けた記録は消しました。':'移すのをやめました。電波が無いので、預けた記録はまだ消せていません。つながった時に消します（遅くとも48時間で消えます）。',!ok)})},
+    again:function(){migRecv(MIG.code,MIG.who)},
+    relogin:function(){authSignOut();MIG.user=null;showLogin('ログインし直してください','前のスマホのQRコードの画面に出ているログインを選んでください。',false)},
+    loc:function(){migApp('loc',null,0).then(function(){return migApp('list')}).then(function(i){if(i.loc)$('mig-loc').innerHTML='<b>位置情報を許可しました</b>'},function(){})},
+    open:function(){location.reload()}
+  };
+  // いつものカメラで QRコードを読んで、アプリが開いた時。日報が開く前なら、開いた後に受け取る
+  window.__moveIn=function(s){if(DEL.on)return;MIG.pend=String(s||'');migPend()};
+  function migPend(){
+    if(!MIG.pend||!S.me||!migOn())return;
+    var m=/^([2-9A-HJ-NP-Z]{16})(?:\.([A-Za-z0-9_-]{1,16}))?$/.exec(MIG.pend);MIG.pend=null;
+    if(m&&MIG.stage!=='up'&&MIG.stage!=='down')migRecv(m[1],m[2]||'');
   }
 
   // ===== アプリに移る画面（2026-12-23） =====
