@@ -3205,9 +3205,10 @@ var Calc=(function(){
   // ===== 状態 =====
   var K='';
   // アプリに移る画面（仕様：アプリに移る画面の仕様.md）。出す相手は、専用アドレスの合言葉を SHA-256 にした16進の頭16文字。今までの &app=1 の人にも出す。APP_URL（TestFlight の公開リンク）が空の間は誰にも出さない
-  // Android では出さない（MV_AND）：Android 版には Apple のログインと、記録を受け取る入口が無いため、今までのログイン画面のまま（2026-12-27）
+  // Android（MV_AND）：MOVE_ANDROID が true の間、専用アドレスを使っている人みんなに出す。アプリでのログインは Google。アプリを開いた最初の画面は今までのログイン画面のまま
   var MOVE_FOR=['51040c5ce63e4924'];
   var MOVE_IPHONE=true; // iPhone のブラウザで専用アドレスを使っている人みんなに出す（2026-12-31 本人「もう公開してみて」）。止める時は false
+  var MOVE_ANDROID=true,AND_JOIN='https://play.google.com/apps/testing/com.nishimura.taxilabo',AND_STORE='https://play.google.com/store/apps/details?id=com.nishimura.taxilabo';
   var APP_URL='https://testflight.apple.com/join/nURGHbUd';
   var MV_AND=deviceKind()==='Android';
   var MV={on:false/* アプリで記録を受け取っている間。ほかの画面に切り替えさせない */,busy:false,ok:false/* この人に出す */};
@@ -8260,6 +8261,14 @@ var Calc=(function(){
     },e0);
   }
   function showStart(){
+    if(AUTH.inApp&&MV_AND){
+      fatal('今まで、日報のページを使っていましたか','使っていた方は、今までの記録をこのアプリに移せます。記録は消えていません。');
+      var q=$('msg-box');q.innerHTML='';q.hidden=false;
+      q.appendChild(mkBtn('使っていた（記録を移す）',false,function(){mvHow(showStart)}));
+      q.appendChild(mkBtn('はじめて使う（新しく始める）',true,function(){q.hidden=true;$('msg-text').textContent='準備しています';$('msg-sub').textContent='';api('signup').then(function(){firstLoad()},function(e){fatal(e.message)})}));
+      q.appendChild(mkBtn('ログインをやめる',true,function(){authSignOut();location.reload()}));
+      return;
+    }
     fatal('このログインの日報は、まだありません',AUTH.inApp&&!MV_AND?'新しく始めますか。今まで日報のページを使っていた方は、「使っていた」を押してください。':'新しく始めますか。以前の専用アドレスをお持ちの方は、そのアドレスを開いてからログインしてください。');
     var b=$('msg-box');b.innerHTML='';b.hidden=false;
     b.appendChild(mkBtn('新しく始める',false,function(){
@@ -9254,7 +9263,8 @@ var Calc=(function(){
   function mvSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
   function mvPage(html){$('v-move').innerHTML=html;show('move')}
   function mvOn(id,fn){$(id).addEventListener('click',fn)}
-  // ① ホームの一番上のカード
+  // ① ホームの一番上のカード（Android は文が違う。最初に置いてある iPhone 用の中身と入れ替える）
+  var AND_CARD='<h4>Android版のアプリができました</h4><p>招待のメールが届いた方は、今までの記録を消さずに、そのままアプリに移せます。</p><button type="button" class="mv-b" id="mv-open">アプリに移る</button><p style="margin:12px 0 0">招待がまだの方は、先に応募してください。テスト中は無料です。</p><a class="mv-b s" href="https://taxilab.app/#get" target="_blank" rel="noopener">テスターに応募する</a><button type="button" class="mv-b l" id="mv-later">あとで</button>';
   function mvCard(){
     $('mv-card').hidden=!(MV.ok&&(S.view==='today'||S.view==='month'||S.view==='event')&&!(Date.now()-Number(mvGet(MV_LATER)||0)<86400000));
   }
@@ -9264,9 +9274,10 @@ var Calc=(function(){
   }
   // この人に出すか（ブラウザだけ。見本・アプリの中では出さない）。出す人で、続きの印があれば②から
   function mvCheck(){
-    if(DEMO||AUTH.inApp||MV_AND||!APP_URL||!K)return;
+    if(DEMO||AUTH.inApp||(MV_AND?!MOVE_ANDROID:!APP_URL)||!K)return;
+    if(MV_AND){$('mv-card').innerHTML=AND_CARD;mvWire()}
     var go=function(){MV.ok=true;$('tr-card').hidden=false;if(mvGet(MV_KEY)&&!S.firstTime){$('evpop').hidden=true;mvSteps()}else mvCard()};
-    if(mvGet('taxi-nippo-app-user')==='1'||(MOVE_IPHONE&&deviceKind()==='iPhone')){go();return}
+    if(MV_AND||mvGet('taxi-nippo-app-user')==='1'||(MOVE_IPHONE&&deviceKind()==='iPhone')){go();return}
     if(!MOVE_FOR.length||!(window.crypto&&crypto.subtle))return;
     crypto.subtle.digest('SHA-256',new TextEncoder().encode(K)).then(function(d){
       var h=[].map.call(new Uint8Array(d),function(x){return (x<16?'0':'')+x.toString(16)}).join('').slice(0,16);
@@ -9275,13 +9286,15 @@ var Calc=(function(){
   }
   // ② アプリに移る
   function mvSteps(){
-    mvPage('<div class="mv-card"><h4>アプリに移る</h4><p>日報も明細も設定も、消えずにそのままアプリに入ります。<br>今までのページは、アプリでログインした日から14日間使えます。その後は開けなくなります。</p><p>アプリを入れたら、いつもの開き方でこのページに戻ってください。続きから始まります。</p></div>'+
+    mvPage('<div class="mv-card"><h4>アプリに移る</h4><p>日報も明細も設定も、消えずにそのままアプリに入ります。<br>今までのページは、アプリでログインした日から14日間使えます。その後は開けなくなります。'+(MV_AND?'記録は消えず、アプリで見られます。':'')+'</p><p>アプリを入れたら、いつもの開き方でこのページに戻ってください。続きから始まります。</p></div>'+
+      (MV_AND?'<div class="mv-card mv-n"><i>1</i><div><h4>テスターになる</h4><p>招待のメールが届いた Gmail で開き、「テスターになる」を押してください。押したら、このページに戻ります。</p><a class="mv-b" id="mv-tf" target="_blank" rel="noopener">参加のページを開く</a></div></div>'+
+      '<div class="mv-card mv-n"><i>2</i><div><h4>Taxi Lab を入れる</h4><p>Google Play で「インストール」を押してください。入れた後は、いつもの日報のページに戻って、3に進んでください。先にアプリを開いてしまっても大丈夫です。</p><a class="mv-b" id="mv-app" target="_blank" rel="noopener">Taxi Lab を入れる</a></div></div>':
       '<div class="mv-card mv-n"><i>1</i><div><h4>TestFlight を入れる</h4><p>Taxi Lab を入れるのに必要な、Apple の無料アプリです。</p>'+
       '<a class="mv-b" id="mv-tf" href="https://apps.apple.com/app/testflight/id899247664" target="_blank" rel="noopener">TestFlight を入れる</a></div></div>'+
-      '<div class="mv-card mv-n"><i>2</i><div><h4>Taxi Lab を入れる</h4><p>TestFlight が開いたら、「インストール」を押してください。</p><a class="mv-b" id="mv-app" target="_blank" rel="noopener">Taxi Lab を入れる</a></div></div>'+
-      '<div class="mv-card mv-n"><i>3</i><div><h4>記録を移す</h4><p id="mv-lead">2つとも入れた後に押してください。Taxi Lab が開きます。</p><button type="button" class="mv-b" id="mv-send">記録をアプリに移す</button><div id="mv-go"></div><p class="msg" id="mv-msg" aria-live="polite" style="margin:6px 0 0"></p></div></div>'+
+      '<div class="mv-card mv-n"><i>2</i><div><h4>Taxi Lab を入れる</h4><p>TestFlight が開いたら、「インストール」を押してください。</p><a class="mv-b" id="mv-app" target="_blank" rel="noopener">Taxi Lab を入れる</a></div></div>')+
+      '<div class="mv-card mv-n"><i>3</i><div><h4>記録を移す</h4><p id="mv-lead">'+(MV_AND?'Taxi Lab を入れた後に押してください。続けて「アプリで開く」が出たら、それも押してください。':'2つとも入れた後に押してください。Taxi Lab が開きます。')+'</p><button type="button" class="mv-b" id="mv-send">記録をアプリに移す</button><div id="mv-go"></div><p class="msg" id="mv-msg" aria-live="polite" style="margin:6px 0 0"></p></div></div>'+
       '<button type="button" class="mv-b l" id="mv-home">‹ ホームに戻る</button>');
-    $('mv-app').href=APP_URL;
+    $('mv-app').href=MV_AND?AND_STORE:APP_URL;if(MV_AND)$('mv-tf').href=AND_JOIN;
     var mark=function(){mvSet(MV_KEY,'1')};
     mvOn('mv-tf',mark);mvOn('mv-app',mark);
     mvOn('mv-send',function(){mark();mvSend()});
@@ -9295,6 +9308,7 @@ var Calc=(function(){
     trSeal(trCollect()).then(function(sl){
       return api('transferPut',{blob:sl.blob}).then(function(j){
         var url='taxilabo://transfer#'+j.id+'.'+sl.key+b64u(new TextEncoder().encode(JSON.stringify({k:K,n:S.me.nick||S.me.name||''})));
+        if(MV_AND)['mv-tf','mv-app'].forEach(function(x){$(x).closest('.mv-card').hidden=true});
         setMsg(msg,'');btn.parentNode.removeChild(btn);$('mv-lead').textContent='移す準備ができました。「アプリで開く」を押してください。'; // ボタンは「アプリで開く」1つに入れ替える
         var a=document.createElement('a');a.className='mv-b';a.textContent='アプリで開く';a.href=url;$('mv-go').appendChild(a);
         var again=document.createElement('button');again.type='button';again.className='mv-b l';again.id='mv-again';again.textContent='はじめからやり直す';again.addEventListener('click',mvSteps);$('mv-go').appendChild(again);
@@ -9327,7 +9341,7 @@ var Calc=(function(){
     btn.addEventListener('click',function(){
       setMsg(msg,'');
       authLib().then(function(){
-        authNative('apple',function(r){
+        authNative(MV_AND?'google':'apple',function(r){
           if(!r||r.error||!r.data||!r.data.session){fail('ログインできませんでした。もう一度お試しください。');return}
           AUTH.session=r.data.session;ok();
         },fail);
@@ -9337,11 +9351,11 @@ var Calc=(function(){
   // ③ 記録が届いた（ログインの前）
   function mvArrived(note){
     var p=trLoad();if(!p){location.reload();return}
-    mvPage('<div class="mv-card"><h4>'+esc(p.n?p.n+'さんの記録が届きました':'記録が届きました')+'</h4><p>Apple でログインすると、続きから使えます。ログインにお金はかかりません。<br>iPhone の顔認証か、画面を開く時の数字で入れます。</p><p><b>'+esc(p.n?p.n+'さんでない時は、下の「自分の記録ではない」を押してください。':'自分で移す操作をしていない時は、下の「自分の記録ではない」を押してください。')+'</b></p><button type="button" class="mv-b k" id="mv-apple">Apple で続ける</button><button type="button" class="mv-b s" id="mv-notme">自分の記録ではない</button><p class="msg" id="mv-msg" aria-live="polite" style="margin:6px 0 0"></p></div>'+
+    mvPage('<div class="mv-card"><h4>'+esc(p.n?p.n+'さんの記録が届きました':'記録が届きました')+'</h4><p>'+(MV_AND?'Google でログインすると、続きから使えます。お金はかかりません。<br>招待のメールが届いた Gmail を選んでください。':'Apple でログインすると、続きから使えます。ログインにお金はかかりません。<br>iPhone の顔認証か、画面を開く時の数字で入れます。')+'</p><p><b>'+esc(p.n?p.n+'さんでない時は、下の「自分の記録ではない」を押してください。':'自分で移す操作をしていない時は、下の「自分の記録ではない」を押してください。')+'</b></p><button type="button" class="mv-b'+(MV_AND?'':' k')+'" id="mv-apple">'+(MV_AND?'Google':'Apple')+' で続ける</button><button type="button" class="mv-b s" id="mv-notme">自分の記録ではない</button><p class="msg" id="mv-msg" aria-live="polite" style="margin:6px 0 0"></p></div>'+
       '<div class="mv-card"><p>今までのページは、アプリでログインした日から14日間使えます。その後は開けなくなります。これからは、このアプリを使ってください。</p></div>');
     if(note)setMsg($('mv-msg'),note,true);
     // 自分の記録ではない：この電話の控えだけを消して⑤へ（裏の預かりと、今までのページの記録には触らない）
-    mvOn('mv-notme',function(){trClear(p.id);MV.on=false;MV.busy=false;mvAsk()});
+    mvOn('mv-notme',function(){trClear(p.id);MV.on=false;MV.busy=false;if(MV_AND)location.reload();else mvAsk()});
     mvApple(mvLink);
   }
   // うまくいかなかった時の画面。btns：[[文字,することの関数],…]（1つ目が主なボタン）
@@ -9393,7 +9407,7 @@ var Calc=(function(){
       var mg=trMerge(items);
       var fin=function(useMoved){
         try{Object.keys(mg.cur).forEach(function(k){localStorage.setItem(k,mg.cur[k])});if(useMoved)mg.conflict.forEach(function(k){localStorage.setItem(k,items[k])})}
-        catch(e){mvFail('受け取れませんでした',['保存する場所がいっぱいのようです。',MV_KEEP,'iPhone の空きを増やしてから、今までのページで、もう一度「記録をアプリに移す」を押してください。'],[['日報を開く',mvQuit(p.id)]]);return}
+        catch(e){mvFail('受け取れませんでした',['保存する場所がいっぱいのようです。',MV_KEEP,(MV_AND?'スマホの':'iPhone の')+'空きを増やしてから、今までのページで、もう一度「記録をアプリに移す」を押してください。'],[['日報を開く',mvQuit(p.id)]]);return}
         MV.busy=false;trClear(p.id);
         mvDone(days,Object.keys(items).filter(function(k){return /^nippo_meisai_\d{4}-\d{2}-\d{2}$/.test(k)}).length,p.linkedAt);
       };
