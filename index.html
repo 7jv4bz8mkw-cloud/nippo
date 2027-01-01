@@ -563,6 +563,8 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px;borde
 .migqr{display:block;width:232px;height:232px;margin:0 auto;background:#fff;border-radius:10px}
 .migcode{margin:0;font-size:19px;font-weight:700;letter-spacing:.04em;text-align:center;user-select:all;-webkit-user-select:all}
 .migok{width:56px;height:56px;border-radius:28px;background:var(--good-soft);color:var(--good);font-size:30px;line-height:56px;margin:0 auto 10px;font-weight:700}
+.thumb.hk{width:100%;max-height:150px;object-fit:cover;object-position:top}.thumb.hk.low{max-height:70px}
+.hkr{display:block}.hkr span{display:block}.hkr b{display:block;text-align:left;font-size:15px;line-height:1.55;font-weight:500}
 .linkrow{font-size:16px;padding:14px 2px}
 .linkrow small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .ro{padding:9px 0}.ro span{font-size:14px}.ro b{font-size:16px}
@@ -1573,6 +1575,8 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
     <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="true">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button><button type="button" role="tab" data-home="event" aria-selected="false" class="ev-tab" hidden>イベント</button></div>
     <button type="button" class="hw-band mini" id="hw-home" hidden></button>
     <!-- 2026-12-31 の朝に写真を読み取れなかった人へのお知らせ（noticeRetry）。2027年になったら消してよい -->
+    <!-- 直してもらうために送った写真の知らせ（裏の load が held を返した時だけ。2027-01-02 本人。仕様：写真の預かりの仕様.md） -->
+    <div class="card" id="nt-held" role="status" style="border:2px solid var(--accent)" hidden><b style="display:block;font-size:16px;line-height:1.45" id="nt-held-t"></b><p style="margin:6px 0 0;font-size:15px;line-height:1.6" id="nt-held-p"></p><button type="button" class="btn sub wide" id="nt-held-x" style="margin-top:12px">閉じる</button></div>
     <div class="card" id="nt-retry" role="status" style="border:2px solid var(--accent)" hidden><b style="display:block;font-size:16px;line-height:1.45">今朝、写真を読み取れませんでした。<span style="display:inline-block">すみません</span></b><p style="margin:6px 0 0;font-size:15px;line-height:1.6">直ったので、12/30に出庫した日報の写真を、もう一度送ってください。<span id="nt-retry-rank">今夜0時までに送ると、ランキングに入ります。</span></p><button type="button" class="btn wide" id="nt-retry-btn" style="margin-top:12px">写真を送る</button></div>
     <!-- プライバシーポリシーを2027-02-01に変えるお知らせ（noticePol）。2月になったら消してよい -->
     <div class="card" id="nt-pol" style="border:2px solid var(--accent)" hidden><b style="display:block;font-size:16px;line-height:1.45">2月1日から、<span style="display:inline-block">プライバシーポリシーを変えます</span></b><p style="margin:6px 0 0;font-size:15px;line-height:1.6">日報がうまく読み取れない時に写真を送ると、次から読めるように直す仕組みを始めるためです。写真を預かるのは、あなたがボタンを押した時だけです。運営者と、米国の会社の AI が見ます。預かった写真は、直したら消し、直せなくても30日で消します。電話を買い替えた時に、走った道などの記録も移せるようになります。していただくことはありません。</p><div style="display:flex;gap:8px;margin-top:10px"><a class="btn" style="flex:1;margin:0;text-align:center;text-decoration:none" href="https://legal.taxilab.app/notice-2027-02-01" data-doc="ポリシーを変えるお知らせ" target="_blank" rel="noopener noreferrer">くわしく見る</a><button type="button" class="btn sub" id="nt-pol-x" style="flex:1;margin:0">閉じる</button></div></div>
@@ -2141,7 +2145,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
           <li>写真は、数字を読み取るためだけに送ります。AIの学習には使われません。</li>
           <li>日報に書いてあるあなたの名前や、乗車地・降車地なども、一緒に送られます。</li>
           <li>送った写真は、Anthropic で30日以内に消えます（不正な利用の確認や法律のために、長く残ることもあります）。</li>
-          <li>写真は、この電話にも、アプリのサーバーにも残りません（アルバムから選んだ写真は、アルバムにそのまま残ります）。</li>
+          <li>写真は、この電話にも、アプリのサーバーにも残りません（アルバムから選んだ写真は、アルバムにそのまま残ります）。<span id="rp-holdnote" hidden>ただし、うまく読み取れない時に、あなたが「この写真を送って、直してもらう」を押した写真だけは、直すために預かります。</span></li>
           <li>売上・営業回数・乗務時間・ロングは、ランキングと平均のためにサーバーに残します。</li>
           <li>1回ごとの乗車の明細は、この電話の中だけに残します。</li>
           <li>お客さまの顔・名前など、日報のほかの物が写らないようにしてください。</li>
@@ -2149,6 +2153,46 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
         </ul>
         <p id="rp-pp" style="margin:10px 0 0" hidden><a id="rp-pplink" data-doc="プライバシーポリシー" target="_blank" rel="noopener noreferrer" style="color:var(--fg)">プライバシーポリシーを見る</a></p>
         <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="rp-cancel1">やめる</button><button type="button" class="btn" id="rp-agree">同意して、写真を送る</button></div></div>
+      </div>
+    </div>
+
+    <!-- うまく読み取れない日報の写真を、本人が押した時だけ送って、読めるように直してもらう（2027-01-02 本人。仕様：写真の預かりの仕様.md）。裏の load が hold を返した人にだけ出す -->
+    <div id="rp-ng" class="stack" hidden>
+      <div class="card">
+        <h2 style="font-size:18px">日報を読み取れませんでした</h2>
+        <img class="thumb hk" id="ng-thumb" alt="送った写真">
+        <p style="margin:10px 0 0;font-size:15px;line-height:1.6" id="ng-other" hidden>日報の写真ではないようです。ほかの写真を選んでいないか、確かめてください。</p><p class="t" style="margin:10px 0 12px">暗い・ぼやけている・傾いている写真は、撮り直すと読めることがあります。</p>
+        <button type="button" class="btn wide" id="ng-again" style="margin:0">写真を撮り直す</button>
+        <button type="button" class="btn sub wide" id="ng-hand" style="margin-top:8px">手で入れる</button>
+      </div>
+      <div class="card">
+        <b style="display:block;font-size:15px">はっきり写っているのに、読めない時</b>
+        <p class="t" style="margin:4px 0 12px">日報の形は会社ごとに違います。写真を送ってもらえれば、次から読めるように直します。</p>
+        <button type="button" class="btn sub wide" id="ng-hold" style="margin:0;font-weight:700">この写真を送って、直してもらう</button>
+      </div>
+    </div>
+    <div id="rp-hold" class="stack" hidden>
+      <div class="card">
+        <h2 style="font-size:18px">この写真を送りますか</h2>
+        <img class="thumb hk low" id="hk-thumb" alt="送る写真">
+        <img class="thumb hk low" id="hk-thumb2" alt="送る写真の2枚目" style="margin-top:6px" hidden>
+        <p style="margin:10px 0 4px;font-size:15px;line-height:1.6">次から読めるように、アプリの読み取りを直します。送っても、この日報は登録されません。</p>
+        <div class="ro hkr"><span>写真に入っている物</span><b>あなたの名前、乗車地・降車地など、日報に書いてあること</b></div>
+        <div class="ro hkr"><span>見る人</span><b>このアプリを作っている人（運営者）と、AI の Claude（米国の会社 Anthropic）だけ。会社やほかの利用者には見せません</b></div>
+        <div class="ro hkr"><span>消す時</span><b>直したら消します。直せなくても、30日で消します。Anthropic に送った分は、そこでも30日以内に消えます（安全のための調べで、長く残ることもあります）</b></div>
+        <p style="margin:10px 0 0;font-size:14px"><a id="hk-pp" data-doc="プライバシーポリシー" target="_blank" rel="noopener noreferrer" style="color:var(--fg)">プライバシーポリシーを見る</a></p>
+        <p class="msg" id="hk-msg" role="status"></p>
+      </div>
+      <div style="height:120px" aria-hidden="true"></div>
+      <div class="foot"><button type="button" class="btn wide" id="hk-send" style="margin:0">この写真を送って、直してもらう</button><button type="button" class="btn sub wide" id="hk-no" style="margin-top:8px">送らない</button></div>
+    </div>
+    <div id="rp-sent" class="stack" hidden>
+      <div class="card"><h2 style="font-size:18px">写真を受け取りました</h2><p style="margin:4px 0 0;font-size:15px;line-height:1.6">ありがとうございます。直したら、アプリを開いた時にお知らせします。</p></div>
+      <div class="card">
+        <b style="display:block;font-size:15px">この日報は、手で入れてください</b>
+        <p class="t" style="margin:4px 0 12px">手で入れた日報は、ランキングには入りませんが、あなたの今月の売上には入ります。あとで入れる時は、下の「日報を送る」から入れられます。</p>
+        <button type="button" class="btn wide" id="hs-hand" style="margin:0">手で入れる</button>
+        <button type="button" class="btn sub wide" id="hs-later" style="margin-top:8px">あとで入れる</button>
       </div>
     </div>
 
@@ -2177,6 +2221,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
           <img class="thumb" id="pp-thumb" alt="送った写真" hidden>
           <div class="warn" id="pp-warn" hidden></div>
           <div id="pp-ro"></div>
+          <button type="button" class="linkrow" id="pp-wrong" style="margin-top:4px" hidden><span>数字が違う時はこちら</span><span>›</span></button>
           <div class="wxbox" id="pp-wx" hidden></div>
           <div id="pp-band" hidden></div>
           <div id="pp-ride" hidden></div>
@@ -2228,6 +2273,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
             <b>今の読み取りを消して、写真を撮り直しますか？新しい写真を、もう1回読み取ります。</b>
             <div class="row"><button type="button" class="btn" id="pp-retakeyes">撮り直す</button><button type="button" class="btn sub" id="pp-retakeno">もどる</button></div>
           </div>
+          <div id="pp-holdbox" hidden><p class="t" style="margin:16px 0 8px">撮り直しても違う時は、写真を送ってもらえれば、次から正しく読めるように直します。</p><button type="button" class="btn sub wide" id="pp-hold" style="margin:0;font-weight:700">この写真を送って、直してもらう</button></div>
         </div>
       </div>
       <div class="foot" id="pp-foot"><div class="footbtns"><button type="button" class="btn sub" id="pp-cancel">やめる</button><button type="button" class="btn" id="pp-send">送信する</button></div></div>
@@ -3244,7 +3290,7 @@ var Calc=(function(){
     if(DEMO)return Demo.call(action,data||{});
     if(DEL.on&&action!=='deleteAccount')return Promise.reject(new Error('アカウントを消しています。'));
     if(API_URL.indexOf('【')>=0)return Promise.reject(Object.assign(new Error('設置がまだ終わっていません（裏のアドレスが入っていません）。'),{fatal:true}));
-    var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort()},action==='read'||action==='importRead'?90000:30000);
+    var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort()},action==='read'||action==='importRead'||action==='holdPhoto'?90000:30000);
     var go=function(t){
       var body=JSON.stringify(Object.assign({action:action,k:K},t?{t:t}:{},data||{}));
       return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,signal:ctrl.signal})
@@ -3255,7 +3301,7 @@ var Calc=(function(){
           return j;
         },function(){
           clearTimeout(to);
-          throw new Error('つながりませんでした。電波の良い所で、もう一度お試しください。');
+          throw Object.assign(new Error('つながりませんでした。電波の良い所で、もう一度お試しください。'),{net:true});
         });
     };
     return AUTH.sb&&AUTH.session?authToken().then(go):go(''); // ログインしている時だけ t（アクセストークン）を足す。合言葉だけの時は今までと同じ
@@ -3291,7 +3337,7 @@ var Calc=(function(){
   function barVisible(){
     if(!S.me||!S.me.configured||S.view==='msg')return false;
     if(S.view==='setup')return !S.firstTime&&S.setMode.panel==='skin';
-    if(S.view==='report')return RP.stage==='pick'&&!RP.consentOn;
+    if(S.view==='report')return (RP.stage==='pick'&&!RP.consentOn)||RP.stage==='ng'||RP.stage==='sent';
     if(S.view==='meisai'||S.view==='fb'||S.view==='pm'||S.view==='del'||S.view==='plan'||S.view==='plend'||S.view==='move'||S.view==='mig')return false;
     if(S.view==='im')return IM.stage==='pick'||IM.stage==='done'||IM.stage==='day'; // 読んでいる間・確かめる間は、下のボタンを出さない
     return true;
@@ -3383,8 +3429,15 @@ var Calc=(function(){
   // プライバシーポリシーを2027-02-01に変えるお知らせ（30日前までに知らせる決まり。2027-01-01 本人。01-02 に写真の預かりを足し、前のを閉じた人にも出すためキーを変えた）。「閉じる」を押すか、2月1日になると消える
   var POL_KEY='taxi-nippo-pol-0201b';
   function noticePol(){var x=null;try{x=localStorage.getItem(POL_KEY)}catch(e){}$('nt-pol').hidden=DEMO||!S.me||!!x||Calc.jstNow(Date.now()).iso>='2027-02-01'}
+  // 直してもらうために送った写真の知らせ。古い物から1件ずつ。「閉じる」を押すまで出る
+  function noticeHeld(){
+    var x=(S.held||[])[0],on=!!(x&&S.me&&S.me.configured);$('nt-held').hidden=!on;if(!on)return;
+    var d=String(x.date||'').split('-'),bad=x.why==='wrong',when=Number(d[1])+'月'+Number(d[2])+'日に送ってもらった写真です。',fixed=x.state==='fixed';
+    $('nt-held-t').innerHTML=fixed?'送ってもらった日報を、<span style="display:inline-block">読めるように直しました</span>':'送ってもらった日報は、<span style="display:inline-block">まだ'+(bad?'正しく':'')+'読めるように直せていません</span>';
+    $('nt-held-p').textContent=when+(fixed?'次の日報から、写真で送れます。お預かりした写真は消しました。ご協力ありがとうございました。':'30日がたったので、お預かりした写真は消しました。申し訳ありませんが、'+(bad?'同じ形の日報は、数字が違うことがあります。送信する前に、写真の日報と同じか確かめてください。':'同じ形の日報は、今は写真で読めません。手で入れてください。'));
+  }
   function renderHomeTop(cs){
-    noticeRetry();noticePol();
+    noticeRetry();noticePol();noticeHeld();
     var s=cs.s,doc=cs.doc,t=cs.t,tr=todayReport(),hand=!Calc.tabAccess(S.me).photo;
     $('td-todo').classList.toggle('done',!!tr);
     $('td-todo').hidden=!tr; // まだのときの「今日の日報は、まだです」は出さない（覚えてる人は真ん中のボタンで送る。2026-12-09 本人）
@@ -4301,7 +4354,7 @@ var Calc=(function(){
     var imAsk=function(id){
       if(imConsented()){imChoose(id);return}
       IM.pending=id;setMsg($('im-msg'),'');
-      $('im-pp').hidden=!PRIVACY_URL;if(PRIVACY_URL)$('im-pplink').href=PRIVACY_URL;
+      $('im-pp').hidden=!PRIVACY_URL;if(PRIVACY_URL)$('im-pplink').href=ppUrl();
       imSetStage('consent');
     };
     $('im-bimg').addEventListener('click',function(){imAsk('im-img')});
@@ -6142,7 +6195,7 @@ var Calc=(function(){
   }
   // 記録から開いた日の画面（写真の日報＝apps、手で入れた日報＝edit）だけ、左上に「戻る」を出す（2026-11-24 本人）
   function rpBackShow(s){$('rp-back').hidden=!((s==='photo'&&RP.mode==='apps')||(s==='check'&&RP.edit))}
-  function rpStage(s){RP.stage=s;rpBackShow(s);$('rp-pick').hidden=s!=='pick';$('rp-wait').hidden=s!=='wait';$('rp-look').hidden=s!=='look';$('rp-check').hidden=s!=='check';$('rp-photo').hidden=s!=='photo';if(S.me){updateChrome();renderHead()}}
+  function rpStage(s){RP.stage=s;rpBackShow(s);$('rp-pick').hidden=s!=='pick';$('rp-wait').hidden=s!=='wait';$('rp-look').hidden=s!=='look';$('rp-check').hidden=s!=='check';$('rp-photo').hidden=s!=='photo';$('rp-ng').hidden=s!=='ng';$('rp-hold').hidden=s!=='hold';$('rp-sent').hidden=s!=='sent';if(S.me){updateChrome();renderHead()}}
   // 同じ日がもう入っている時の確かめ：今入っている数字と新しい数字を横に並べる（2026-12-01 本人）
   function fillConfirm(id,e,n){
     var f=function(o,k){if(!o||o[k]==null)return '—';return k==='sales'?yen(o[k]):k==='rides'?o[k]+'回':(o[k]?hmShort(o[k]):'—')};
@@ -6932,6 +6985,7 @@ var Calc=(function(){
     var th=$('pp-thumb');if(!apps&&RP.thumb){th.src=RP.thumb;th.hidden=false}else{th.removeAttribute('src');th.hidden=true}
     var wb=$('pp-warn');wb.hidden=!(warns&&warns.length);wb.innerHTML=(warns||[]).map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
     $('pp-okwrap').hidden=apps;$('pp-ok').checked=false;$('pp-retakewrap').hidden=apps;$('pp-retakeask').hidden=true;
+    var hk=!apps&&!!S.hold&&!!RP.img1;$('pp-wrong').hidden=!hk;$('pp-holdbox').hidden=!hk; // 直してもらえる人だけ
     $('pp-second').hidden=apps;$('pp-add2pick').hidden=true;
     $('pp-crowdcard').hidden=apps;if(!apps)setCrowd('pp',RP.crowd_pp);
     wxBox('pp-wx',apps?r.weather:null,r.date);dayBandBox('pp-band',apps?r.date:null);rideBox('pp-ride',apps?r:null,apps?r.date:null);gpsCheck(apps?r.date:null); // 天気は、送った後のその日の画面だけ
@@ -6960,7 +7014,8 @@ var Calc=(function(){
   function showPickMain(){RP.consentOn=false;$('rp-main').hidden=false;$('rp-consent').hidden=true}
   function showConsent(pending){
     RP.pending=pending||null;RP.consentOn=true;$('rp-main').hidden=true;$('rp-consent').hidden=false;
-    $('rp-pp').hidden=!PRIVACY_URL;if(PRIVACY_URL)$('rp-pplink').href=PRIVACY_URL; // ページを公開するまでは出さない
+    $('rp-holdnote').hidden=!S.hold;
+    $('rp-pp').hidden=!PRIVACY_URL;if(PRIVACY_URL)$('rp-pplink').href=ppUrl(); // ページを公開するまでは出さない
     $('rp-agree').textContent=pending?'同意して、写真を送る':'とじる';$('rp-cancel1').hidden=!pending;
     updateChrome();window.scrollTo(0,0);
   }
@@ -6969,7 +7024,7 @@ var Calc=(function(){
     if(RP.held){var was=S.view==='report';show('report');showToast(was?'読み取った日報は、この画面のままです':'読み取った日報の画面に戻りました');return}
     setMemo('pp','',true); // 新しく送る時はメモを空にする（読み取った日報の画面に戻すだけの時は残す）
     setMsg($('rp-pickmsg'),'');showPickMain();rpStage('pick');$('in-cam').value='';$('in-file').value='';
-    RP.ticket='';RP.img1=null;RP.img2=null;RP.cur=null; // 写真は残さない
+    RP.ticket='';RP.img1=null;RP.img2=null;RP.bad2=null;RP.handR=null;RP.cur=null; // 写真は残さない
     var hand=!Calc.tabAccess(S.me).photo; // 手書き日報の人は「手で入れる」だけ
     $('rp-cam').hidden=hand;$('rp-file').hidden=hand;$('rp-straight').hidden=hand;$('rp-privacy').hidden=hand;$('rp-nophoto-h').hidden=hand;
     $('rp-old').hidden=!!hand; /* 写真を送る人だけに出す（2026-11-20 本人） */
@@ -7111,10 +7166,11 @@ var Calc=(function(){
   // 確かめたあと「読み取る」を押した時だけ、AIに送る
   function readFirst(dataUrl){
     rpStage('wait');RP.held=true;RP.mode='photo';RP.crowd_pp='';RP.rows=null;RP.inTax=null;RP.autoSig='';$('pp-autonote').hidden=true;
-    RP.thumb=dataUrl;RP.img1=dataUrl.split(',')[1];RP.img2=null;
+    RP.thumb=dataUrl;RP.img1=dataUrl.split(',')[1];RP.img2=null;RP.bad2=null;
     $('rp-wthumb').src=dataUrl;$('rp-wthumb').hidden=false;
     $('rp-waittext').textContent='写真を読み取っています';$('rp-waitsub').textContent='10秒ほどかかります。このまま待ってください。';
     api('read',{b64:RP.img1,mediaType:'image/jpeg'}).then(function(j){
+      if(j.notReport&&S.hold&&!j.busy){readNg(true);return}
       if(j.notReport){RP.held=false;rpStage('pick');setMsg($('rp-pickmsg'),'日報の写真ではないようです。日報全体が写った写真を選び直すか、手で入れてください。',true);return}
       RP.ticket=j.ticket;
       var wl=(j.plan.warnings||[]).slice();if(j.plan.night)wl.push('夜中（'+Calc.dayCutOf(S.me)+'時より前）の出庫なので、前の日の日報にしています。');if(j.report.note)wl.push('読み取りの時のメモ：'+j.report.note);
@@ -7125,8 +7181,48 @@ var Calc=(function(){
       if(ex&&ex.crowd)setCrowd('pp',ex.crowd); // 送り直す時、前に選んだ街の人の多さが消えないように、最初から選んでおく（2026-12-30 本人）
       if(RP.rows)markMaker();haishaFill();
     },function(e){
+      if(e.code==='unread'&&S.hold){readNg();return} // 写真が原因の時だけ。電波・AIの止まり・1日の回数の時は、今までの文を出す
       RP.held=false;rpStage('pick');
       setMsg($('rp-pickmsg'),e.message==='decode'?'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。手で入れることもできます。':e.message+' 手で入れることもできます。',true);
+    });
+  }
+  // 読み取れなかった時の画面と、「この写真を送って、直してもらう」（2027-01-02 本人。仕様：写真の預かりの仕様.md）
+  var HOLD_PP='https://legal.taxilab.app/privacy-2027-02-01'; // 写真の預かりを書いたポリシー
+  function ppUrl(){return S.hold?HOLD_PP:PRIVACY_URL} // 預かりが使える人には、預かりを書いた方を開く
+  function readNg(other){$('ng-other').hidden=!other;RP.held=false;RP.ticket='';$('ng-thumb').src=RP.thumb;rpStage('ng');window.scrollTo(0,0)}
+  function holdOpen(from){
+    if(!RP.img1||!S.hold)return;
+    RP.holdFrom=from;$('hk-thumb').src='data:image/jpeg;base64,'+RP.img1;
+    var two=RP.bad2||RP.img2;$('hk-thumb2').hidden=!two;if(two)$('hk-thumb2').src='data:image/jpeg;base64,'+two;else $('hk-thumb2').removeAttribute('src');
+    $('hk-pp').href=HOLD_PP;setMsg($('hk-msg'),'');rpStage('hold');window.scrollTo(0,0);
+  }
+  function holdSend(){
+    if(RP.holding||!RP.img1)return;
+    var b=$('hk-send'),n=$('hk-no'),t=b.textContent,im=function(x){return {b64:x,mediaType:'image/jpeg'}};
+    var two=RP.bad2||RP.img2; // 読めなかった2枚目があれば、それを送る
+    RP.holding=true;b.disabled=n.disabled=true;b.textContent='送っています';setMsg($('hk-msg'),'');
+    var fin=function(){RP.holding=false;b.disabled=n.disabled=false;b.textContent=t};
+    api('holdPhoto',{why:RP.holdFrom==='photo'?'wrong':'unread',images:two?[im(RP.img1),im(two)]:[im(RP.img1)]}).then(function(){
+      fin();RP.handR=RP.holdFrom==='photo'?RP.cur:null;RP.held=false;RP.ticket='';RP.thumb='';RP.img1=null;RP.img2=null;RP.bad2=null;RP.cur=null;RP.rows=null; // 送った後、写真は電話に残さない
+      ['ng-thumb','hk-thumb','hk-thumb2','rp-wthumb','pp-thumb'].forEach(function(i){$(i).removeAttribute('src')});
+      rpStage('sent');window.scrollTo(0,0);
+    },function(e){fin();setMsg($('hk-msg'),e.message+(e.net?'写真はもう届いていることもあります。もう一度送っても、預かるのは1回分だけです。':''),true);$('hk-msg').scrollIntoView({block:'center'})});
+  }
+  function holdWire(){
+    $('ng-again').addEventListener('click',function(){openReport();window.scrollTo(0,0)});
+    $('ng-hand').addEventListener('click',function(){$('rp-hand').click()});
+    $('ng-hold').addEventListener('click',function(){holdOpen('ng')});
+    $('pp-hold').addEventListener('click',function(){holdOpen('photo')});
+    $('pp-wrong').addEventListener('click',function(){$('pp-retakewrap').scrollIntoView({block:'center',behavior:'smooth'})});
+    $('hk-send').addEventListener('click',holdSend);
+    $('hk-no').addEventListener('click',function(){rpStage(RP.holdFrom);window.scrollTo(0,RP.holdFrom==='photo'?document.body.scrollHeight:0)});
+    $('hs-hand').addEventListener('click',function(){
+      var r=RP.handR;if(!r){$('rp-hand').click();return}
+      RP.thumb='';RP.mode='hand';fillCheck({date:r.date,sales:r.sales,rides:r.rides,minutes:r.minutes,longFare:r.longFare,longFrom:r.longFrom,longTo:r.longTo,night:false},'',['読み取った数字を入れてあります。日報を見て、違う所を直してください。'],'hand');window.scrollTo(0,0);
+    });
+    $('hs-later').addEventListener('click',function(){show('today');window.scrollTo(0,0)});
+    $('nt-held-x').addEventListener('click',function(){
+      var x=(S.held||[]).shift();noticeHeld();if(x)api('heldSeen',{id:x.id}).then(null,function(){}); // 失敗したら、次に開いた時にもう一度出る
     });
   }
   // 2枚目（営業の続き）を足して、1枚目と一緒に読み直す。結果は新しい番号に置き換わる
@@ -7147,8 +7243,8 @@ var Calc=(function(){
       return api('read',{images:[{b64:RP.img1,mediaType:'image/jpeg'},{b64:img2,mediaType:'image/jpeg'}],prevTicket:RP.ticket||''}).then(function(j){return {j:j,img2:img2}});
     }).then(function(x){
       var j=x.j;
-      if(j.notReport){showPhoto('photo',RP.cur,RP.curWarn);Object.keys(keep).forEach(function(id){$(id).value=keep[id]});setMsg($('pp-msg'),'2枚目を読み取れませんでした。写真を撮り直してください。',true);return}
-      RP.img2=x.img2;RP.ticket=j.ticket;
+      if(j.notReport){if(!j.busy)RP.bad2=x.img2;showPhoto('photo',RP.cur,RP.curWarn);Object.keys(keep).forEach(function(id){$(id).value=keep[id]});setMsg($('pp-msg'),'2枚目を読み取れませんでした。写真を撮り直してください。',true);return}
+      RP.img2=x.img2;RP.bad2=null;RP.ticket=j.ticket;
       var wl=(j.plan.warnings||[]).slice();if(j.plan.night)wl.push('夜中（'+Calc.dayCutOf(S.me)+'時より前）の出庫なので、前の日の日報にしています。');if(j.report.note)wl.push('読み取りの時のメモ：'+j.report.note);
       var r0={date:j.plan.date,sales:j.report.sales,rides:j.report.rides,minutes:j.report.minutes,longFare:j.report.longFare,longFrom:j.report.longFrom,longTo:j.report.longTo,manual:false};
       RP.cur=r0;RP.curWarn=wl;RP.rows=Array.isArray(j.report.rows)?j.report.rows:null;RP.inTax=j.report.salesInTax==null?null:Number(j.report.salesInTax);
@@ -7156,6 +7252,7 @@ var Calc=(function(){
       Object.keys(keep).forEach(function(id){$(id).value=keep[id]});ppAppSummary();
       if(RP.rows)markMaker();if(untouched)haishaFill(); // 手で直していなければ、増えた明細で入れ直す
     },function(e){
+      if(e.code==='unread')RP.bad2=dataUrl.split(',')[1];
       showPhoto('photo',RP.cur,RP.curWarn);Object.keys(keep).forEach(function(id){$(id).value=keep[id]});
       setMsg($('pp-msg'),e.message==='decode'?'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。':e.message,true);
     });
@@ -7194,7 +7291,7 @@ var Calc=(function(){
     var i=S.reports.findIndex(function(d){return d.date===rep.date});
     if(i>=0){if(rep.memo===undefined&&!planCan('std'))rep.memo=S.reports[i].memo;if(rep.appUber===undefined){['appUber','appGo','appDidi','appOther','appTax','cntUber','cntGo','cntDidi','cntOther'].forEach(function(k){rep[k]=S.reports[i][k]})}S.reports[i]=rep}else S.reports.push(rep);
     S.reports.sort(function(a,b){return a.date<b.date?-1:1});
-    var edit=RP.edit;if(!edit){S.viewTerm=null;S.tdOpen=false}RP.saving=false;RP.held=false;RP.img1=null;RP.img2=null;
+    var edit=RP.edit;if(!edit){S.viewTerm=null;S.tdOpen=false}RP.saving=false;RP.held=false;RP.img1=null;RP.img2=null;RP.bad2=null;
     renderAll();show(edit?'records':'today'); // 送信のあとはホームに戻る
     showBanner(mdLabel(rep.date)+' の日報を保存しました');
     gdAfterSave(rep.date);
@@ -7249,6 +7346,7 @@ var Calc=(function(){
     $('in-cam2').addEventListener('change',function(){onSecondPhoto(this.files[0]);this.value=''});
     $('in-file2').addEventListener('change',function(){onSecondPhoto(this.files[0]);this.value=''});
     $('rp-hand').addEventListener('click',function(){RP.thumb='';RP.mode='hand';fillCheck({date:todayIso(),sales:null,rides:null,minutes:0,night:false},'',[],'hand')});
+    holdWire();
     $('rp-old').addEventListener('click',function(){$('rp-hand').click()});
     buildApps($('rp-appgrid'),'rp');buildApps($('pp-apps'),'pp');
     APPK.forEach(function(a){['a','n'].forEach(function(k){$('pp-'+k+'-'+a[0]).addEventListener('input',ppAppSummary)})});
@@ -7470,6 +7568,7 @@ var Calc=(function(){
   function applyLoaded(j,first){
     setTimeout(function(){try{if(S.me&&S.me.configured)tbSync()}catch(e){}},4000); // 時間帯の売上（30分ごとの合計）で、まだ送っていない日を送る（2026-12-10 本人）
     S.me=j.me;S.reports=j.reports||[];S.terms=j.terms||{};S.hwy=j.hwy||null;
+    S.hold=j.hold===true;S.held=Array.isArray(j.held)?j.held:[];
     S.blocks=j.blocks||0;blRow(); // ブロックした人の数（0人の時は、裏が項目を付けない）
     S.plan=planRead(j.plan);S.reacts=j.reacts||null;if(S.reacts)S.reacts.days=S.reacts.days.filter(function(x){return x.good>0});rxCard();
     setTimeout(gpsPlanSend,0);
@@ -8622,7 +8721,7 @@ var Calc=(function(){
     else if(store)h+='<button type="button" class="btn wide sub" data-planmanage="1" style="margin:0">解約・支払いの確認</button>';
     var link=function(url,name){return url?'<a href="'+esc(url)+'" data-doc="'+name+'" target="_blank" rel="noopener noreferrer">'+name+'</a>':'<span>'+name+'（準備中）</span>'};
     h+='<p class="t" style="margin:0">解約するまで、'+(y?'毎年':'毎月')+'自動で更新されます。App Store からいつでも解約できます。値段は税込です。</p>'+
-      '<div class="pl-links">'+link(TERMS_URL,'利用規約')+link(PRIVACY_URL,'プライバシーポリシー')+(store&&login?'<button type="button" data-restore="1"'+(PL.busy?' disabled':'')+'>購入を復元</button>':'')+'</div>';
+      '<div class="pl-links">'+link(TERMS_URL,'利用規約')+link(ppUrl(),'プライバシーポリシー')+(store&&login?'<button type="button" data-restore="1"'+(PL.busy?' disabled':'')+'>購入を復元</button>':'')+'</div>';
     el.innerHTML=h;
   }
   function planSay(text,err){
