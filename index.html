@@ -9430,10 +9430,10 @@ var Calc=(function(){
   }
   // ⑤ 届いた記録もログインも専用アドレスも無しで開いた時
   function mvAsk(){
-    mvPage('<div class="mv-card"><h4>今まで、日報のページを使っていましたか</h4><p>使っていた人は、今までの記録をこのアプリに移せます。</p></div>'+
-      '<button type="button" class="mv-ch p" id="mv-used"><span><b>使っていた</b><small>今までの記録を移します</small></span><span>›</span></button>'+
+    mvPage('<div class="mv-card"><h4>Taxi Lab を使ったことがありますか</h4></div>'+
       '<button type="button" class="mv-ch" id="mv-new"><span><b>はじめて使う</b><small>新しく始めます</small></span><span>›</span></button>'+
-      '<button type="button" class="mv-b l" id="mv-before">このアプリで前にログインした方はこちら</button>');
+      '<button type="button" class="mv-ch" id="mv-before"><span><b>このアプリを使っていた</b><small><span style="display:inline-block">機種変更した方、</span><span style="display:inline-block">アプリを入れ直した方。</span><span style="display:inline-block">前と同じログインで入ります</span></small></span><span>›</span></button>'+
+      '<button type="button" class="mv-ch" id="mv-used" style="margin-top:28px"><span><b><span style="display:inline-block">公開前からテスターとして、</span><span style="display:inline-block">ブラウザの日報ページを</span><span style="display:inline-block">使っていた</span></b><small>今までの記録をこのアプリに移します</small></span><span>›</span></button>'); // 2027-01-01 本人：機種変更した人の入口を大きく。ブラウザの人の入口は1段空けて、押せると分かる白い枠
     mvOn('mv-used',function(){mvHow(mvAsk)});
     mvOn('mv-new',mvFirst);
     mvOn('mv-before',function(){showLogin('ログインして使います','Apple か Google でログインしてください。',false);$('msg-box').appendChild(mkBtn('戻る',true,function(){$('msg-box').hidden=true;mvAsk()}))}); // Google の人も戻れるように、今のログイン画面
