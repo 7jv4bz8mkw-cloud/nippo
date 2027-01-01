@@ -1574,6 +1574,8 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
     <button type="button" class="hw-band mini" id="hw-home" hidden></button>
     <!-- 2026-12-31 の朝に写真を読み取れなかった人へのお知らせ（noticeRetry）。2027年になったら消してよい -->
     <div class="card" id="nt-retry" role="status" style="border:2px solid var(--accent)" hidden><b style="display:block;font-size:16px;line-height:1.45">今朝、写真を読み取れませんでした。<span style="display:inline-block">すみません</span></b><p style="margin:6px 0 0;font-size:15px;line-height:1.6">直ったので、12/30に出庫した日報の写真を、もう一度送ってください。<span id="nt-retry-rank">今夜0時までに送ると、ランキングに入ります。</span></p><button type="button" class="btn wide" id="nt-retry-btn" style="margin-top:12px">写真を送る</button></div>
+    <!-- プライバシーポリシーを2027-02-01に変えるお知らせ（noticePol）。2月になったら消してよい -->
+    <div class="card" id="nt-pol" style="border:2px solid var(--accent)" hidden><b style="display:block;font-size:16px;line-height:1.45">2月1日から、<span style="display:inline-block">プライバシーポリシーを変えます</span></b><p style="margin:6px 0 0;font-size:15px;line-height:1.6">電話を買い替えた時に、全乗車明細や走った道を新しい電話へ移せるようにするためです。この機能を使わない人は、今までと同じです。していただくことはありません。</p><div style="display:flex;gap:8px;margin-top:10px"><a class="btn" style="flex:1;margin:0;text-align:center;text-decoration:none" href="https://legal.taxilab.app/notice-2027-02-01" data-doc="ポリシーを変えるお知らせ" target="_blank" rel="noopener noreferrer">くわしく見る</a><button type="button" class="btn sub" id="nt-pol-x" style="flex:1;margin:0">閉じる</button></div></div>
     <div class="todo" id="td-todo"><div><b id="td-todo-t">今日の日報は、まだです</b><span class="t" id="td-todo-s">帰ったら、写真を1枚送るだけ</span></div><button type="button" class="btn" id="td-todo-btn">送る</button></div>
     <!-- 今月の目標の枠は今日の画面では出さない（今月のタブに残る。今日の売上を1画面に収めるため。2026-12-13 本人） -->
     <div class="card" id="hm-goal" style="display:none">
@@ -3375,8 +3377,11 @@ var Calc=(function(){
       !S.reports.some(function(r){return !r.manual&&r.date==='2026-12-30'});
     $('nt-retry').hidden=!on;$('nt-retry-rank').hidden=!(S.me&&S.me.rankJoin);
   }
+  // プライバシーポリシーを2027-02-01に変えるお知らせ（30日前までに知らせる決まり。2027-01-01 本人）。「閉じる」を押すか、2月1日になると消える
+  var POL_KEY='taxi-nippo-pol-0201';
+  function noticePol(){var x=null;try{x=localStorage.getItem(POL_KEY)}catch(e){}$('nt-pol').hidden=DEMO||!S.me||!!x||Calc.jstNow(Date.now()).iso>='2027-02-01'}
   function renderHomeTop(cs){
-    noticeRetry();
+    noticeRetry();noticePol();
     var s=cs.s,doc=cs.doc,t=cs.t,tr=todayReport(),hand=!Calc.tabAccess(S.me).photo;
     $('td-todo').classList.toggle('done',!!tr);
     $('td-todo').hidden=!tr; // まだのときの「今日の日報は、まだです」は出さない（覚えてる人は真ん中のボタンで送る。2026-12-09 本人）
@@ -3450,6 +3455,7 @@ var Calc=(function(){
     setupHaisha();setupPay();
     $('td-reopen').addEventListener('click',function(){S.tdOpen=true;renderToday()});
     $('nt-retry-btn').addEventListener('click',function(){openReport()});
+    $('nt-pol-x').addEventListener('click',function(){try{localStorage.setItem(POL_KEY,'1')}catch(e){}$('nt-pol').hidden=true});
     $('td-todo-btn').addEventListener('click',function(){var r=todayReport();if(r)openDay(r,'');else openReport()});
     $('hm-setgoal').addEventListener('click',function(){S.moGoalOpen=true;goTab('month')});
     [].forEach.call(document.querySelectorAll('.hseg button'),function(b){b.addEventListener('click',function(){$('hw-sheet').hidden=true;goTab(b.dataset.home)})});
@@ -8909,7 +8915,8 @@ var Calc=(function(){
   // 走った道のファイルはアプリの中にあるので、アプリ（lib/move_side.dart）に頼む。TaxiMove が無い古い版・ブラウザでは、何も出さない
   var MIG={n:0,cb:{},run:0,user:null,stage:'',timer:null,code:null,to:'ios',info:null};
   var MIG_OUT='taxi-nippo-move-out',MIG_ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',MIG_SALT='taxilab-move-1',MIG_PART=1500000;
-  function migOn(){if(AUTH.session)MIG.user=AUTH.session.user;return !!(window.TaxiMove&&TaxiMove.postMessage)&&!DEMO&&!!MIG.user}
+  var MIG_FROM='2027-02-01'; // この日から入口を出す（プライバシーポリシーを変える日。30日前までに知らせる決まりのため）
+  function migOn(){if(Calc.jstNow(Date.now()).iso<MIG_FROM)return false;if(AUTH.session)MIG.user=AUTH.session.user;return !!(window.TaxiMove&&TaxiMove.postMessage)&&!DEMO&&!!MIG.user}
   function migRow(){$('my-mig').hidden=!migOn()}
   function migApp(op,data,ms){
     return new Promise(function(ok,ng){
