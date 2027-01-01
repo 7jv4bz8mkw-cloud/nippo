@@ -2000,6 +2000,23 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
         <p class="msg" id="im-del-msg" role="status" aria-live="polite"></p>
       </div>
     </div>
+    <!-- 取り込みの前の同意（2027-01-01 本人）。日報の写真と同じく、はじめに1回だけ出す -->
+    <div class="card" id="im-consent" hidden>
+      <h2 style="font-size:18px">写真・ファイルの読み取りについて</h2>
+      <p class="t" style="margin:0 0 8px">はじめに1回だけ、確かめてください。</p>
+      <p class="lead1">選んだ写真やファイルを、AIの会社 Anthropic（アメリカ）へ送って、日付と売上などを読み取ります。</p>
+      <ul style="margin:8px 0 0;padding-left:1.2em;line-height:1.7">
+        <li>選ぶと、すぐに送って読み取ります。記録に入れる前に、読み取った数字を確かめられます。</li>
+        <li>数字を読み取るためだけに送ります。AIの学習には使われません。</li>
+        <li>写真やファイルにあなたの名前や場所などが入っている時は、それも一緒に送られます。</li>
+        <li>送った写真やファイルは、Anthropic で30日以内に消えます（不正な利用の確認や法律のために、長く残ることもあります）。</li>
+        <li>写真やファイルは、アプリにも、アプリのサーバーにも残りません（スマホにある元の写真やファイルは、そのまま残ります）。</li>
+        <li>お客さまの名前など、ほかの人の情報が入っていない物を選んでください。</li>
+        <li>同意しない時は、マイページの「過去の月の数字を入れる」から、月ごとの数字を手で入れられます。</li>
+      </ul>
+      <p id="im-pp" style="margin:10px 0 0" hidden><a id="im-pplink" data-doc="プライバシーポリシー" target="_blank" rel="noopener noreferrer" style="color:var(--fg)">プライバシーポリシーを見る</a></p>
+      <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="im-no">やめる</button><button type="button" class="btn" id="im-agree">同意して、選ぶ</button></div></div>
+    </div>
     <div id="im-read" class="stack" hidden>
       <div class="card" style="text-align:center;padding:28px 14px"><i class="imsp" aria-hidden="true"></i><h4 style="margin:12px 0 4px">読んでいます…</h4><p class="t" id="im-read-t" style="margin:0">数秒かかります。このまま待ってください。</p></div>
       <p class="t">読んだ内容は、次の画面で確かめてから入れます。まだ何も入っていません。</p>
@@ -4036,9 +4053,9 @@ var Calc=(function(){
   function imMD(iso){return iso.slice(5).replace('-','/')}
   function imSetStage(st){
     IM.stage=st;
-    ['pick','read','check','day','done'].forEach(function(k){$('im-'+k).hidden=k!==st});
+    ['pick','consent','read','check','day','done'].forEach(function(k){$('im-'+k).hidden=k!==st});
     $('im-bk').hidden=st==='done';
-    $('im-back').textContent=st==='check'?'‹ やり直す':st==='day'?'‹ 記録':'‹ マイページ';
+    $('im-back').textContent=st==='check'?'‹ やり直す':st==='consent'?'‹ 戻る':st==='day'?'‹ 記録':'‹ マイページ';
     updateChrome();window.scrollTo(0,0);
   }
   function imPickRender(){
@@ -4048,6 +4065,7 @@ var Calc=(function(){
     $('im-have-t').textContent=ds.length?ds.length+'日分（'+imMD(ds[0])+'〜'+imMD(ds[ds.length-1])+'）が入っています。同じ日をもう一度取り込むと、新しい数字に替わります。':'';
     setMsg($('im-msg'),'');setMsg($('im-del-msg'),'');
   }
+  function imConsented(){try{return /^v1 /.test(localStorage.getItem('nippo_consent_import')||'')}catch(e){return false}}
   function imOpen(){imPickRender();imSetStage('pick');show('im')}
   // ファイルの文字：UTF-8 で読み、だめなら Shift_JIS（日本のアプリの CSV に多い）
   function imDecode(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){try{return new TextDecoder('shift_jis').decode(buf)}catch(e2){return new TextDecoder('utf-8').decode(buf)}}}
@@ -4253,9 +4271,23 @@ var Calc=(function(){
   }
   function imWire(){
     $('my-import').addEventListener('click',imOpen);
-    $('im-back').addEventListener('click',function(){if(IM.stage==='day'){imDayClose();imDayBack()}else if(IM.stage==='check'){IM.rows=[];imPickRender();imSetStage('pick')}else{IM.run++;show('my')}});
-    $('im-bimg').addEventListener('click',function(){$('im-img').value='';$('im-img').click()});
-    $('im-bfile').addEventListener('click',function(){$('im-file').value='';$('im-file').click()});
+    $('im-back').addEventListener('click',function(){if(IM.stage==='day'){imDayClose();imDayBack()}else if(IM.stage==='check'){IM.rows=[];imPickRender();imSetStage('pick')}else if(IM.stage==='consent'){IM.pending=null;imSetStage('pick')}else{IM.run++;show('my')}});
+    // はじめて選ぶ時だけ、先に同意の画面を出す（2027-01-01 本人）。同意した日時は、この電話の中に残す
+    var imChoose=function(id){$(id).value='';$(id).click()};
+    var imAsk=function(id){
+      if(imConsented()){imChoose(id);return}
+      IM.pending=id;setMsg($('im-msg'),'');
+      $('im-pp').hidden=!PRIVACY_URL;if(PRIVACY_URL)$('im-pplink').href=PRIVACY_URL;
+      imSetStage('consent');
+    };
+    $('im-bimg').addEventListener('click',function(){imAsk('im-img')});
+    $('im-bfile').addEventListener('click',function(){imAsk('im-file')});
+    $('im-agree').addEventListener('click',function(){
+      var id=IM.pending;IM.pending=null;if(!id)return;
+      try{localStorage.setItem('nippo_consent_import','v1 '+new Date().toISOString())}catch(e){}
+      imSetStage('pick');imChoose(id);
+    });
+    $('im-no').addEventListener('click',function(){IM.pending=null;imSetStage('pick')});
     $('im-img').addEventListener('change',function(){imPickImages(this.files)});
     $('im-file').addEventListener('change',function(){imPickFile(this.files&&this.files[0])});
     $('im-read-x').addEventListener('click',function(){IM.run++;imPickRender();imSetStage('pick')});
