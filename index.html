@@ -1915,6 +1915,8 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
         <button type="button" class="linkrow" id="my-pastm"><span>過去の月の数字を入れる<small>使い始める前の月の合計を入れる</small></span><span>›</span></button>
         <button type="button" class="linkrow" id="my-mig" hidden><span>機種変更で記録を移す<small>新しいスマホに、明細や走った道を移す</small></span><span>›</span></button>
       </div>
+      <!-- 町の名前は国土地理院から。利用規約で出典が要る（2027-01-01 本人がマイページに1か所だけと決めた） -->
+      <div class="card" id="my-src"><h4>情報の出どころ</h4><p class="t" style="margin:0">乗車・降車の町の名前：<a href="https://www.gsi.go.jp/" target="_blank" rel="noopener" style="color:var(--accent)">国土地理院</a></p></div>
       <div class="card" id="au-card" hidden><h4>ログイン</h4><p class="t" id="au-t" style="margin:0 0 10px"></p><button type="button" class="btn wide sub" id="au-btn" style="margin:0"></button><p class="msg" id="au-msg" aria-live="polite"></p></div>
       <div class="card" id="tr-card" hidden><h4>アプリへ移す</h4><p class="t" style="margin:0 0 10px">いまこのブラウザに入っている記録（明細・配車ボタンの記録など）を、アプリへ移します。中身は電話の中で鍵をかけてから預けます。預かるのは48時間で、アプリが受け取ると消えます。</p><div id="tr-body"><button type="button" class="btn wide sub" id="tr-go" style="margin:0">アプリへ移す</button></div><p class="msg" id="tr-msg" aria-live="polite"></p></div>
       <div id="gd-lock" hidden></div>
