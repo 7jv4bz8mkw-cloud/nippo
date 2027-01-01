@@ -778,7 +778,7 @@ img.thumb{cursor:zoom-in}
 [data-skin="sky"] .need .t,[data-skin="sky"] .need .big,[data-skin="pink"] .need .t,[data-skin="pink"] .need .big{color:#fff}
 [data-skin="sky"] .need .mo-split.two>div+div,[data-skin="pink"] .need .mo-split.two>div+div{border-left-color:rgba(255,255,255,.7)}
 
-/* イベント情報（大阪）：2026-12-09 本人が案Aに決めた。ホームの「イベント」と、今日の終演ピークのカード */
+/* イベント情報：2026-12-09 本人が案Aに決めた。ホームの「イベント」と、今日の終演ピークのカード */
 :root{--ev-open:#cce3fd;--ev-show:#6aabf1;--ev-peak:#e8641e;--ev-x:#fbc3a6;--ev-cell:#eceff3}
 @media (prefers-color-scheme:dark){:root{--ev-open:#1f4777;--ev-show:#338ced;--ev-peak:#ff7a3a;--ev-x:#7a3a1c;--ev-cell:#232b37}}
 .hseg button.ev-tab[hidden]{display:none!important}
@@ -830,6 +830,7 @@ img.thumb{cursor:zoom-in}
 .ev-ticks{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));font-size:10.5px;color:var(--muted);margin-top:2px}
 .ev-ticks span{grid-column:span 4;white-space:nowrap}.ev-ticks span:last-child{grid-column:span 2}
 .ev-rain{color:var(--sat);font-weight:700;font-size:12.5px}#ev-today small.ev-rain{color:var(--sat)}
+.ev-nt{font-size:12.5px;font-weight:700;margin-top:4px}/* 終わる時刻が発表されていない催し（箱根駅伝・十日えびすなど。2026-12-31 本人） */
 .ev-pk{font-size:12.5px;margin-top:2px}.ev-pk em{font-style:normal;font-weight:700;color:var(--ev-peak)}
 
 /* ===== TAXI LAB（2026-12-09 本人：Geminiの参考案「シンプル案」を新しい標準に） =====
@@ -1612,7 +1613,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
     <div class="card" id="ev-today" hidden></div>
   </section>
 
-  <!-- ホーム：イベント（大阪。2026-12-09 本人） -->
+  <!-- ホーム：イベント（2026-12-09 本人） -->
   <section id="v-event" class="stack" hidden>
     <div class="seg big hseg" role="tablist" aria-label="ホームの切り替え"><button type="button" role="tab" data-home="today" aria-selected="false">今日</button><button type="button" role="tab" data-home="month" aria-selected="false">今月</button><button type="button" role="tab" data-home="event" aria-selected="true" class="ev-tab">イベント</button></div>
     <button type="button" class="hw-band" id="hw-band" aria-expanded="false" aria-controls="hw-sheet" hidden></button>
@@ -7263,9 +7264,9 @@ var Calc=(function(){
 
   // ===== まとめ =====
   function renderAll(){renderHead();renderToday();renderMonth();renderEvents();renderRecords();if(S.view==='rank')renderRank();if(S.view==='compare')renderCompare();if(S.view==='tband')renderTband();planApply()}
-  // ===== イベント情報（大阪だけ。2026-12-09 本人が案Aに決めた） =====
-  // 同じ場所の events.json を読む（週2回の自動更新で作り直す）。営業する都道府県が大阪府の人だけに出す
-  var EV={data:null,mode:'day',day:null,loading:false};
+  // ===== イベント情報（2026-12-09 本人が案Aに決めた。2026-12-31 本人「もう全国に広げて」で全国に） =====
+  // 営業する都道府県のファイルだけを読む：大阪府は events.json、ほかは events/<県番号2桁>.json（週2回の自動更新で作り直す）。until＝調べ終わっている最後の日
+  var EV={data:null,mode:'day',day:null,pref:''/* 読みに行った都道府県 */};
   var EV_START=10*60,EV_SLOTS=[];for(var evi=0;evi<26;evi++)EV_SLOTS.push(EV_START+evi*30);
   function evEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function evMin(x){var m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?Number(m[1])*60+Number(m[2]):null}
@@ -7273,14 +7274,18 @@ var Calc=(function(){
   function evState(b,mid){var o=evMin(b[0]),st=evMin(b[1]),e=evMin(b[2]),x=evMin(b[3]);if(e==null||st==null)return'';if(mid>=e&&mid<e+60)return'p';if(x!=null&&mid>=e+60&&mid<x+60)return'x';if(mid>=st&&mid<e)return's';if(o!=null&&mid>=o&&mid<st)return'o';return''}
   var EV_RANK={p:4,x:3,s:2,o:1,'':0};
   function evCell(ev,m){var st='',blk=null;(ev.b||[]).forEach(function(b){var k=evState(b,m+15);if(EV_RANK[k]>EV_RANK[st]){st=k;blk=b}});return {st:st,blk:blk}}
-  function evOn(){return !!(S.me&&S.me.configured&&S.me.pref==='大阪府'&&EV.data&&EV.data.days&&EV.data.days.length)}
+  function evOn(){return !!(S.me&&S.me.configured&&EV.data&&EV.data.area===S.me.pref&&Array.isArray(EV.data.days)&&(EV.data.days.length||EV.data.until))}
+  function evArea(){return String(S.me&&S.me.pref||'').replace(/[都府県]$/,'')} // 見出し用（東京都→東京、大阪府→大阪、北海道はそのまま）
+  function evFile(pref){var i=Calc.PREFS.indexOf(pref);return i<0?'':pref==='大阪府'?'events.json':'events/'+(i<9?'0':'')+(i+1)+'.json'}
   function evToday(){var d=todayIso();return (EV.data&&EV.data.days||[]).filter(function(x){return x.date===d})[0]||null}
   function loadEvents(){
-    if(EV.loading)return;EV.loading=true;
-    try{var c=JSON.parse(localStorage.getItem('nippo_events')||'null');if(c&&c.days&&!EV.data)EV.data=c}catch(e){}
-    fetch('events.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
-      if(!j||!Array.isArray(j.days))return;EV.data=j;try{localStorage.setItem('nippo_events',JSON.stringify(j))}catch(e){}
-    }).catch(function(){}).then(function(){EV.loading=false;renderEvents();if(S.view==='today')renderEvents()});
+    var pref=S.me&&S.me.configured?S.me.pref:'',file=evFile(pref);
+    if(!file||EV.pref===pref)return;
+    EV.pref=pref;EV.data=null;EV.day=null;
+    try{var c=JSON.parse(localStorage.getItem('nippo_events')||'null');if(c&&c.days&&c.area===pref)EV.data=c}catch(e){}
+    fetch(file+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
+      if(EV.pref!==pref||!j||!Array.isArray(j.days)||j.area!==pref)return;EV.data=j;try{localStorage.setItem('nippo_events',JSON.stringify(j))}catch(e){}
+    }).catch(function(){}).then(function(){if(EV.pref===pref)renderEvents()});
   }
   function setupEvents(){
     $('ev-body').addEventListener('click',function(e){var b=e.target.closest('button[data-evd]');if(!b)return;EV.day=b.dataset.evd;renderEvents()});
@@ -7289,7 +7294,6 @@ var Calc=(function(){
     $('evpop-all').addEventListener('click',function(){$('evpop').hidden=true;$('hw-sheet').hidden=true;goTab('event');window.scrollTo(0,0)});
     $('hw-home').addEventListener('click',function(){goTab('event');var sh=$('hw-sheet');sh.hidden=false;$('hw-band').setAttribute('aria-expanded','true');window.scrollTo(0,0)});
     $('hw-band').addEventListener('click',function(){var sh=$('hw-sheet'),op=sh.hidden;sh.hidden=!op;this.setAttribute('aria-expanded',String(op))});
-    loadEvents();
   }
   // 今日の画面を開いた時、その日初めてならイベントをポップアップで出す（閉じる／7日間の一覧で見る）
   function evPopup(){
@@ -7301,12 +7305,13 @@ var Calc=(function(){
     var k='nippo_evpop',d=todayIso();
     try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){if(EV.popped===d)return}
     EV.popped=d;
-    var h='<h2>今日の終演ピーク（大阪）</h2>';
+    var h='<h2>今日の終演ピーク（'+evEsc(evArea())+'）</h2>';
     list.slice(0,5).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small>'+(x.ev.w?'<small class="ev-rain">☂ '+evEsc(x.ev.w)+'</small>':'')+'</span><span class="ev-pp"'+(/万/.test(x.ev.ps||x.ev.p||'')?' data-big="1"':'')+'>'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
     if(list.length>5)h+='<p class="t" style="margin:6px 0 0">ほか'+(list.length-5)+'件</p>';
     $('evpop-body').innerHTML=h;$('evpop').hidden=false;
   }
   function renderEvents(){
+    loadEvents(); // 都道府県が決まった時・変わった時だけ読みに行く
     var on=evOn();
     [].forEach.call(document.querySelectorAll('.hseg .ev-tab'),function(b){b.hidden=!on});
     if(!on){$('ev-today').hidden=true;$('hw-home').hidden=true;if(S.view==='event')show('today');return}
@@ -7314,8 +7319,8 @@ var Calc=(function(){
     var td=evToday(),card=$('ev-today'),list=[];
     if(td)td.ev.forEach(function(ev){(ev.b||[]).forEach(function(b){var e=evMin(b[2]);if(e!=null)list.push({e:e,ev:ev})})});
     list.sort(function(a,b){return a.e-b.e});
-    if(!list.length){card.hidden=true}else if(!planCan('std')){card.innerHTML=planLockHtml('event','今日の終演ピーク（大阪）');card.hidden=false}else{
-      var h='<h2>今日の終演ピーク（大阪）</h2>';
+    if(!list.length){card.hidden=true}else if(!planCan('std')){card.innerHTML=planLockHtml('event','今日の終演ピーク（'+evArea()+'）');card.hidden=false}else{
+      var h='<h2>今日の終演ピーク（'+evEsc(evArea())+'）</h2>';
       list.slice(0,3).forEach(function(x){h+='<div class="evr"><span class="tm">'+evFmt(x.e)+'</span><span class="nm">'+evEsc(x.ev.n)+'<small>'+evEsc(x.ev.v)+'</small>'+(x.ev.w?'<small class="ev-rain">☂ '+evEsc(x.ev.w)+'</small>':'')+'</span><span class="ev-pp"'+(/万/.test(x.ev.ps||x.ev.p||'')?' data-big="1"':'')+'>'+evEsc(x.ev.ps||x.ev.p)+'</span></div>'});
       h+='<button type="button" class="more">'+(list.length>3?'ほか'+(list.length-3)+'件・':'')+'<span class="lb-n">7日間の一覧で見る</span><span class="lb-u">7日間の稼ぎ時一覧を見る</span> ›</button>';
       card.innerHTML=h;card.hidden=false;
@@ -7326,7 +7331,7 @@ var Calc=(function(){
     hwRender();
     EV.mode='week'; // 1日ごとの図はやめ、今日を含む7日間の一覧だけにする（2026-12-09 本人）
     var days=EV.data.days,body=$('ev-body'),out='';
-    if(!EV.day||!days.some(function(x){return x.date===EV.day})){var t=todayIso();var f=days.filter(function(x){return x.date>=t})[0];EV.day=(f||days[0]).date}
+    if(!EV.day||!days.some(function(x){return x.date===EV.day})){var t=todayIso();var f=days.filter(function(x){return x.date>=t})[0];EV.day=(f||days[0]||{date:t}).date}
     var WD='日月火水木金土';
     var lab=function(iso){var p=iso.split('-').map(Number),w=new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay();return {md:p[1]+'/'+p[2],w:WD[w]}};
     if(EV.mode==='day'){
@@ -7345,13 +7350,13 @@ var Calc=(function(){
       }
     }else{
       var tk='<div class="ev-ticks">'+[10,12,14,16,18,20,22].map(function(x){return '<span>'+x+'時</span>'}).join('')+'</div>';
-      var t7=todayIso(),byDate={},week=[],lastD=(days[days.length-1]||{}).date||'';days.forEach(function(x){byDate[x.date]=x});
+      var t7=todayIso(),byDate={},week=[],lastD=EV.data.until||(days[days.length-1]||{}).date||'';days.forEach(function(x){byDate[x.date]=x});
       for(var wi=0;wi<7;wi++){var dz=Calc.addDays(t7,wi);week.push(byDate[dz]||{date:dz,ev:[],none:true})}
       out+='<h2 style="margin:0 0 4px">今日から7日間</h2>';
       week.forEach(function(dd){var l=lab(dd.date);out+='<div class="ev-dh">'+evEsc(l.md)+'（'+l.w+'）</div>';
-        if(!dd.ev.length)out+='<p class="t" style="margin:6px 0">'+(dd.none&&dd.date>lastD?'まだ調べていません（毎週月曜に翌週分を入れます）。':'大きなイベントはありません。')+'</p>';
+        if(!dd.ev.length)out+='<p class="t" style="margin:6px 0">'+(dd.none&&dd.date>lastD?(EV.data.area==='大阪府'?'まだ調べていません（毎週月曜に翌週分を入れます）。':'まだ調べていません。'):dd.none&&dd.date<(EV.data.from||'')?'この日は調べていません。':EV.data.part?'大きなイベントは見つかっていません（予定を確かめられていない会場があります）。':'大きなイベントはありません。')+'</p>';
         dd.ev.forEach(function(ev){var cells=EV_SLOTS.map(function(m){return '<i class="'+evCell(ev,m).st+'"></i>'}).join('');var pk=(ev.b||[]).map(function(b){var e=evMin(b[2]);return e==null?'':evFmt(e)+'〜'+evFmt(e+60)}).join('、');
-          out+='<div class="ev-w"><div class="h"><b>'+evEsc(ev.n)+'</b><span class="ev-pp">'+evEsc(ev.p)+'</span></div><div class="t">'+evEsc(ev.v)+'</div>'+(ev.w?'<div class="ev-rain">☂ '+evEsc(ev.w)+'</div>':'')+'<div class="ev-strip">'+cells+'</div>'+tk+'<div class="ev-pk">ピーク想定 <em>'+evEsc(pk)+'</em></div></div>'})});
+          out+='<div class="ev-w"><div class="h"><b>'+evEsc(ev.n)+'</b><span class="ev-pp">'+evEsc(ev.p)+'</span></div><div class="t">'+evEsc(ev.v)+'</div>'+(ev.w?'<div class="ev-rain">☂ '+evEsc(ev.w)+'</div>':'')+(pk?'<div class="ev-strip">'+cells+'</div>'+tk+'<div class="ev-pk">ピーク想定 <em>'+evEsc(pk)+'</em></div>':'<div class="ev-nt">'+evEsc(ev.t||'終わる時刻は不明')+'</div>')+'</div>'})});
     }
     body.innerHTML=out;
     $('ev-note').textContent='終演時刻は推定です（ライブは開演から約2〜2.5時間、サッカーはキックオフから約1時間55分など）。人数は収容数・席数の目安です。'+(EV.data.updated?'更新：'+EV.data.updated:'');
@@ -8402,7 +8407,7 @@ var Calc=(function(){
     rank:['std','順位は、スタンダードの機能です','ほかの人と比べた順位を見て、成績を画像にできます。','順位'],
     compare:['std','平均と比べるのは、スタンダードの機能です','同じ地域と勤務の人の平均と、自分の数字を並べて見られます。','平均と比べる'],
     podium:['std','1・2・3位の回数は、スタンダードの機能です','順位で1位から3位に入った回数を見られます。','1・2・3位の回数'],
-    event:['std','イベントの情報は、スタンダードの機能です','大阪のイベントが終わる時刻を、7日先まで見られます。','イベント'],
+    event:['std','イベントの情報は、スタンダードの機能です','自分の都道府県の大きなイベントが終わる時刻を、7日先まで見られます。','イベント'],
     memo:['std','メモは、スタンダードの機能です','その日にあったことを書き残して、後で読めます。','この日のメモ'],
     pay:['std','給料の見込みは、スタンダードの機能です','段階の歩合・決済の手数料・手当を入れた金額を出せます。','給料の見込み'],
     ride:['std','実車と空車は、スタンダードの機能です','実車の割合と、次のお客さんまでの時間を出せます。','実車と空車・次のお客さんまで'],

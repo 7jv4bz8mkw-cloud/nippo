@@ -1,0 +1,276 @@
+{
+ "01": {"pref":"北海道","unread":["エスコンフィールドHOKKAIDO：公式の営業カレンダーでは試合もライブも無い。1/17に「EVENT」の印があり、中身は未確認"],"venues":[
+  {"v": "大和ハウス プレミストドーム", "sv": "札幌ドーム", "city": "札幌市豊平区", "cap": "最大53,820人", "url": "https://www.sapporo-dome.co.jp/schedule/"},
+  {"v": "北海きたえーる（北海道立総合体育センター）", "sv": "きたえーる", "city": "札幌市豊平区", "cap": "最大約1万人", "url": "https://www.kitayell.jp/schedule/event-info/"},
+  {"v": "真駒内セキスイハイムアイスアリーナ", "sv": "真駒内", "city": "札幌市南区", "cap": "約1.15万人", "url": "https://makomanai-park.jp/icearena/calendar/"},
+  {"v": "エスコンフィールドHOKKAIDO", "sv": "エスコン", "city": "北広島市", "cap": "約3.5万人", "url": "https://www.hkdballpark.com/event/", "unread": true},
+  {"v": "アクセスサッポロ", "sv": "アクセスサッポロ", "city": "札幌市白石区", "cap": "大展示場5,000㎡", "url": "https://www.axes.or.jp/event_calendar/index.php"},
+  {"v": "つどーむ（札幌市スポーツ交流施設）", "sv": "つどーむ", "city": "札幌市東区", "cap": "未確認", "url": "https://www.sapporo-sport.jp/tsudome/calendar/"},
+  {"v": "函館アリーナ（函館サーモン・まるなまアリーナ）", "sv": "函館アリーナ", "city": "函館市", "cap": "未確認", "url": "https://www.zaidan-hakodate.com/arena/"}
+ ]},
+ "02": {"pref":"青森県","unread":[],"venues":[
+  {"v": "マエダアリーナ（新青森県総合運動公園）", "sv": "マエダ", "city": "青森市", "cap": "約5,000人", "url": "https://aomori-sportspark.jp/info/event_calendar/"},
+  {"v": "カクヒログループスーパーアリーナ（青森市総合体育館）", "sv": "青森市体育館", "city": "青森市", "cap": "未確認", "url": "https://aomori-arena.jp/"},
+  {"v": "FLAT HACHINOHE（フラット八戸）", "sv": "フラット八戸", "city": "八戸市", "cap": "最大約5,000人（ホッケー時3,500人）", "url": "https://flathachinohe.com/schedule/"}
+ ]},
+ "03": {"pref":"岩手県","unread":["盛岡タカヤアリーナ：施設の公式予定表が見つからない（ビッグブルズ公式の日程とライブ情報サイトでは1/1〜17に大きな催しなし）"],"venues":[
+  {"v": "盛岡タカヤアリーナ（盛岡市総合アリーナ）", "sv": "盛岡タカヤ", "city": "盛岡市", "cap": "観覧席約3,100席", "url": "https://bigbulls.jp/schedule/", "unread": true}
+ ]},
+ "04": {"pref":"宮城県","unread":[],"venues":[
+  {"v": "セキスイハイムスーパーアリーナ（グランディ・21）", "sv": "宮城スーパーアリーナ", "city": "利府町", "cap": "最大約1万人", "url": "http://www.mspf.jp/grande21/index.php?action=schedule_show_list"},
+  {"v": "キューアンドエースタジアムみやぎ", "sv": "宮城スタジアム", "city": "利府町", "cap": "約4.9万人", "url": "http://www.mspf.jp/grande21/index.php?action=schedule_show_list"},
+  {"v": "ゼビオアリーナ仙台", "sv": "ゼビオ仙台", "city": "仙台市太白区", "cap": "最大7,200人", "url": "https://www.xebioarena.com/"},
+  {"v": "夢メッセみやぎ", "sv": "夢メッセ", "city": "仙台市宮城野区", "cap": "展示場（収容は未確認）", "url": "https://www.yumemesse.or.jp/event/"},
+  {"v": "カメイアリーナ仙台（仙台市体育館）", "sv": "カメイアリーナ", "city": "仙台市太白区", "cap": "改修で全館休館中（〜2027年3月）", "url": "https://www.spf-sendai.jp/scg/plan/", "unread": true},
+  {"v": "大崎八幡宮（会場の外の祭り）", "sv": "大崎八幡宮", "city": "仙台市青葉区", "cap": "屋外", "url": "https://www.oosaki-hachiman.or.jp/festival/matsutaki/"}
+ ]},
+ "05": {"pref":"秋田県","unread":[],"venues":[
+  {"v": "CNAアリーナ★あきた（秋田市立体育館）", "sv": "CNAアリーナ", "city": "秋田市", "cap": "約5,000席", "url": "https://www.city.akita.lg.jp/kurashi/sports/1012483.html"}
+ ]},
+ "06": {"pref":"山形県","unread":["山形県総合運動公園：施設の行事予定表を読めていない（ワイヴァンズ公式の日程では1/1〜17の試合なし）"],"venues":[
+  {"v": "山形ビッグウイング（山形国際交流プラザ）", "sv": "ビッグウイング", "city": "山形市", "cap": "展示場（収容は未確認）", "url": "https://www.convention.or.jp/bigwing/calendar/"},
+  {"v": "山形県総合運動公園（総合体育館）", "sv": "県総合運動公園", "city": "天童市", "cap": "未確認", "url": "https://www.wyverns.jp/schedule/", "unread": true},
+  {"v": "山形市初市（十日町角〜七日町の国道112号）", "sv": "山形初市", "city": "山形市", "cap": "屋外", "url": "https://rurubu.jp/andmore/spot/20000887"}
+ ]},
+ "07": {"pref":"福島県","unread":[],"venues":[
+  {"v": "宝来屋ボンズアリーナ（郡山総合体育館）", "sv": "ボンズアリーナ", "city": "郡山市", "cap": "5,013席", "url": "https://airybees.denso.com/news/14000/"},
+  {"v": "ビッグパレットふくしま", "sv": "ビッグパレット", "city": "郡山市", "cap": "展示場（収容は未確認）", "url": "https://www.big-palette.jp/"},
+  {"v": "あづま総合体育館", "sv": "あづま体育館", "city": "福島市", "cap": "約6,000人", "url": "https://www.azumapark.or.jp/wp_azumapark/wp-content/uploads/2026/12/1%E6%9C%882.pdf"},
+  {"v": "会津十日市（会津若松市の神明通り・大町通りほか）", "sv": "十日市", "city": "会津若松市", "cap": "屋外", "url": "https://www.aizukanko.com/event/115"}
+ ]},
+ "08": {"pref":"茨城県","unread":["ケーズデンキスタジアム水戸：予定表PDFを取得したが中身は確認していない", "カシマサッカースタジアム：公式の予定は確認していない", "笠松運動公園：公式の予定は確認していない", "国営ひたち海浜公園：公式の予定は確認していない"],"venues":[
+  {"v": "アダストリアみとアリーナ", "sv": "みとアリーナ", "city": "水戸市", "cap": "約5,000人", "url": "https://maas.or.jp/files/libs/6889/202612181137128684.pdf"},
+  {"v": "ケーズデンキスタジアム水戸", "sv": "Ksスタ水戸", "city": "水戸市", "cap": "未確認", "url": "https://maas.or.jp/files/libs/6891/202612181137461502.pdf", "unread": true},
+  {"v": "茨城県立カシマサッカースタジアム", "sv": "カシマ", "city": "鹿嶋市", "cap": "未確認", "url": "https://www.antlers.co.jp/", "unread": true},
+  {"v": "笠松運動公園陸上競技場", "sv": "笠松", "city": "那珂市", "cap": "未確認", "url": "https://www.ibaraki-sports.or.jp/kasamatsu/", "unread": true},
+  {"v": "国営ひたち海浜公園", "sv": "ひたち海浜", "city": "ひたちなか市", "cap": "未確認", "url": "https://hitachikaihin.jp/", "unread": true}
+ ]},
+ "09": {"pref":"栃木県","unread":["マロニエプラザ：公式サイトに接続できず、1月の催し一覧は未確認（骨董市は主催者ページで確認）", "カンセキスタジアムとちぎ：公式の予定は確認していない"],"venues":[
+  {"v": "日環アリーナ栃木", "sv": "日環アリーナ", "city": "宇都宮市", "cap": "未確認", "url": "https://www.gsz-eastarea.com/news/577"},
+  {"v": "マロニエプラザ（栃木県宇都宮産業展示館）", "sv": "マロニエ", "city": "宇都宮市", "cap": "未確認", "url": "https://peraichi.com/landing_pages/view/utsunomiya5101/", "unread": true},
+  {"v": "栃木県グリーンスタジアム", "sv": "グリスタ", "city": "宇都宮市", "cap": "未確認", "url": "https://league-one.jp/schedule/"},
+  {"v": "カンセキスタジアムとちぎ", "sv": "カンセキ", "city": "宇都宮市", "cap": "未確認", "url": "https://www.gsz-eastarea.com/", "unread": true}
+ ]},
+ "10": {"pref":"群馬県","unread":["オープンハウスアリーナ太田：公式サイトが自動の読み取りを断る（403）。Bリーグは1/1〜17の主催試合なし、ほかの催しは未確認", "ヤマト市民体育館前橋：公式の予定は未確認", "アースケア敷島：1/17 12:00 リーグワンD3（ヤクルト戸田対クリタ昭島）があるが、数百人規模とみて入れていない（収容も未確認）"],"venues":[
+  {"v": "Gメッセ群馬", "sv": "Gメッセ", "city": "高崎市", "cap": "未確認", "url": "https://www.g-messe-gunma.jp/"},
+  {"v": "高崎駅西口駅前通り（高崎だるま市）", "sv": "高崎駅西口", "city": "高崎市", "cap": "未確認", "url": "https://takasaki-darumaichi.com/"},
+  {"v": "高崎アリーナ", "sv": "高崎アリーナ", "city": "高崎市", "cap": "未確認", "url": "https://www.takasaki-foundation.or.jp/arena/event_index.php"},
+  {"v": "オープンハウスアリーナ太田", "sv": "OHアリーナ", "city": "太田市", "cap": "未確認", "url": "https://www.bleague.jp/schedule/?tab=1&year=2026&mon=01&day=all", "unread": true},
+  {"v": "ヤマト市民体育館前橋", "sv": "ヤマト体育館", "city": "前橋市", "cap": "未確認", "url": "https://www.svleague.jp/match/sv/women/?s=2026&y=2027&m=1", "unread": true},
+  {"v": "アースケア敷島サッカー・ラグビー場", "sv": "敷島ラグビー場", "city": "前橋市", "cap": "未確認", "url": "https://league-one.jp/schedule/", "unread": true}
+ ]},
+ "11": {"pref":"埼玉県","unread":["ベルーナドーム：公式サイトが緊急メンテナンス中で催し一覧を読めない（主催者ページと情報サイトでブルーノ・マーズだけ確認）", "NACK5スタジアム大宮・浦和駒場スタジアム：会場の公式の予定は未確認（高校サッカーの日程では1/2以降の試合なし）"],"venues":[
+  {"v": "GMOアリーナさいたま（さいたまスーパーアリーナ）", "sv": "さいたまSA", "city": "さいたま市中央区", "cap": "改修で2027年3月末まで休館", "url": "https://www.pref.saitama.lg.jp/a1101/superarena-r78daikibo.html"},
+  {"v": "ベルーナドーム", "sv": "ベルーナD", "city": "所沢市", "cap": "約3万人", "url": "https://www.seibulions.jp/stadium/event/", "unread": true},
+  {"v": "埼玉スタジアム2002", "sv": "埼スタ", "city": "さいたま市緑区", "cap": "約6.3万人", "url": "https://www.stadium2002.com/events.php?year=2027&month=1"},
+  {"v": "熊谷ラグビー場", "sv": "熊谷ラグビー", "city": "熊谷市", "cap": "約2.4万人", "url": "https://www.parks.or.jp/kumagaya/event/009/009416.html"},
+  {"v": "熊谷スポーツ文化公園（陸上競技場・くまがやドーム）", "sv": "熊谷公園", "city": "熊谷市", "cap": "約1.5万人", "url": "https://www.parks.or.jp/kumagaya/event/009/009416.html"},
+  {"v": "NACK5スタジアム大宮", "sv": "NACK5", "city": "さいたま市大宮区", "cap": "約1.5万人", "url": "https://www.jfa.jp/match/alljapan_highschool_2026/", "unread": true},
+  {"v": "浦和駒場スタジアム", "sv": "駒場", "city": "さいたま市浦和区", "cap": "約2万人", "url": "https://www.stadium2002.com/", "unread": true}
+ ]},
+ "12": {"pref":"千葉県","unread":["ZOZOマリンスタジアム：会場の催し予定ページを読めていない（検索でも1月の催しは見つからない）", "フクダ電子アリーナ・柏の葉・柏スタジアム：会場の公式の予定は未確認（大会・リーグの日程で確認）", "ちばぎんアリーナ：公式サイトを読めない（千葉市のページと球団の日程で確認）"],"venues":[
+  {"v": "幕張メッセ", "sv": "幕張メッセ", "city": "千葉市美浜区", "cap": "約9,000人（イベントホール）と展示ホール", "url": "https://www.m-messe.co.jp/event/"},
+  {"v": "LaLa arena TOKYO-BAY（ららアリーナ東京ベイ）", "sv": "ららアリーナ", "city": "船橋市", "cap": "約1万人", "url": "https://lalaarenatokyo-bay.com/event/"},
+  {"v": "ZOZOマリンスタジアム", "sv": "ZOZOマリン", "city": "千葉市美浜区", "cap": "約3万人", "url": "https://www.marines.co.jp/stadium/", "unread": true},
+  {"v": "フクダ電子アリーナ", "sv": "フクアリ", "city": "千葉市中央区", "cap": "約1.9万人", "url": "https://www.footballchannel.jp/2026/12/28/post1059881/", "unread": true},
+  {"v": "ちばぎんアリーナ（千葉ポートアリーナ）", "sv": "ポートアリーナ", "city": "千葉市中央区", "cap": "約8,700人", "url": "https://www.city.chiba.jp/kodomomirai/kodomomirai/kenzenikusei/hatachitsudpi-top.html", "unread": true},
+  {"v": "県立柏の葉公園総合競技場", "sv": "柏の葉", "city": "柏市", "cap": "約2万人", "url": "https://league-one.jp/content/schedule_table/2026/div2", "unread": true},
+  {"v": "三協フロンテア柏スタジアム", "sv": "柏スタ", "city": "柏市", "cap": "約1.5万人", "url": "https://league-one.jp/content/schedule_table/2026/div1", "unread": true}
+ ]},
+ "13": {"pref":"東京都","unread":["味の素スタジアム：公式サイトがメンテナンス中で予定を読めず（期間の催しは見つかっていない）", "京王アリーナTOKYO：公式サイトが1/3まで停止中。1/16のVOISINGはイープラス、他の日に催しが無いことは非公式の一覧で確認", "リーグワン D2・D3の日程：公式サイトがアクセス集中（429）で読めず"],"venues":[
+  {"v": "東京ドーム", "sv": "東京ドーム", "city": "文京区", "cap": "約5.5万人", "url": "https://www.tokyo-dome.co.jp/dome/event/schedule.html"},
+  {"v": "有明アリーナ", "sv": "有明アリーナ", "city": "江東区", "cap": "約1.5万人", "url": "https://ariake-arena.tokyo/event/"},
+  {"v": "東京ガーデンシアター", "sv": "ガーデンシアター", "city": "江東区", "cap": "約8,000人", "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/?date=2027-01"},
+  {"v": "TOYOTA ARENA TOKYO", "sv": "トヨタアリーナ", "city": "江東区", "cap": "約1万人", "url": "https://www.toyota-arena-tokyo.jp/events/?year=2027&month=01"},
+  {"v": "国立代々木競技場 第一体育館", "sv": "代々木第一", "city": "渋谷区", "cap": "約1.3万人", "url": "https://www.jpnsport.go.jp/yoyogi/event/1st_202701.html"},
+  {"v": "国立競技場", "sv": "国立競技場", "city": "新宿区", "cap": "約6.8万人", "url": "https://jns-e.com/"},
+  {"v": "駒沢オリンピック公園 陸上競技場", "sv": "駒沢陸上", "city": "世田谷区", "cap": "約2万人", "url": "https://www.jfa.jp/match/alljapan_highschool_2026/schedule_result/"},
+  {"v": "秩父宮ラグビー場", "sv": "秩父宮", "city": "港区", "cap": "約2.4万人", "url": "https://www.jpnsport.go.jp/rugby/event/202701.html"},
+  {"v": "日本武道館", "sv": "武道館", "city": "千代田区", "cap": "約1.4万人", "url": "https://www.nipponbudokan.or.jp/event/?event_y=2027&event_m=1"},
+  {"v": "両国国技館", "sv": "両国国技館", "city": "墨田区", "cap": "約1.1万人", "url": "https://www.sumo.or.jp/Admission/isolate/639/"},
+  {"v": "東京国際フォーラム ホールA", "sv": "フォーラムA", "city": "千代田区", "cap": "5,012席", "url": "https://www.t-i-forum.co.jp/visitors/event/?year=2027&month=1"},
+  {"v": "東京体育館", "sv": "東京体育館", "city": "渋谷区", "cap": "約1万人", "url": "https://www.haruko-volley.com/outline.html"},
+  {"v": "京王アリーナTOKYO", "sv": "京王アリーナ", "city": "調布市", "cap": "約1万人", "url": "https://keio-arena.tokyo/schedule/2027/01/", "unread": true},
+  {"v": "有明コロシアム", "sv": "有明コロシアム", "city": "江東区", "cap": "約1万人", "url": "https://bestcalendar.jp/press/172807"},
+  {"v": "江戸川区陸上競技場", "sv": "えどりく", "city": "江戸川区", "cap": "約7,000人", "url": "https://league-one.jp/content/schedule_table/2026/div1"},
+  {"v": "世田谷ボロ市（ボロ市通り）", "sv": "ボロ市", "city": "世田谷区", "cap": "1日約20万人", "url": "https://www.city.setagaya.lg.jp/kuhou/oshirase20261125/p01.html"},
+  {"v": "東京ビッグサイト", "sv": "ビッグサイト", "city": "江東区", "cap": "展示場", "url": "https://www.bigsight.jp/visitor/event/"},
+  {"v": "味の素スタジアム", "sv": "味スタ", "city": "調布市", "cap": "約4.8万人", "url": "https://www.ajinomotostadium.com/", "unread": true}
+ ]},
+ "14": {"pref":"神奈川県","unread":["パシフィコ横浜：公式の催しカレンダーを読めない（1月の催しは情報サイトと主催者ページから拾ったため漏れの可能性あり）", "横浜スタジアム：催し予定を読めていない（検索でも1/1〜17の催しは見つからない）", "等々力（スタジアム・アリーナ）・ニッパツ：会場の公式の予定は未確認（市・球団・リーグの日程で確認）"],"venues":[
+  {"v": "横浜アリーナ", "sv": "横浜アリーナ", "city": "横浜市港北区", "cap": "約1.7万人", "url": "https://www.yokohama-arena.co.jp/event/2027-01"},
+  {"v": "Kアリーナ横浜", "sv": "Kアリーナ", "city": "横浜市西区", "cap": "約2万人", "url": "https://k-arena.com/schedule/?y=2027&m=1"},
+  {"v": "ぴあアリーナMM", "sv": "ぴあMM", "city": "横浜市西区", "cap": "約1.2万人", "url": "https://pia-arena-mm.jp/event@p1=2027&p2=01.html"},
+  {"v": "横浜BUNTAI", "sv": "BUNTAI", "city": "横浜市中区", "cap": "約5,000人", "url": "https://yokohama-buntai.jp/event/?y=2027&m=1"},
+  {"v": "パシフィコ横浜", "sv": "パシフィコ", "city": "横浜市西区", "cap": "展示ホール・国立大ホール約5,000人", "url": "https://www.pacifico.co.jp/", "unread": true},
+  {"v": "日産スタジアム", "sv": "日産スタ", "city": "横浜市港北区", "cap": "約7.2万人", "url": "https://www.nissan-stadium.jp/calendar/?m=x"},
+  {"v": "横浜スタジアム", "sv": "ハマスタ", "city": "横浜市中区", "cap": "約3.4万人", "url": "https://www.yokohama-stadium.co.jp/", "unread": true},
+  {"v": "ニッパツ三ツ沢球技場", "sv": "ニッパツ", "city": "横浜市神奈川区", "cap": "約1.5万人", "url": "https://league-one.jp/content/schedule_table/2026/div1", "unread": true},
+  {"v": "Uvanceとどろきスタジアム by Fujitsu", "sv": "等々力", "city": "川崎市中原区", "cap": "約2.6万人", "url": "https://www.city.kawasaki.jp/450/page/0000182422.html", "unread": true},
+  {"v": "東急ドレッセとどろきアリーナ", "sv": "とどろきA", "city": "川崎市中原区", "cap": "約6,500人", "url": "https://kawasaki-bravethunders.com/schedule/", "unread": true}
+ ]},
+ "15": {"pref":"新潟県","unread":["HARD OFF ECOスタジアム新潟：予定は確認していない"],"venues":[
+  {"v": "朱鷺メッセ", "sv": "朱鷺メッセ", "city": "新潟市", "cap": "約1万人", "url": "https://www.tokimesse.com/visitor/event/index?year=2027&month=01"},
+  {"v": "アオーレ長岡", "sv": "アオーレ", "city": "長岡市", "cap": "未確認", "url": "https://ao-re.jp/event"},
+  {"v": "デンカビッグスワンスタジアム", "sv": "ビッグスワン", "city": "新潟市", "cap": "未確認", "url": "https://www.denka-bigswan.com/"},
+  {"v": "新潟市産業振興センター", "sv": "産業振興C", "city": "新潟市", "cap": "未確認", "url": "https://sansin.or.jp/event/"},
+  {"v": "HARD OFF ECOスタジアム新潟", "sv": "エコスタ", "city": "新潟市", "cap": "未確認", "url": "https://www.denka-bigswan.com/", "unread": true}
+ ]},
+ "16": {"pref":"富山県","unread":["高岡テクノドーム：公式の催し一覧を見つけられず未確認", "富山県総合運動公園陸上競技場：公式の予定は未確認"],"venues":[
+  {"v": "YKK AP ARENA（富山市総合体育館）", "sv": "APアリーナ", "city": "富山市", "cap": "約5,000席", "url": "https://www.bleague.jp/schedule/?tab=1&year=2026&mon=01&day=all"},
+  {"v": "富山産業展示館テクノホール", "sv": "テクノホール", "city": "富山市", "cap": "未確認", "url": "https://www.technohall.or.jp/ivent.html"},
+  {"v": "高岡テクノドーム", "sv": "高岡ドーム", "city": "高岡市", "cap": "未確認", "url": "https://www.ishitomo-reform.co.jp/event/details_5497.html", "unread": true},
+  {"v": "富山県総合運動公園陸上競技場", "sv": "県総合陸上", "city": "富山市", "cap": "未確認", "url": "https://league-one.jp/schedule/", "unread": true}
+ ]},
+ "17": {"pref":"石川県","unread":["いしかわ総合スポーツセンター：公式の予定は未確認", "金沢ゴーゴーカレースタジアム：公式の予定は未確認"],"venues":[
+  {"v": "石川県産業展示館", "sv": "産業展示館", "city": "金沢市", "cap": "4号館 約7,000人", "url": "https://ishikawa-odekake.jp/westpark/events/?f=11"},
+  {"v": "いしかわ総合スポーツセンター", "sv": "いしかわSC", "city": "金沢市", "cap": "未確認", "url": "https://ishikawa-odekake.jp/westpark/events/", "unread": true},
+  {"v": "金沢ゴーゴーカレースタジアム", "sv": "ゴースタ", "city": "金沢市", "cap": "未確認", "url": "https://ishikawa-odekake.jp/events/", "unread": true}
+ ]},
+ "18": {"pref":"福井県","unread":[],"venues":[
+  {"v": "サンドーム福井", "sv": "サンドーム", "city": "越前市", "cap": "約1万席", "url": "https://sundome.sankan.jp/eventinfo/"},
+  {"v": "福井県産業会館", "sv": "産業会館", "city": "福井市", "cap": "未確認", "url": "https://sankan.sankan.jp/eventinfo/"}
+ ]},
+ "19": {"pref":"山梨県","unread":["アイメッセ山梨：公開の催し一覧は2026年12月分までで、1月の催し名は未掲載", "JITスタジアム：公式の予定は未確認（リーグワンは期間中の試合なし）"],"venues":[
+  {"v": "アイメッセ山梨", "sv": "アイメッセ", "city": "甲府市", "cap": "未確認", "url": "https://www.yiso.or.jp/messe/messe-event/"},
+  {"v": "JIT リサイクルインク スタジアム", "sv": "JITスタ", "city": "甲府市", "cap": "未確認", "url": "https://league-one.jp/schedule/"}
+ ]},
+ "20": {"pref":"長野県","unread":["ビッグハット：公式カレンダーの1/9〜11と1/16〜17が「予約あり」で、中身は未公表", "ホワイトリング：改修工事の案内を検索で見ただけで、1月の予定は未確認", "サンプロ アルウィン：公式の予定は未確認"],"venues":[
+  {"v": "エア・ウォーターアリーナ松本（松本市総合体育館）", "sv": "松本アリーナ", "city": "松本市", "cap": "約7,000人", "url": "https://www.svleague.jp/match/detail/38094/"},
+  {"v": "長野市ビッグハット", "sv": "ビッグハット", "city": "長野市", "cap": "未確認", "url": "https://www.nagano-mwave.co.jp/bighat/event_calender/"},
+  {"v": "エムウェーブ", "sv": "エムウェーブ", "city": "長野市", "cap": "未確認", "url": "https://www.nagano-mwave.co.jp/m_wave/event_calender/"},
+  {"v": "ホワイトリング", "sv": "ホワイトリング", "city": "長野市", "cap": "未確認", "url": "https://www.city.nagano.nagano.jp/n155400/contents/p006248.html", "unread": true},
+  {"v": "サンプロ アルウィン", "sv": "アルウィン", "city": "松本市", "cap": "未確認", "url": "https://www.city.matsumoto.nagano.jp/", "unread": true}
+ ]},
+ "21": {"pref":"岐阜県","unread":["岐阜メモリアルセンター（長良川競技場など）：公式の1月予定は未確認"],"venues":[
+  {"v": "OKBぎふ清流アリーナ", "sv": "清流アリーナ", "city": "岐阜市", "cap": "未確認", "url": "https://gifu-arena.dolphin-group.co.jp/topics/12234.html"}
+ ]},
+ "22": {"pref":"静岡県","unread":["ツインメッセ静岡：公式サイトに届かず（TGC以外の催しは未確認）", "浜松アリーナ：公式の予定が読めない", "このはなアリーナ：1月の予定が見つからない"],"venues":[
+  {"v": "ツインメッセ静岡", "sv": "ツインメッセ", "city": "静岡市駿河区", "cap": "展示場", "url": "https://tgc.girlswalker.com/shizuoka/2027/", "unread": true},
+  {"v": "ヤマハスタジアム", "sv": "ヤマハ", "city": "磐田市", "cap": "約1.5万人", "url": "https://www.shizuoka-bluerevs.com/game"},
+  {"v": "エコパアリーナ", "sv": "エコパアリーナ", "city": "袋井市", "cap": "約1万人", "url": "https://www.ecopa.jp/event_list/"},
+  {"v": "エコパスタジアム", "sv": "エコパ", "city": "袋井市", "cap": "約5万人", "url": "https://www.ecopa.jp/event_list/"},
+  {"v": "浜松アリーナ", "sv": "浜松アリーナ", "city": "浜松市", "cap": "約8,000人", "url": "https://www.svleague.jp/match/detail/37266/", "unread": true}
+ ]},
+ "23": {"pref":"愛知県","unread":["パークアリーナ小牧：公式の予定が読めない", "スカイホール豊田：公式の1月の予定ページを直接は読めていない（情報サイトで見た範囲は1/17まで大きな催しなし）"],"venues":[
+  {"v": "バンテリンドーム ナゴヤ", "sv": "バンテリン", "city": "名古屋市東区", "cap": "約4万人", "url": "https://www.nagoya-dome.co.jp/enjoy/index.php"},
+  {"v": "IGアリーナ", "sv": "IGアリーナ", "city": "名古屋市北区", "cap": "約1.7万人", "url": "https://www.ig-arena.jp/events?month=2027-01"},
+  {"v": "日本ガイシホール", "sv": "ガイシ", "city": "名古屋市南区", "cap": "約1万人", "url": "https://www.nespa.or.jp/sports-plaza/hall/event-schedule/concert.html"},
+  {"v": "Aichi Sky Expo", "sv": "スカイエキスポ", "city": "常滑市", "cap": "展示場", "url": "https://www.aichiskyexpo.com/ase-event/?ym=202701"},
+  {"v": "ポートメッセなごや", "sv": "ポートメッセ", "city": "名古屋市港区", "cap": "展示場", "url": "https://portmesse.com/events"},
+  {"v": "豊田スタジアム", "sv": "豊田スタ", "city": "豊田市", "cap": "約4.5万人", "url": "https://www.toyota-stadium.co.jp/event/2027/1/"},
+  {"v": "パロマ瑞穂ラグビー場", "sv": "瑞穂ラグビー", "city": "名古屋市瑞穂区", "cap": "未確認", "url": "https://league-one.jp/content/schedule_table/2026/div1"}
+ ]},
+ "24": {"pref":"三重県","unread":["三重県営サンアリーナ：かわら版1月号は403で読めない（休館は12/31～1/4と1/10）", "四日市ドーム・AGF鈴鹿体育館・鈴鹿サーキット：公式の1月予定は未確認"],"venues":[
+  {"v": "三重県営サンアリーナ", "sv": "サンアリーナ", "city": "伊勢市", "cap": "約1.1万人", "url": "https://sun-arena.or.jp/"}
+ ]},
+ "25": {"pref":"滋賀県","unread":["滋賀ダイハツアリーナ：公式の予定表は自動では読めない（SVリーグと座席情報サイトで確認）", "平和堂HATOスタジアム・長浜ドーム：1月の公式予定は未確認"],"venues":[
+  {"v": "滋賀ダイハツアリーナ", "sv": "滋賀アリーナ", "city": "大津市", "cap": "約5,000人", "url": "https://www.svleague.jp/match/sv/women/?s=2026&y=2027&m=1"}
+ ]},
+ "26": {"pref":"京都府","unread":[],"venues":[
+  {"v": "京都パルスプラザ", "sv": "パルスプラザ", "city": "京都市伏見区", "cap": "展示場", "url": "https://www.pulseplaza.jp/event/index.php?m=1&y=2027"},
+  {"v": "全国女子駅伝コース（西京極発着）", "sv": "京都市内", "city": "京都市", "cap": "会場の外", "url": "https://www.womens-ekiden.jp/outline/"},
+  {"v": "サンガスタジアム by KYOCERA", "sv": "サンガスタ", "city": "亀岡市", "cap": "約2.1万人", "url": "https://sangastadium-by-kyocera.jp/event-calendar?yr=2027&month=1&dy&cid=my-calendar"},
+  {"v": "にっしんでんきアリーナ京都", "sv": "アリーナ京都", "city": "京都市右京区", "cap": "未確認", "url": "https://www.kyoto-sports.or.jp/wp-content/uploads/2027/01/2701_calendar.pdf"},
+  {"v": "京都市勧業館みやこめっせ", "sv": "みやこめっせ", "city": "京都市左京区", "cap": "展示場", "url": "https://www.miyakomesse.jp/event/"}
+ ]},
+ "28": {"pref":"兵庫県","unread":["アクリエひめじ：公式のイベントカレンダー（Googleカレンダー）が読めず"],"venues":[
+  {"v": "GLION ARENA KOBE", "sv": "ジーライオン", "city": "神戸市中央区", "cap": "最大約1万人", "url": "https://www.totteikobe.jp/event"},
+  {"v": "神戸ワールド記念ホール", "sv": "ワールド", "city": "神戸市中央区", "cap": "約8,000人", "url": "https://www.kobe-spokyo.jp/world-kobe/cal_event?ym=202701"},
+  {"v": "神戸国際展示場", "sv": "国際展示場", "city": "神戸市中央区", "cap": "展示場（1〜3号館）", "url": "https://kobe-cc.jp/ja/visitors/upcoming-events/?ey=2027&em=01"},
+  {"v": "ノエビアスタジアム神戸", "sv": "ノエスタ", "city": "神戸市兵庫区", "cap": "約3万人", "url": "https://www.noevir-stadium.jp/event/?y=2027&m=01"},
+  {"v": "神戸総合運動公園ユニバー記念競技場", "sv": "ユニバー", "city": "神戸市須磨区", "cap": "約4.5万人", "url": "https://www.kobelcosteelers.com/game/cat_game/league_one2026_27/"},
+  {"v": "阪神甲子園球場", "sv": "甲子園", "city": "西宮市", "cap": "収容は未確認", "url": "https://koshien.hanshin.co.jp/event/"},
+  {"v": "アクリエひめじ", "sv": "アクリエ", "city": "姫路市", "cap": "大ホール約2,000席＋展示場", "url": "https://www.himeji-ccc.jp/event_2.html", "unread": true},
+  {"v": "大和工業アリーナ姫路", "sv": "姫路アリーナ", "city": "姫路市", "cap": "体育館", "url": "https://www.victorina-vc.jp/game/"},
+  {"v": "西宮神社", "sv": "西宮神社", "city": "西宮市", "cap": "十日えびす 期間中約100万人", "url": "https://nishinomiya-ebisu.com/2026/12/29/2027-1event/"}
+ ]},
+ "29": {"pref":"奈良県","unread":["ロートフィールド奈良など：公式の1月予定は未確認（5,000人以上の催しは検索で見つからず）"],"venues":[
+
+ ]},
+ "30": {"pref":"和歌山県","unread":[],"venues":[
+  {"v": "和歌山ビッグホエール", "sv": "ビッグホエール", "city": "和歌山市", "cap": "約8,500人", "url": "https://www.wakayamasposhin.or.jp/big-whale/event/"}
+ ]},
+ "31": {"pref":"鳥取県","unread":["鳥取県は5,000人以上の屋内会場を確かめられず、この期間の大きな催しも見つからなかった（県立の体育館などの公式予定表は読んでいない）"],"venues":[
+  {"v": "米子コンベンションセンター BiG SHiP", "sv": "BiG SHiP", "city": "米子市", "cap": "収容は未確認", "url": "https://schedule.enjoy-live.net/schedule.php?hall_id=269"}
+ ]},
+ "32": {"pref":"島根県","unread":["くにびきメッセ：公式のイベント欄が画面側で読み込む作りで中身を読めず"],"venues":[
+  {"v": "バンダイナムコアリーナ松江", "sv": "松江アリーナ", "city": "松江市", "cap": "約5,000席", "url": "https://ticket.bleague.jp/clubs/ss/events"},
+  {"v": "くにびきメッセ", "sv": "くにびき", "city": "松江市", "cap": "展示場", "url": "https://www.kunibikimesse.jp/event/", "unread": true}
+ ]},
+ "33": {"pref":"岡山県","unread":["JFE晴れの国スタジアム（旧シティライトスタジアム）：公式の予定表は読んでいない（Jリーグのオフの時期）"],"venues":[
+  {"v": "シゲトーアリーナ岡山", "sv": "岡山アリーナ", "city": "岡山市北区", "cap": "約5,084席", "url": "https://www2.myjcom.jp/special/tv/sports/volleyball/svleague/schedule.php"},
+  {"v": "コンベックス岡山", "sv": "コンベックス", "city": "岡山市北区", "cap": "展示場", "url": "https://www.convex-okayama.co.jp/event/"},
+  {"v": "JFE晴れの国スタジアム", "sv": "晴れの国", "city": "岡山市北区", "cap": "収容は未確認", "url": "https://www.city.okayama.jp/webkouhoushi/0000087937.html", "unread": true}
+ ]},
+ "34": {"pref":"広島県","unread":["広島グリーンアリーナ・広島サンプラザホール：公式の予定表が読めず、アーティスト公式・日程まとめサイトで確認", "エディオンピースウイング広島：公式の予定表が読めず", "エフピコアリーナふくやま：公式の予定表が読めず"],"venues":[
+  {"v": "広島グリーンアリーナ", "sv": "グリーン", "city": "広島市中区", "cap": "最大約1万人", "url": "https://schedule.enjoy-live.net/schedule.php?hall_id=257"},
+  {"v": "広島サンプラザホール", "sv": "サンプラザ", "city": "広島市西区", "cap": "約6,000席", "url": "https://www2.myjcom.jp/special/tv/sports/volleyball/svleague/schedule.php", "unread": true},
+  {"v": "広島県立広島産業会館 東展示館", "sv": "産業会館", "city": "広島市南区", "cap": "展示場", "url": "https://www.dbmc.cloud/~odaoku/kagumesse/hiroshima/?in=72"},
+  {"v": "バルコムBMWスタジアム", "sv": "バルコム", "city": "広島市西区", "cap": "収容は未確認", "url": "https://www.skyactivs.com/game"},
+  {"v": "福山ビッグローズ", "sv": "ビッグローズ", "city": "福山市", "cap": "展示場", "url": "https://big-rose.jp/event/"},
+  {"v": "エフピコアリーナふくやま", "sv": "エフピコ", "city": "福山市", "cap": "アリーナ", "url": "https://www.fpco-arena-fukuyama.jp/", "unread": true},
+  {"v": "エディオンピースウイング広島", "sv": "Eピース", "city": "広島市中区", "cap": "収容は未確認", "url": "https://hiroshima-peacestadium.jp/event/", "unread": true}
+ ]},
+ "35": {"pref":"山口県","unread":["維新百年記念公園：公式の予定表が読めず", "J:COMアリーナ下関：公式の予定表が読めず"],"venues":[
+  {"v": "維新百年記念公園（維新みらいふスタジアム・維新大晃アリーナ）", "sv": "維新公園", "city": "山口市", "cap": "スタジアム・アリーナ", "url": "https://ishin-park.jp/", "unread": true},
+  {"v": "J:COMアリーナ下関", "sv": "下関アリーナ", "city": "下関市", "cap": "アリーナ", "url": "https://t.pia.jp/", "unread": true},
+  {"v": "山口きらら博記念公園", "sv": "きらら", "city": "山口市", "cap": "大型公園・ドーム", "url": "https://www.kirara-memorial-park.jp/event_list/"}
+ ]},
+ "36": {"pref":"徳島県","unread":[],"venues":[
+  {"v": "アスティとくしま", "sv": "アスティ", "city": "徳島市", "cap": "最大5,000人", "url": "https://www.asty-tokushima.jp/event/202701/index.html"}
+ ]},
+ "37": {"pref":"香川県","unread":[],"venues":[
+  {"v": "あなぶきアリーナ香川", "sv": "あなぶき", "city": "高松市", "cap": "最大約1万人", "url": "https://kagawa-arena.com/"},
+  {"v": "サンメッセ香川", "sv": "サンメッセ", "city": "高松市", "cap": "展示場", "url": "https://www.sunmesse.com/event/?date=202701"}
+ ]},
+ "38": {"pref":"愛媛県","unread":[],"venues":[
+  {"v": "アイテムえひめ", "sv": "アイテム", "city": "松山市", "cap": "展示場", "url": "https://itemehime.com/event/"},
+  {"v": "愛媛県武道館", "sv": "県武道館", "city": "松山市", "cap": "アリーナ", "url": "https://schedule.enjoy-live.net/schedule.php?hall_id=282"}
+ ]},
+ "39": {"pref":"高知県","unread":["高知県立県民体育館：公式の予定表は読めず（イープラスには12月の1件だけ）", "高知ぢばさんセンター：公式の予定表が読めず"],"venues":[
+  {"v": "高知県立県民体育館", "sv": "県民体育館", "city": "高知市", "cap": "体育館", "url": "https://eplus.jp/sf/venue/7800010/events"},
+  {"v": "高知ぢばさんセンター", "sv": "ぢばさん", "city": "高知市", "cap": "展示場", "url": "https://www.kochi-dibasan.jp/", "unread": true}
+ ]},
+ "40": {"pref":"福岡県","unread":["ベスト電器スタジアム：会場の公式予定は見ていない（リーグワン日程では1月の試合なし）", "久留米アリーナ：公式の行事予定ページが見つからない", "北九州市立総合体育館：公式の行事予定ページが見つからない（バレーはチーム公式で確認）"],"venues":[
+  {"v": "みずほPayPayドーム福岡", "sv": "PayPayドーム", "city": "福岡市中央区", "cap": "約4万人", "url": "https://www.softbankhawks.co.jp/stadium/event_schedule/2027/"},
+  {"v": "マリンメッセ福岡A館", "sv": "メッセA館", "city": "福岡市博多区", "cap": "最大約1.5万人", "url": "https://www.marinemesse.or.jp/messe/event/"},
+  {"v": "マリンメッセ福岡B館", "sv": "メッセB館", "city": "福岡市博多区", "cap": "最大約6,000人", "url": "https://www.marinemesse.or.jp/messe-b/event/"},
+  {"v": "福岡国際センター", "sv": "国際センター", "city": "福岡市博多区", "cap": "約1万人規模", "url": "https://www.marinemesse.or.jp/kokusai/event/"},
+  {"v": "照葉積水ハウスアリーナ", "sv": "照葉アリーナ", "city": "福岡市東区", "cap": "約5,000人", "url": "https://www.fukuoka-city-arena.jp/default.aspx"},
+  {"v": "北九州メッセ（西日本総合展示場）", "sv": "北九州メッセ", "city": "北九州市小倉北区", "cap": "約1万席", "url": "https://hello-kitakyushu.or.jp/event/venue/messe/"},
+  {"v": "北九州市立総合体育館", "sv": "北九州総合体育館", "city": "北九州市八幡東区", "cap": "約1.1万人", "url": "https://www.blazers.gr.jp/web/news/2701lounge/"},
+  {"v": "ミクニワールドスタジアム北九州", "sv": "ミクスタ", "city": "北九州市小倉北区", "cap": "約1.5万人", "url": "https://league-one.jp/schedule/"},
+  {"v": "ベスト電器スタジアム", "sv": "ベススタ", "city": "福岡市博多区", "cap": "約2万人", "url": "https://league-one.jp/schedule/"},
+  {"v": "久留米総合スポーツセンター陸上競技場", "sv": "久留米陸上競技場", "city": "久留米市", "cap": "約1.7万人", "url": "https://league-one.jp/schedule/"},
+  {"v": "大善寺玉垂宮（久留米市）", "sv": "大善寺玉垂宮", "city": "久留米市", "cap": "来場 約1万人", "url": "https://www.crossroadfukuoka.jp/event/12881"}
+ ]},
+ "41": {"pref":"佐賀県","unread":[],"venues":[
+  {"v": "SAGAアリーナ", "sv": "SAGAアリーナ", "city": "佐賀市", "cap": "約8,400席", "url": "https://saga-sunrisepark.com/event/2027/01"},
+  {"v": "駅前不動産スタジアム", "sv": "駅スタ", "city": "鳥栖市", "cap": "約2.4万人", "url": "https://league-one.jp/schedule/"}
+ ]},
+ "42": {"pref":"長崎県","unread":[],"venues":[
+  {"v": "ハピネスアリーナ", "sv": "ハピアリ", "city": "長崎市", "cap": "約6,000人", "url": "https://www.nagasakistadiumcity.com/event/"},
+  {"v": "PEACE STADIUM Connected by SoftBank", "sv": "ピースタ", "city": "長崎市", "cap": "約2万人", "url": "https://www.nagasakistadiumcity.com/event/"},
+  {"v": "出島メッセ長崎", "sv": "出島メッセ", "city": "長崎市", "cap": "展示場", "url": "https://dmn.dejima-messe.jp/assets/teaser/pdf/event-calendar.pdf"}
+ ]},
+ "43": {"pref":"熊本県","unread":["熊本県立総合体育館・アクアドームくまもと・えがお健康スタジアム：会場の公式予定は見ていない（検索と、ヴォルターズ・リーグワンの日程では期間内の催しなし）"],"venues":[
+  {"v": "グランメッセ熊本", "sv": "グランメッセ", "city": "益城町", "cap": "約1万人", "url": "https://www.grandmesse.jp/dynamic/hpkiji/pub/calendar.aspx?c_id=3&class_id=3"},
+  {"v": "熊本県立総合体育館", "sv": "県立体育館", "city": "熊本市", "cap": "大型体育館", "url": "https://www.volters.jp/schedule/", "unread": true}
+ ]},
+ "44": {"pref":"大分県","unread":["クラサスドーム大分：会場の公式予定ページに接続できなかった（リーグワン日程では1月の試合なし）", "べっぷアリーナ：予定ページを確認できなかった"],"venues":[
+  {"v": "別府国際コンベンションセンター（ビーコンプラザ）", "sv": "ビーコン", "city": "別府市", "cap": "約8,000人", "url": "https://www.b-conplaza.jp/img/renewal/event/pdf/202701.pdf"},
+  {"v": "クラサスドーム大分", "sv": "クラサスドーム", "city": "大分市", "cap": "約3万人以上", "url": "https://league-one.jp/schedule/", "unread": true}
+ ]},
+ "45": {"pref":"宮崎県","unread":["ひなた宮崎県総合運動公園・シーガイアコンベンションセンター：公式の予定は見ていない（検索では期間内の大きな催しは見つからない）"],"venues":[
+
+ ]},
+ "46": {"pref":"鹿児島県","unread":["白波スタジアム：公式の予定は見ていない（リーグワン日程では1月の試合なし）"],"venues":[
+  {"v": "西原商会アリーナ（鹿児島アリーナ）", "sv": "鹿児島アリーナ", "city": "鹿児島市", "cap": "約5,700人", "url": "https://nishihara-shokai-arena.jp/events/?eyear=2027&emonth=1"},
+  {"v": "指宿市（いぶすき菜の花マラソンコース）", "sv": "指宿", "city": "指宿市", "cap": "定員 約1万人", "url": "https://ibusuki-nanohana.com/essentials/"}
+ ]},
+ "47": {"pref":"沖縄県","unread":[],"venues":[
+  {"v": "沖縄サントリーアリーナ", "sv": "サントリーA", "city": "沖縄市", "cap": "約1万人", "url": "https://okinawa-arena.jp/events"},
+  {"v": "沖縄コンベンションセンター", "sv": "沖縄コンベンション", "city": "宜野湾市", "cap": "劇場約1,700・展示場", "url": "https://www.oki-conven.jp/allevent/"}
+ ]}
+}
