@@ -8625,7 +8625,11 @@ var Calc=(function(){
       '<div class="pl-links">'+link(TERMS_URL,'利用規約')+link(PRIVACY_URL,'プライバシーポリシー')+(store&&login?'<button type="button" data-restore="1"'+(PL.busy?' disabled':'')+'>購入を復元</button>':'')+'</div>';
     el.innerHTML=h;
   }
-  function planSay(text,err){PL.msg=text;PL.err=!!err;if(S.view==='plan')planRender();else if(text)showToast(text,6000)}
+  function planSay(text,err){
+    PL.msg=text;PL.err=!!err;
+    if(S.view==='plan'){planRender();if(text)try{$('pl-msg').scrollIntoView({block:'center'})}catch(e){}} // 案内はカードの下に出るので、見える所まで動かす
+    else if(text)showToast(text,6000);
+  }
 
   // ----- 無料の期間が終わった日の画面（1回だけ） -----
   function planShowEnd(){
