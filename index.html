@@ -1922,6 +1922,10 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
       <!-- 町の名前は国土地理院から。利用規約で出典が要る（2027-01-01 本人がマイページに1か所だけと決めた） -->
       <div class="card" id="my-src"><h4>情報の出どころ</h4><p class="t" style="margin:0">乗車・降車の町の名前：<a href="https://www.gsi.go.jp/" target="_blank" rel="noopener" style="color:var(--accent)">国土地理院</a></p></div>
       <div class="card" id="au-card" hidden><h4>ログイン</h4><p class="t" id="au-t" style="margin:0 0 10px"></p><button type="button" class="btn wide sub" id="au-btn" style="margin:0"></button><p class="msg" id="au-msg" aria-live="polite"></p></div>
+      <!-- スマホを替える時・なくした時（2027-01-02 本人）。ログインしている人だけ。機種変更の文は、移す機能があるアプリだけ（migRow） -->
+      <div class="card" id="my-lost" hidden><h4>機種変更・スマホをなくした時</h4>
+        <div id="my-lost-mig" hidden style="margin:0 0 12px"><b style="display:block;font-size:14px">機種変更の時</b><p class="t" style="margin:2px 0 0">機種変更に対応しています。前のスマホが手元にあれば、乗車の明細と走った道も、新しいスマホに移せます。<span id="my-lost-when"></span></p></div>
+        <b style="display:block;font-size:14px">なくした時・壊した時</b><p class="t" style="margin:2px 0 0">売上・営業回数・乗務時間は、新しいスマホでログインすると戻ります。1回ごとの乗車の明細と走った道は、このスマホの中だけにあるので、戻せないことがあります。乗車の明細は、日報の写真を送り直すと、もう一度入ります。</p></div>
       <div class="card" id="tr-card" hidden><h4>アプリへ移す</h4><p class="t" style="margin:0 0 10px">いまこのブラウザに入っている記録（明細・配車ボタンの記録など）を、アプリへ移します。中身は電話の中で鍵をかけてから預けます。預かるのは48時間で、アプリが受け取ると消えます。</p><div id="tr-body"><button type="button" class="btn wide sub" id="tr-go" style="margin:0">アプリへ移す</button></div><p class="msg" id="tr-msg" aria-live="polite"></p></div>
       <div id="gd-lock" hidden></div>
       <div class="card" id="gd-card" hidden><h4>Googleドライブと連携</h4><div id="gd-body"></div><p class="msg" id="gd-msg" aria-live="polite"></p></div>
@@ -2147,7 +2151,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
           <li>送った写真は、Anthropic で30日以内に消えます（不正な利用の確認や法律のために、長く残ることもあります）。</li>
           <li>写真は、この電話にも、アプリのサーバーにも残りません（アルバムから選んだ写真は、アルバムにそのまま残ります）。<span id="rp-holdnote" hidden>ただし、うまく読み取れない時に、あなたが「この写真を送って、直してもらう」を押した写真だけは、直すために預かります。</span></li>
           <li>売上・営業回数・乗務時間・ロングは、ランキングと平均のためにサーバーに残します。</li>
-          <li>1回ごとの乗車の明細は、この電話の中だけに残します。</li>
+          <li>1回ごとの乗車の明細は、この電話の中だけに残します。電話をなくしたり壊したりすると、この明細は戻せないことがあります。</li>
           <li>お客さまの顔・名前など、日報のほかの物が写らないようにしてください。</li>
           <li>同意しない時は、数字を手入力できます。</li>
         </ul>
@@ -9031,7 +9035,11 @@ var Calc=(function(){
   var MIG_OUT='taxi-nippo-move-out',MIG_ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',MIG_SALT='taxilab-move-1',MIG_PART=1500000;
   var MIG_FROM='2027-02-01'; // この日から入口を出す（プライバシーポリシーを変える日。30日前までに知らせる決まりのため）
   function migOn(){if(Calc.jstNow(Date.now()).iso<MIG_FROM)return false;if(AUTH.session)MIG.user=AUTH.session.user;return !!(window.TaxiMove&&TaxiMove.postMessage)&&!DEMO&&!!MIG.user}
-  function migRow(){$('my-mig').hidden=!migOn()}
+  function migRow(){
+    var on=migOn();$('my-mig').hidden=!on;
+    $('my-lost').hidden=DEMO||!AUTH.session;$('my-lost-mig').hidden=!(window.TaxiMove&&TaxiMove.postMessage);
+    $('my-lost-when').textContent=on?'上の「機種変更で記録を移す」から始めます。':'2月1日から使えます。';
+  }
   function migApp(op,data,ms){
     return new Promise(function(ok,ng){
       var id=String(++MIG.n),to=ms===0?null:setTimeout(function(){delete MIG.cb[id];ng(new Error('アプリから返事がありませんでした。アプリを開き直して、もう一度お試しください。'))},ms||60000);
