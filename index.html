@@ -1812,7 +1812,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
     <div id="pn-hist" class="stack" hidden>
       <div class="seg" id="hs-seg" role="group" aria-label="1日の最高・1か月の最高" style="margin:0"><button type="button" data-h="day" aria-selected="true">1日の最高</button><button type="button" data-h="month" aria-selected="false">1か月の最高</button></div>
       <div class="card mine" id="hs-mine" hidden><div class="t">あなたの一番いい順位</div><div class="mrow"><span class="big num" id="hs-mine-v"></span><span class="mof" id="hs-mine-of"></span><b class="num mval" id="hs-mine-val"></b></div><div class="t" id="hs-mine-s"></div></div>
-      <p class="t" style="margin:0">写真で読んだ日報だけで並べています（手で入れた数字は入りません）。名前は、それぞれが設定したニックネームです。</p>
+      <p class="t" style="margin:0">写真で読んだ日報だけで並べています（手入力した数字は入りません）。名前は、それぞれが設定したニックネームです。</p>
       <div class="card"><div class="t" id="hs-head">読み込んでいます</div><div id="hs-list"></div></div>
     </div>
 
@@ -2034,7 +2034,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
         <li>送った写真やファイルは、Anthropic で30日以内に消えます（不正な利用の確認や法律のために、長く残ることもあります）。</li>
         <li>写真やファイルは、アプリにも、アプリのサーバーにも残りません（スマホにある元の写真やファイルは、そのまま残ります）。</li>
         <li>お客さまの名前など、ほかの人の情報が入っていない物を選んでください。</li>
-        <li>同意しない時は、マイページの「過去の月の数字を入れる」から、月ごとの数字を手で入れられます。</li>
+        <li>同意しない時は、マイページの「過去の月の数字を入れる」から、月ごとの数字を手入力できます。</li>
       </ul>
       <p id="im-pp" style="margin:10px 0 0" hidden><a id="im-pplink" data-doc="プライバシーポリシー" target="_blank" rel="noopener noreferrer" style="color:var(--fg)">プライバシーポリシーを見る</a></p>
       <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="im-no">やめる</button><button type="button" class="btn" id="im-agree">同意して、選ぶ</button></div></div>
@@ -2127,8 +2127,8 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
         <button type="button" class="btn sub wide" id="rp-file">アルバムから選ぶ</button>
         <div id="rp-nophoto" style="margin-top:20px">
           <div class="sep" id="rp-nophoto-h">写真が使えない時</div>
-          <button type="button" class="btn sub wide" id="rp-hand">手で入れる</button>
-          <button type="button" class="linkrow" id="rp-old"><span>11月15日より前の日報を入れる<small>写真は使えません。手で入れます</small></span><span>›</span></button>
+          <button type="button" class="btn sub wide" id="rp-hand">日報を手入力する</button>
+          <button type="button" class="linkrow" id="rp-old"><span>11月15日より前の日報を入れる<small>写真は使えません。手入力します</small></span><span>›</span></button>
         </div>
         <button type="button" class="linkrow" id="rp-privacy"><span>写真の扱いについて</span><span>›</span></button>
         <input type="file" accept="image/*" capture="environment" id="in-cam" hidden>
@@ -2149,7 +2149,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
           <li>売上・営業回数・乗務時間・ロングは、ランキングと平均のためにサーバーに残します。</li>
           <li>1回ごとの乗車の明細は、この電話の中だけに残します。</li>
           <li>お客さまの顔・名前など、日報のほかの物が写らないようにしてください。</li>
-          <li>同意しない時は、数字を手で入れられます。</li>
+          <li>同意しない時は、数字を手入力できます。</li>
         </ul>
         <p id="rp-pp" style="margin:10px 0 0" hidden><a id="rp-pplink" data-doc="プライバシーポリシー" target="_blank" rel="noopener noreferrer" style="color:var(--fg)">プライバシーポリシーを見る</a></p>
         <div class="foot"><div class="footbtns"><button type="button" class="btn sub" id="rp-cancel1">やめる</button><button type="button" class="btn" id="rp-agree">同意して、写真を送る</button></div></div>
@@ -2163,11 +2163,11 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
         <img class="thumb hk" id="ng-thumb" alt="送った写真">
         <p style="margin:10px 0 0;font-size:15px;line-height:1.6" id="ng-other" hidden>日報の写真ではないようです。ほかの写真を選んでいないか、確かめてください。</p><p class="t" style="margin:10px 0 12px">暗い・ぼやけている・傾いている写真は、撮り直すと読めることがあります。</p>
         <button type="button" class="btn wide" id="ng-again" style="margin:0">写真を撮り直す</button>
-        <button type="button" class="btn sub wide" id="ng-hand" style="margin-top:8px">手で入れる</button>
+        <button type="button" class="btn sub wide" id="ng-hand" style="margin-top:8px">日報を手入力する</button>
       </div>
       <div class="card">
         <b style="display:block;font-size:15px">はっきり写っているのに、読めない時</b>
-        <p class="t" style="margin:4px 0 12px">日報の形は会社ごとに違います。写真を送ってもらえれば、次から読めるように直します。</p>
+        <p class="t" style="margin:4px 0 12px">日報の形式は会社ごとに違います。写真を送ってもらえれば、次から読めるように直します。</p>
         <button type="button" class="btn sub wide" id="ng-hold" style="margin:0;font-weight:700">この写真を送って、直してもらう</button>
       </div>
     </div>
@@ -2189,9 +2189,9 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
     <div id="rp-sent" class="stack" hidden>
       <div class="card"><h2 style="font-size:18px">写真を受け取りました</h2><p style="margin:4px 0 0;font-size:15px;line-height:1.6">ありがとうございます。直したら、アプリを開いた時にお知らせします。</p></div>
       <div class="card">
-        <b style="display:block;font-size:15px">この日報は、手で入れてください</b>
-        <p class="t" style="margin:4px 0 12px">手で入れた日報は、ランキングには入りませんが、あなたの今月の売上には入ります。あとで入れる時は、下の「日報を送る」から入れられます。</p>
-        <button type="button" class="btn wide" id="hs-hand" style="margin:0">手で入れる</button>
+        <b style="display:block;font-size:15px">この日報は、手入力してください</b>
+        <p class="t" style="margin:4px 0 12px">手入力した日報は、ランキングには入りませんが、あなたの今月の売上には入ります。あとで入れる時は、下の「日報を送る」から入れられます。</p>
+        <button type="button" class="btn wide" id="hs-hand" style="margin:0">日報を手入力する</button>
         <button type="button" class="btn sub wide" id="hs-later" style="margin-top:8px">あとで入れる</button>
       </div>
     </div>
@@ -2288,7 +2288,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
       <div id="rp-body" class="stack">
         <div class="card" id="rp-card1">
           <h2 id="rp-title" style="font-size:18px">日報の数字を入れてください</h2>
-          <p class="t" id="rp-manualnote" hidden style="margin:0 0 4px">手で入れた日報は、ランキングには入りませんが、全体の平均には入ります。</p>
+          <p class="t" id="rp-manualnote" hidden style="margin:0 0 4px">手入力した日報は、ランキングには入りませんが、全体の平均には入ります。</p>
           <img class="thumb" id="rp-thumb" alt="送った写真" hidden>
           <div class="warn" id="rp-warn" hidden></div>
           <div class="f-like" style="margin:10px 0 0;font-size:15px;font-weight:700;color:var(--fg)">必ず入れる</div>
@@ -2367,7 +2367,7 @@ body.mv-page .hd-rr,body.mv-page #banner,body.mv-page #auth-note{display:none!im
 <div class="plv" id="plv" hidden><div class="plv-box" id="plv-box" role="dialog" aria-modal="true" aria-labelledby="plv-t" aria-describedby="plv-s plv-price">
   <h2 id="plv-t"></h2><p id="plv-s"></p><p id="plv-price"></p>
   <button type="button" class="btn wide" id="plv-go">プランを見る</button>
-  <button type="button" class="btn wide sub" id="plv-hand" hidden>手で入れる</button>
+  <button type="button" class="btn wide sub" id="plv-hand" hidden>日報を手入力する</button>
   <button type="button" class="btn wide sub" id="plv-no">とじる</button>
 </div></div>
 <div class="plv" id="pk" hidden><div class="plv-box pk-box" id="pk-box" role="dialog" aria-modal="true" aria-labelledby="pk-t" aria-describedby="pk-s">
@@ -3406,7 +3406,7 @@ var Calc=(function(){
         var st=RP.stage;
         // 記録から開いた1日の日報は、日付を左上でなく「‹ 記録」の行の右端に出す（2026-12-13 本人）
         if(st==='photo')title=RP.mode==='apps'&&RP.date?'':'数字を確かめる';
-        else if(st==='check')title=RP.edit?'日報の数字を直す':'手で入れる';
+        else if(st==='check')title=RP.edit?'日報の数字を直す':'日報を手入力する';
         else if(st==='look')title='写真を確かめる';
         else title='日報を送る';
       }
@@ -3434,7 +3434,7 @@ var Calc=(function(){
     var x=(S.held||[])[0],on=!!(x&&S.me&&S.me.configured);$('nt-held').hidden=!on;if(!on)return;
     var d=String(x.date||'').split('-'),bad=x.why==='wrong',when=Number(d[1])+'月'+Number(d[2])+'日に送ってもらった写真です。',fixed=x.state==='fixed';
     $('nt-held-t').innerHTML=fixed?'送ってもらった日報を、<span style="display:inline-block">読めるように直しました</span>':'送ってもらった日報は、<span style="display:inline-block">まだ'+(bad?'正しく':'')+'読めるように直せていません</span>';
-    $('nt-held-p').textContent=when+(fixed?'次の日報から、写真で送れます。お預かりした写真は消しました。ご協力ありがとうございました。':'30日がたったので、お預かりした写真は消しました。申し訳ありませんが、'+(bad?'同じ形の日報は、数字が違うことがあります。送信する前に、写真の日報と同じか確かめてください。':'同じ形の日報は、今は写真で読めません。手で入れてください。'));
+    $('nt-held-p').textContent=when+(fixed?'次の日報から、写真で送れます。お預かりした写真は消しました。ご協力ありがとうございました。':'30日がたったので、お預かりした写真は消しました。申し訳ありませんが、'+(bad?'同じ形式の日報は、数字が違うことがあります。送信する前に、写真の日報と同じか確かめてください。':'同じ形式の日報は、今は写真で読めません。手入力してください。'));
   }
   function renderHomeTop(cs){
     noticeRetry();noticePol();noticeHeld();
@@ -3447,7 +3447,7 @@ var Calc=(function(){
       $('td-todo-btn').textContent='見る';$('td-todo-btn').className='mini';
     }else{
       $('td-todo-t').textContent='今日の日報は、まだです';
-      $('td-todo-s').textContent=hand?'帰ったら、数字を手で入れるだけ':'帰ったら、写真を1枚送るだけ';
+      $('td-todo-s').textContent=hand?'帰ったら、数字を手入力するだけ':'帰ったら、写真を1枚送るだけ';
       $('td-todo-btn').textContent='送る';$('td-todo-btn').className='btn';
     }
     $('hm-goal-box').hidden=!doc.goal;$('hm-nogoal').hidden=!!doc.goal;
@@ -6466,7 +6466,7 @@ var Calc=(function(){
     }
     h+='</table>';
     var notes=[];
-    if(none)notes.push('全乗車明細がこの電話に無いので、カードなどの金額が分からない日：'+none+'日（その日の手数料は引いていません。手で入れる日報の画面で金額を入れられます）');
+    if(none)notes.push('全乗車明細がこの電話に無いので、カードなどの金額が分からない日：'+none+'日（その日の手数料は引いていません。日報を手入力する画面で金額を入れられます）');
     if(miss)notes.push('押した時刻の前後3分に降りた乗車が見つからなかった記録：'+miss+'回（手数料に入れていません）');
     if(c.fee.on&&c.fee.app>0)notes.push('アプリ決済の金額は、アプリ別の売上（配車ボタンの記録）から数えています。');
     if(notes.length)h+='<p class="t" style="margin:6px 0 0">'+notes.map(esc).join('<br>')+'</p>';
@@ -6944,7 +6944,7 @@ var Calc=(function(){
     var d=RP.cur&&RP.cur.date;if(RP.mode!=='photo'||!d)return;
     var taps=loadTaps(d);if(!taps.length)return;
     // 明細が読めなかった日（手書きの日報など）は、押した回数だけを件数に入れ、金額は手で入れてもらう（2026-11-25）
-    if(!RP.rows||!RP.rows.length){var cn={};taps.forEach(function(x){cn[x.app]=(cn[x.app]||0)+1});APPK.forEach(function(a){$('pp-n-'+a[0]).value=cn[a[0]]?String(cn[a[0]]):''});$('pp-appcard').hidden=false;$('pp-autonote').textContent='件数は配車ボタンから入れました。金額は手で入れてください';$('pp-autonote').hidden=false;RP.autoSig=appSig();ppAppSummary();return}
+    if(!RP.rows||!RP.rows.length){var cn={};taps.forEach(function(x){cn[x.app]=(cn[x.app]||0)+1});APPK.forEach(function(a){$('pp-n-'+a[0]).value=cn[a[0]]?String(cn[a[0]]):''});$('pp-appcard').hidden=false;$('pp-autonote').textContent='件数は配車ボタンから入れました。金額は手入力してください';$('pp-autonote').hidden=false;RP.autoSig=appSig();ppAppSummary();return}
     $('pp-autonote').textContent='配車ボタンと明細から入れました（手で直せます）';
     var m=Calc.matchTaps(RP.rows,taps,d,Calc.dayCutOf(S.me));if(!m.used)return;
     var t=Calc.tallyApps(m.rows);
@@ -7029,8 +7029,8 @@ var Calc=(function(){
     $('rp-cam').hidden=hand;$('rp-file').hidden=hand;$('rp-straight').hidden=hand;$('rp-privacy').hidden=hand;$('rp-nophoto-h').hidden=hand;
     $('rp-old').hidden=!!hand; /* 写真を送る人だけに出す（2026-11-20 本人） */
     $('rp-nophoto').style.marginTop=hand?'0':'20px';
-    $('rp-h').textContent=hand?'日報を手で入れる':'日報の写真を送る';$('rp-hand').textContent=hand?'日報の数字を入れる':'手で入れる';$('rp-hand').className=hand?'btn xl':'btn sub wide';/* 手書き日報の人の見出しとボタン（2026-11-20） */
-    $('rp-pickintro').textContent=hand?'手書き日報の人は、数字を手で入れます。手で入れた日報は、ランキングには入りませんが、全体の平均には入ります。':'日報全体が写るように撮ってください。読み取った数字は、次の画面で確かめてから保存します。';
+    $('rp-h').textContent=hand?'日報を手入力する':'日報の写真を送る';$('rp-hand').textContent=hand?'日報の数字を入れる':'日報を手入力する';$('rp-hand').className=hand?'btn xl':'btn sub wide';/* 手書き日報の人の見出しとボタン（2026-11-20） */
+    $('rp-pickintro').textContent=hand?'手書き日報の人は、数字を手入力します。手入力した日報は、ランキングには入りませんが、全体の平均には入ります。':'日報全体が写るように撮ってください。読み取った数字は、次の画面で確かめてから保存します。';
     show('report');
   }
   function loadImage(file){
@@ -7160,7 +7160,7 @@ var Calc=(function(){
     var src=RP.pickSrc||'in-cam';
     prepPhoto(file).then(function(p){showLook(p,1,src)},function(e){
       RP.held=false;rpStage('pick');
-      setMsg($('rp-pickmsg'),'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。手で入れることもできます。',true);
+      setMsg($('rp-pickmsg'),'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。手入力することもできます。',true);
     });
   }
   // 確かめたあと「読み取る」を押した時だけ、AIに送る
@@ -7171,7 +7171,7 @@ var Calc=(function(){
     $('rp-waittext').textContent='写真を読み取っています';$('rp-waitsub').textContent='10秒ほどかかります。このまま待ってください。';
     api('read',{b64:RP.img1,mediaType:'image/jpeg'}).then(function(j){
       if(j.notReport&&S.hold&&!j.busy){readNg(true);return}
-      if(j.notReport){RP.held=false;rpStage('pick');setMsg($('rp-pickmsg'),'日報の写真ではないようです。日報全体が写った写真を選び直すか、手で入れてください。',true);return}
+      if(j.notReport){RP.held=false;rpStage('pick');setMsg($('rp-pickmsg'),'日報の写真ではないようです。日報全体が写った写真を選び直すか、手入力してください。',true);return}
       RP.ticket=j.ticket;
       var wl=(j.plan.warnings||[]).slice();if(j.plan.night)wl.push('夜中（'+Calc.dayCutOf(S.me)+'時より前）の出庫なので、前の日の日報にしています。');if(j.report.note)wl.push('読み取りの時のメモ：'+j.report.note);
       var r0={date:j.plan.date,sales:j.report.sales,rides:j.report.rides,minutes:j.report.minutes,longFare:j.report.longFare,longFrom:j.report.longFrom,longTo:j.report.longTo,manual:false};
@@ -7183,7 +7183,7 @@ var Calc=(function(){
     },function(e){
       if(e.code==='unread'&&S.hold){readNg();return} // 写真が原因の時だけ。電波・AIの止まり・1日の回数の時は、今までの文を出す
       RP.held=false;rpStage('pick');
-      setMsg($('rp-pickmsg'),e.message==='decode'?'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。手で入れることもできます。':e.message+' 手で入れることもできます。',true);
+      setMsg($('rp-pickmsg'),e.message==='decode'?'この写真を読み込めませんでした。別の写真を選ぶか、撮り直してください。手入力することもできます。':e.message+' 手入力することもできます。',true);
     });
   }
   // 読み取れなかった時の画面と、「この写真を送って、直してもらう」（2027-01-02 本人。仕様：写真の預かりの仕様.md）
@@ -8217,7 +8217,7 @@ var Calc=(function(){
         return delay({ok:true});
       }
       if(a==='read'){
-        if(me.reportType==='手書き日報')return Promise.reject(new Error('手書き日報の人は、写真の読み取りは使えません。手で入れてください。'));
+        if(me.reportType==='手書き日報')return Promise.reject(new Error('手書き日報の人は、写真の読み取りは使えません。手入力してください。'));
         var n=Calc.jstNow(Date.now()),id='tk'+(++tkn),two=Array.isArray(d.images)&&d.images.length===2;
         if(d.prevTicket)delete tickets[d.prevTicket]; // 前の読み取り結果の番号は使えなくなる
         // 2枚（営業の続きを足した時）は、2枚の乗車の一覧すべての中から一番高いロングを選ぶ見本：1枚目では 18,400円、2枚目に 29,800円がある
@@ -8742,7 +8742,7 @@ var Calc=(function(){
   function planEndRender(){
     var name=planGet('nippo_plan_tester')?'無料の期間':'無料の1か月';
     $('v-plend').innerHTML='<h2 style="font-size:20px;margin:8px 0 0">'+name+'が終わりました</h2>'+
-      '<div class="card"><h4>このまま無料で使える物</h4><p class="t" style="margin:0">手で入れる日報・これまでの記録・配車ボタンは、このまま使えます。入れた記録は消えません。</p></div>'+
+      '<div class="card"><h4>このまま無料で使える物</h4><p class="t" style="margin:0">日報の手入力・これまでの記録・配車ボタンは、このまま使えます。入れた記録は消えません。</p></div>'+
       '<div class="card"><h4>有料で使える物</h4><p class="t" style="margin:0">スタンダード：写真の読み取り・順位・天気の自動入力・メモを書く・給料の見込み・イベント</p><p class="t" style="margin:6px 0 0">プレミアム：天気やメモで探す・グラフ・時間帯の分析・比較・走った道</p></div>'+
       '<div><button type="button" class="btn wide" data-planopen="1" style="margin-top:0">プランを見る</button><button type="button" class="btn wide sub" data-planfree="1">無料のまま使う</button></div>';
   }
